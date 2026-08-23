@@ -134,4 +134,5 @@ Source is under `src/manufacturing_sim_s/`, tests under `tests/`, examples under
 
 Manufacturing Simulator (Small) is open-source software released under the [MIT License](LICENSE).
 
+## Documentation Disclosure
 All documentation for this project was created by GPT-5.6-Sol.
