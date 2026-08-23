@@ -1,0 +1,30 @@
+site_name: Manufacturing Simulator (Small)
+site_description: Open-source educational manufacturing simulator for classroom use
+site_url: https://SHAFNehal.github.io/manufacturing_sim_s/
+# Generate explicit .html links so the built site also works when site/index.html
+# is opened directly from the filesystem instead of through a web server.
+use_directory_urls: false
+theme:
+  name: mkdocs
+  custom_dir: docs_overrides
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Tutorials:
+      - Tutorial Overview: tutorials/index.md
+      - Create a Complete Layout: tutorials/first-layout.md
+      - Plan Coordinates and Clearance: tutorials/layout-planning.md
+      - Routes and Material Handling: tutorials/routing-and-transport.md
+      - Run, Analyze, and Redesign: tutorials/run-analyze-redesign.md
+  - Student Guide: student-guide.md
+  - Instructor Guide: instructor-guide.md
+  - API Reference: api-reference.md
+  - Examples: examples.md
+  - Advanced Features: advanced-features.md
+plugins:
+  - search
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true

@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "manufacturing-sim-s"
+version = "0.1.1"
+description = "An educational manufacturing and material-handling simulation framework"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "manufacturing_sim_s contributors" }]
+keywords = ["manufacturing", "simulation", "simpy", "education", "material-handling"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Education",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+]
+dependencies = [
+  "simpy>=4.1.1",
+  "numpy>=1.26",
+  "pandas>=2.1",
+  "matplotlib>=3.8",
+  "pillow>=10.0",
+  "imageio-ffmpeg>=0.5",
+]
+
+[project.urls]
+Homepage = "https://github.com/SHAFNehal/manufacturing_sim_s"
+Documentation = "https://SHAFNehal.github.io/manufacturing_sim_s/"
+Source = "https://github.com/SHAFNehal/manufacturing_sim_s"
+Issues = "https://github.com/SHAFNehal/manufacturing_sim_s/issues"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.0",
+  "mkdocs>=1.6",
+  "nbclient>=0.10",
+  "nbformat>=5.10",
+  "ipykernel>=6.29",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/manufacturing_sim_s"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.uv]
+default-groups = ["dev"]

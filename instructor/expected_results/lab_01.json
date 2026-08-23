@@ -1,0 +1,53 @@
+{
+  "lab": 1,
+  "title": "Lab 1 \u2014 Introduction to Python and Manufacturing Simulation",
+  "seed": 4380,
+  "scheduled_duration_seconds": 600.0,
+  "expected_kpis": {
+    "units_produced": {
+      "minimum": 15.0,
+      "maximum": 15.0
+    },
+    "scheduled_throughput_units_per_hour": {
+      "minimum": 90.0,
+      "maximum": 90.0
+    },
+    "average_lead_time_seconds": {
+      "minimum": 339.15833333333336,
+      "maximum": 339.15833333333336
+    },
+    "average_waiting_time_seconds": {
+      "minimum": 280.40833333333336,
+      "maximum": 280.40833333333336
+    },
+    "total_material_travel_feet": {
+      "minimum": 825.0,
+      "maximum": 825.0
+    },
+    "average_wip": {
+      "minimum": 4.718724637681159,
+      "maximum": 4.718724637681159
+    },
+    "maximum_wip": {
+      "minimum": 9.0,
+      "maximum": 9.0
+    }
+  },
+  "likely_bottleneck": "Machine 1",
+  "bottleneck_evidence": [
+    {
+      "machine": "Machine 1",
+      "utilization_signal": 1.0,
+      "queue_signal": 1.0,
+      "wait_signal": 1.0,
+      "score": 1.0
+    }
+  ],
+  "bottleneck_interpretation": "The slower Machine accumulates a queue when processing cannot keep pace with releases.",
+  "common_mistakes": [
+    "Changing more than the permitted experimental factors",
+    "Confusing scheduled and elapsed throughput",
+    "Inferring a bottleneck from utilization alone",
+    "Ignoring empty travel, resource waiting, or Buffer blocking"
+  ]
+}

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+dist/
+*.egg-info/
+site/
+.ipynb_checkpoints/
+outputs/plots/*
+outputs/animations/*
+outputs/csv/*
+outputs/configs/*
+!outputs/**/.gitkeep

@@ -1,0 +1,74 @@
+{
+  "lab": 9,
+  "title": "Lab 9 \u2014 Final Project",
+  "seed": 4380,
+  "scheduled_duration_seconds": 1200.0,
+  "expected_kpis": {
+    "units_produced": {
+      "minimum": 22.0,
+      "maximum": 22.0
+    },
+    "scheduled_throughput_units_per_hour": {
+      "minimum": 66.0,
+      "maximum": 66.0
+    },
+    "average_lead_time_seconds": {
+      "minimum": 656.1704545454545,
+      "maximum": 656.1704545454545
+    },
+    "average_waiting_time_seconds": {
+      "minimum": 420.67045454545456,
+      "maximum": 420.67045454545456
+    },
+    "total_material_travel_feet": {
+      "minimum": 2684.0,
+      "maximum": 2684.0
+    },
+    "average_wip": {
+      "minimum": 6.994912174439733,
+      "maximum": 6.994912174439733
+    },
+    "maximum_wip": {
+      "minimum": 12.0,
+      "maximum": 12.0
+    }
+  },
+  "likely_bottleneck": "Drilling",
+  "bottleneck_evidence": [
+    {
+      "machine": "Drilling",
+      "utilization_signal": 0.7857142857142857,
+      "queue_signal": 1.0,
+      "wait_signal": 1.0,
+      "score": 0.9285714285714285
+    },
+    {
+      "machine": "Assembly",
+      "utilization_signal": 1.0,
+      "queue_signal": 0.0,
+      "wait_signal": 0.0,
+      "score": 0.3333333333333333
+    },
+    {
+      "machine": "Cutting",
+      "utilization_signal": 0.6428571428571429,
+      "queue_signal": 0.16608570842731185,
+      "wait_signal": 0.16608570842731188,
+      "score": 0.3250095199039222
+    },
+    {
+      "machine": "Inspection",
+      "utilization_signal": 0.5,
+      "queue_signal": 0.0,
+      "wait_signal": 0.0,
+      "score": 0.16666666666666666
+    }
+  ],
+  "bottleneck_interpretation": "The solution is a reasoned design choice supported by validation, plots, animations, and baseline-relative metrics\u2014not one KPI alone.",
+  "common_mistakes": [
+    "Changing more than the permitted experimental factors",
+    "Confusing scheduled and elapsed throughput",
+    "Inferring a bottleneck from utilization alone",
+    "Ignoring empty travel, resource waiting, or Buffer blocking"
+  ]
+}

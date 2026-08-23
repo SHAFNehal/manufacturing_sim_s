@@ -1,0 +1,268 @@
+{
+  "lab": 7,
+  "title": "Lab 7 \u2014 Variability",
+  "seed": 4380,
+  "scheduled_duration_seconds": 1200.0,
+  "expected_kpis": {
+    "units_produced": {
+      "minimum": 19.2,
+      "maximum": 28.8
+    },
+    "scheduled_throughput_units_per_hour": {
+      "minimum": 57.6,
+      "maximum": 86.4
+    },
+    "average_lead_time_seconds": {
+      "minimum": 1327.3742406764302,
+      "maximum": 1991.0613610146454
+    },
+    "average_waiting_time_seconds": {
+      "minimum": 1107.3637829895147,
+      "maximum": 1661.0456744842718
+    },
+    "total_material_travel_feet": {
+      "minimum": 10310.4,
+      "maximum": 15465.6
+    },
+    "average_wip": {
+      "minimum": 9.051831778510017,
+      "maximum": 13.577747667765028
+    },
+    "maximum_wip": {
+      "minimum": 16.8,
+      "maximum": 25.2
+    }
+  },
+  "likely_bottleneck": "Drilling",
+  "bottleneck_evidence": [
+    {
+      "machine": "Drilling",
+      "utilization_signal": 0.7865131531003035,
+      "queue_signal": 1.0,
+      "wait_signal": 1.0,
+      "score": 0.9288377177001012
+    },
+    {
+      "machine": "Cutting",
+      "utilization_signal": 0.6256601322316405,
+      "queue_signal": 0.26464400798971144,
+      "wait_signal": 0.26464400798971144,
+      "score": 0.3849827160703545
+    },
+    {
+      "machine": "Assembly",
+      "utilization_signal": 1.0,
+      "queue_signal": 0.0,
+      "wait_signal": 0.0,
+      "score": 0.3333333333333333
+    },
+    {
+      "machine": "Inspection",
+      "utilization_signal": 0.5222723563664018,
+      "queue_signal": 0.0,
+      "wait_signal": 0.0,
+      "score": 0.17409078545546727
+    }
+  ],
+  "bottleneck_interpretation": "Variability broadens outcomes and can amplify waiting even when mean inputs match; use replication intervals rather than one run.",
+  "common_mistakes": [
+    "Changing more than the permitted experimental factors",
+    "Confusing scheduled and elapsed throughput",
+    "Inferring a bottleneck from utilization alone",
+    "Ignoring empty travel, resource waiting, or Buffer blocking"
+  ],
+  "replication_statistics": {
+    "Normal variability": [
+      {
+        "metric": "units_produced",
+        "mean": 22.1,
+        "standard_deviation": 1.1972189997378648,
+        "ci_95_low": 21.357955976148766,
+        "ci_95_high": 22.842044023851237
+      },
+      {
+        "metric": "throughput_scheduled",
+        "mean": 66.3,
+        "standard_deviation": 3.591656999213594,
+        "ci_95_low": 64.07386792844629,
+        "ci_95_high": 68.5261320715537
+      },
+      {
+        "metric": "throughput_elapsed",
+        "mean": 24.55501610112976,
+        "standard_deviation": 0.4699574927182707,
+        "ci_95_low": 24.26373342936122,
+        "ci_95_high": 24.846298772898297
+      },
+      {
+        "metric": "average_lead_time",
+        "mean": 1515.4106294765284,
+        "standard_deviation": 100.708049418847,
+        "ci_95_low": 1452.9911337607632,
+        "ci_95_high": 1577.8301251922935
+      },
+      {
+        "metric": "average_waiting_time",
+        "mean": 1243.2720286666092,
+        "standard_deviation": 100.3578955075383,
+        "ci_95_low": 1181.069560593549,
+        "ci_95_high": 1305.4744967396693
+      },
+      {
+        "metric": "average_processing_time",
+        "mean": 205.01360080991907,
+        "standard_deviation": 3.07296397098481,
+        "ci_95_low": 203.10895800799335,
+        "ci_95_high": 206.9182436118448
+      },
+      {
+        "metric": "average_transport_time",
+        "mean": 67.125,
+        "standard_deviation": 8.204640795236539e-15,
+        "ci_95_low": 67.125,
+        "ci_95_high": 67.125
+      },
+      {
+        "metric": "total_material_travel_distance",
+        "mean": 11867.7,
+        "standard_deviation": 642.9066028592334,
+        "ci_95_low": 11469.222359191886,
+        "ci_95_high": 12266.177640808115
+      },
+      {
+        "metric": "travel_distance_per_unit",
+        "mean": 537.0,
+        "standard_deviation": 0.0,
+        "ci_95_low": 537.0,
+        "ci_95_high": 537.0
+      },
+      {
+        "metric": "average_wip",
+        "mean": 10.333062929460533,
+        "standard_deviation": 0.653848890710206,
+        "ci_95_low": 9.927803188377656,
+        "ci_95_high": 10.738322670543411
+      },
+      {
+        "metric": "maximum_wip",
+        "mean": 18.9,
+        "standard_deviation": 1.286683937707919,
+        "ci_95_low": 18.1025050331054,
+        "ci_95_high": 19.6974949668946
+      },
+      {
+        "metric": "units_scrapped",
+        "mean": 0.0,
+        "standard_deviation": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0
+      },
+      {
+        "metric": "average_scrap_system_time",
+        "mean": 0.0,
+        "standard_deviation": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0
+      }
+    ],
+    "Exponential variability": [
+      {
+        "metric": "units_produced",
+        "mean": 22.1,
+        "standard_deviation": 3.5103022978402048,
+        "ci_95_low": 19.92429209476803,
+        "ci_95_high": 24.27570790523197
+      },
+      {
+        "metric": "throughput_scheduled",
+        "mean": 66.3,
+        "standard_deviation": 10.530906893520614,
+        "ci_95_low": 59.77287628430409,
+        "ci_95_high": 72.8271237156959
+      },
+      {
+        "metric": "throughput_elapsed",
+        "mean": 23.167681911969513,
+        "standard_deviation": 2.3984118140889046,
+        "ci_95_low": 21.68113086845237,
+        "ci_95_high": 24.654232955486655
+      },
+      {
+        "metric": "average_lead_time",
+        "mean": 1714.2650976678117,
+        "standard_deviation": 326.50140323701237,
+        "ci_95_low": 1511.8974313476854,
+        "ci_95_high": 1916.632763987938
+      },
+      {
+        "metric": "average_waiting_time",
+        "mean": 1439.2886576390479,
+        "standard_deviation": 329.3721154244366,
+        "ci_95_low": 1235.1417054711849,
+        "ci_95_high": 1643.4356098069109
+      },
+      {
+        "metric": "average_processing_time",
+        "mean": 207.851440028764,
+        "standard_deviation": 25.752453498051104,
+        "ci_95_low": 191.88990398404724,
+        "ci_95_high": 223.81297607348074
+      },
+      {
+        "metric": "average_transport_time",
+        "mean": 67.125,
+        "standard_deviation": 0.0,
+        "ci_95_low": 67.125,
+        "ci_95_high": 67.125
+      },
+      {
+        "metric": "total_material_travel_distance",
+        "mean": 11867.7,
+        "standard_deviation": 1885.03233394019,
+        "ci_95_low": 10699.344854890433,
+        "ci_95_high": 13036.055145109569
+      },
+      {
+        "metric": "travel_distance_per_unit",
+        "mean": 537.0,
+        "standard_deviation": 0.0,
+        "ci_95_low": 537.0,
+        "ci_95_high": 537.0
+      },
+      {
+        "metric": "average_wip",
+        "mean": 11.03359800794102,
+        "standard_deviation": 2.441400812283111,
+        "ci_95_low": 9.520402107293856,
+        "ci_95_high": 12.546793908588183
+      },
+      {
+        "metric": "maximum_wip",
+        "mean": 19.3,
+        "standard_deviation": 4.164666186436128,
+        "ci_95_low": 16.718713154688583,
+        "ci_95_high": 21.88128684531142
+      },
+      {
+        "metric": "units_scrapped",
+        "mean": 0.0,
+        "standard_deviation": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0
+      },
+      {
+        "metric": "average_scrap_system_time",
+        "mean": 0.0,
+        "standard_deviation": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0
+      }
+    ]
+  },
+  "deterministic_baseline": {
+    "units_produced": 22,
+    "scheduled_throughput": 66.0,
+    "average_lead_time": 1590.215909090909,
+    "average_waiting_time": 1318.090909090909
+  }
+}

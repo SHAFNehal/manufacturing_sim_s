@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block site_name %}
+<a class="navbar-brand d-flex align-items-center gap-2" href="{{ nav.homepage.url|url }}">
+    <img src="{{ 'assets/library_logo.png'|url }}" alt="" height="36">
+    <span>{{ config.site_name }}</span>
+</a>
+{% endblock %}
+
+{% block extrahead %}
+<link rel="icon" type="image/png" href="{{ 'assets/library_logo.png'|url }}">
+{% endblock %}

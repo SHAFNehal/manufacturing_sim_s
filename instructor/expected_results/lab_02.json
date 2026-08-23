@@ -1,0 +1,53 @@
+{
+  "lab": 2,
+  "title": "Lab 2 \u2014 Single Machine and Labor Roles",
+  "seed": 4380,
+  "scheduled_duration_seconds": 900.0,
+  "expected_kpis": {
+    "units_produced": {
+      "minimum": 26.0,
+      "maximum": 26.0
+    },
+    "scheduled_throughput_units_per_hour": {
+      "minimum": 104.0,
+      "maximum": 104.0
+    },
+    "average_lead_time_seconds": {
+      "minimum": 340.53846153846155,
+      "maximum": 340.53846153846155
+    },
+    "average_waiting_time_seconds": {
+      "minimum": 270.28846153846155,
+      "maximum": 270.28846153846155
+    },
+    "total_material_travel_feet": {
+      "minimum": 1586.0,
+      "maximum": 1586.0
+    },
+    "average_wip": {
+      "minimum": 6.029281579843378,
+      "maximum": 6.029281579843378
+    },
+    "maximum_wip": {
+      "minimum": 11.0,
+      "maximum": 11.0
+    }
+  },
+  "likely_bottleneck": "Machine",
+  "bottleneck_evidence": [
+    {
+      "machine": "Machine",
+      "utilization_signal": 1.0,
+      "queue_signal": 1.0,
+      "wait_signal": 1.0,
+      "score": 1.0
+    }
+  ],
+  "bottleneck_interpretation": "Separate roles reduce labor interference; the evidence must be checked in queue, utilization, and output tables.",
+  "common_mistakes": [
+    "Changing more than the permitted experimental factors",
+    "Confusing scheduled and elapsed throughput",
+    "Inferring a bottleneck from utilization alone",
+    "Ignoring empty travel, resource waiting, or Buffer blocking"
+  ]
+}

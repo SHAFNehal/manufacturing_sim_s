@@ -1,0 +1,67 @@
+{
+  "lab": 8,
+  "title": "Lab 8 \u2014 Multiple Product Types",
+  "seed": 4380,
+  "scheduled_duration_seconds": 1200.0,
+  "expected_kpis": {
+    "units_produced": {
+      "minimum": 28.0,
+      "maximum": 42.0
+    },
+    "scheduled_throughput_units_per_hour": {
+      "minimum": 84.0,
+      "maximum": 126.0
+    },
+    "average_lead_time_seconds": {
+      "minimum": 539.541860178778,
+      "maximum": 809.312790268167
+    },
+    "average_waiting_time_seconds": {
+      "minimum": 413.42603326787065,
+      "maximum": 620.139049901806
+    },
+    "total_material_travel_feet": {
+      "minimum": 3316.0,
+      "maximum": 4974.0
+    },
+    "average_wip": {
+      "minimum": 7.958008056753149,
+      "maximum": 11.937012085129725
+    },
+    "maximum_wip": {
+      "minimum": 16.0,
+      "maximum": 24.0
+    }
+  },
+  "likely_bottleneck": "Shared Cutting",
+  "bottleneck_evidence": [
+    {
+      "machine": "Shared Cutting",
+      "utilization_signal": 0.852507032721039,
+      "queue_signal": 1.0,
+      "wait_signal": 1.0,
+      "score": 0.9508356775736796
+    },
+    {
+      "machine": "Shared Assembly",
+      "utilization_signal": 1.0,
+      "queue_signal": 0.5348398524312316,
+      "wait_signal": 0.5348398524312313,
+      "score": 0.6898932349541543
+    },
+    {
+      "machine": "Drilling",
+      "utilization_signal": 0.2771295354459273,
+      "queue_signal": 0.0,
+      "wait_signal": 0.0,
+      "score": 0.09237651181530909
+    }
+  ],
+  "bottleneck_interpretation": "A B-heavy mix demands more shared and drilling time, shifting queues and Product-level lead times.",
+  "common_mistakes": [
+    "Changing more than the permitted experimental factors",
+    "Confusing scheduled and elapsed throughput",
+    "Inferring a bottleneck from utilization alone",
+    "Ignoring empty travel, resource waiting, or Buffer blocking"
+  ]
+}
