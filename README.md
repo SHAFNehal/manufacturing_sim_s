@@ -106,17 +106,17 @@ Save a reusable layout with `plant.save_config("outputs/configs/layout.json")`, 
 
 Student notebooks run from a clean Google Colab or local Jupyter environment. The sequence progresses from basic SimPy through layout redesign, handling systems, variability, multiple products, and a student-owned final project. Browse [`labs/student/`](labs/student/) for student notebooks and [`labs/instructor/`](labs/instructor/) for paired solutions.
 
-| Lab | Student notebook |
-|---|---|
-| 1. Introduction to SimPy | [Open notebook](labs/student/Lab_01_Introduction_to_SimPy.ipynb) |
-| 2. Single Machine | [Open notebook](labs/student/Lab_02_Single_Machine.ipynb) |
-| 3. Parallel Machines | [Open notebook](labs/student/Lab_03_Two_Machines.ipynb) |
-| 4. Plant Baseline | [Open notebook](labs/student/Lab_04_Plant_Baseline.ipynb) |
-| 5. Layout Redesign | [Open notebook](labs/student/Lab_05_Layout_Redesign.ipynb) |
-| 6. Material Handling | [Open notebook](labs/student/Lab_06_Material_Handling.ipynb) |
-| 7. Variability | [Open notebook](labs/student/Lab_07_Variability.ipynb) |
-| 8. Multiple Products | [Open notebook](labs/student/Lab_08_Multiple_Product_Types.ipynb) |
-| 9. Final Project | [Open notebook](labs/student/Lab_09_Final_Project_Student.ipynb) |
+| Lab | Student notebook | Google Colab |
+|---|---|---|
+| 1. Introduction to SimPy | [Open notebook](labs/student/Lab_01_Introduction_to_SimPy.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/Simulation_experimentation/blob/master/labs/student/Lab_01_Introduction_to_SimPy.ipynb) |
+| 2. Single Machine | [Open notebook](labs/student/Lab_02_Single_Machine.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/Simulation_experimentation/blob/master/labs/student/Lab_02_Single_Machine.ipynb) |
+| 3. Parallel Machines | [Open notebook](labs/student/Lab_03_Two_Machines.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/Simulation_experimentation/blob/master/labs/student/Lab_03_Two_Machines.ipynb) |
+| 4. Plant Baseline | [Open notebook](labs/student/Lab_04_Plant_Baseline.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/Simulation_experimentation/blob/master/labs/student/Lab_04_Plant_Baseline.ipynb) |
+| 5. Layout Redesign | [Open notebook](labs/student/Lab_05_Layout_Redesign.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/Simulation_experimentation/blob/master/labs/student/Lab_05_Layout_Redesign.ipynb) |
+| 6. Material Handling | [Open notebook](labs/student/Lab_06_Material_Handling.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/Simulation_experimentation/blob/master/labs/student/Lab_06_Material_Handling.ipynb) |
+| 7. Variability | [Open notebook](labs/student/Lab_07_Variability.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/Simulation_experimentation/blob/master/labs/student/Lab_07_Variability.ipynb) |
+| 8. Multiple Products | [Open notebook](labs/student/Lab_08_Multiple_Product_Types.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/Simulation_experimentation/blob/master/labs/student/Lab_08_Multiple_Product_Types.ipynb) |
+| 9. Final Project | [Open notebook](labs/student/Lab_09_Final_Project_Student.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/Simulation_experimentation/blob/master/labs/student/Lab_09_Final_Project_Student.ipynb) |
 
 ## Development
 
