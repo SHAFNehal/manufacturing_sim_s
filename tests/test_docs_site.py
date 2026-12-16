@@ -31,6 +31,9 @@ def test_offline_site(tmp_path):
     config = load_config(config_file=str(ROOT / "mkdocs.yml"), site_dir=str(tmp_path), strict=True)
     build(config)
     pages = {p: PageLinks(p) for p in tmp_path.rglob("*.html")}
+    logo = "assets/library_logo.png"
+    assert (tmp_path / logo).read_bytes() == (ROOT / "logo/library_logo.png").read_bytes()
+    assert pages[tmp_path / "index.html"].links.count(logo) == 3  # Header, footer and favicon
     # The GitHub Pages error template uses absolute paths for unknown subdirectories.
     for path, page in pages.items():
         if path.name == "404.html":

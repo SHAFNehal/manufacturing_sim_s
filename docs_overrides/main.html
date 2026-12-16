@@ -12,7 +12,7 @@
 {% endif %}</svg>
 {%- endmacro %}
 {% macro brand() -%}
-<a class="brand" href="{{ nav.homepage.url|url }}"><img src="{{ 'assets/mark.svg'|url }}" width="36" height="36" alt="">Manufacturing Simulator <span>(Small)</span></a>
+<a class="brand" href="{{ nav.homepage.url|url }}"><img src="{{ 'assets/library_logo.png'|url }}" width="132" height="88" alt="{{ config.site_name|e }}"></a>
 {%- endmacro %}
 <!doctype html>
 <html lang="en">
@@ -22,7 +22,7 @@
 <title>{% if page and not page.is_homepage %}{{ page.title|e }} · {% endif %}{{ config.site_name }}</title>
 <meta name="description" content="{{ (page.meta.description if page and page.meta.description else config.site_description)|e }}">
 {% if page and page.canonical_url %}<link rel="canonical" href="{{ page.canonical_url }}">{% endif %}
-<link rel="icon" href="{{ 'assets/mark.svg'|url }}">
+<link rel="icon" type="image/png" href="{{ 'assets/library_logo.png'|url }}">
 <link rel="stylesheet" href="{{ 'assets/site.css'|url }}">
 <script defer src="{{ 'assets/site.js'|url }}"></script>
 </head>

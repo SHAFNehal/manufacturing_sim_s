@@ -24,10 +24,8 @@ header { position:sticky;top:0;background:#fff;z-index:3;border-bottom:1px solid
   display:flex;align-items:center
 }
 header a,footer a,.actions a,.path,.link,nav a { text-decoration:none }
-.bar { height:76px;justify-content:space-between;gap:22px }
-.brand { font-size:18px;font-weight:700;letter-spacing:-.035em;color:var(--ink);white-space:nowrap }
-.brand span { color:var(--teal);margin-left:4px }
-.brand img { margin-right:9px }
+.bar { height:96px;justify-content:space-between;gap:22px }
+.brand img { width:132px;height:auto }
 #primary { gap:clamp(16px,2.2vw,36px);font-size:14px;font-weight:500 }
 #primary a,.tools a { color:var(--body) }
 #primary a:hover,#primary [aria-current],.tools a:hover { color:var(--teal) }
@@ -79,7 +77,7 @@ output { color:var(--teal);font-size:21px }
 dd { margin:0;white-space:nowrap;color:var(--deep) }
 footer { border-bottom:0 }
 footer .wrap { padding:26px 0;gap:24px;font-size:14px;flex-wrap:wrap;color:var(--muted) }
-footer .brand { margin-right:auto;font-size:16px }
+footer .brand { margin-right:auto }
 footer a:not(.brand) { gap:5px }
 .reading { max-width:1370px;width:94%;display:grid;grid-template-columns:220px minmax(0,790px) 185px;gap:clamp(30px,3.7vw,66px);justify-content:center;padding-block:42px 90px }
 .reading aside { position:sticky;top:110px;align-self:start;max-height:calc(100vh - 132px);overflow:auto;scrollbar-width:thin;scrollbar-color:#cadad9 transparent }
@@ -136,7 +134,6 @@ form button { color:var(--teal);font-size:14px }
 #matches a:hover { background:var(--wash) }
 @media(max-width:1160px){
  .bar { width:94% }
- .brand { font-size:16px }
  #search span,kbd { display:none }
  #search { border:0;background:none;padding:5px }
  .path { padding-inline:6%;gap:12px }
@@ -149,7 +146,8 @@ form button { color:var(--teal);font-size:14px }
  #primary { display:none;position:absolute;top:100%;left:0;width:100%;border-bottom:1px solid var(--edge);padding:14px 5%;background:white;box-shadow:0 14px 20px #1b464410 }
  #primary.open { display:grid;gap:0 }
  #primary a { padding:10px 0;font-size:16px }
- .bar { height:65px;width:90%;gap:6px }
+ .bar { height:84px;width:90%;gap:6px }
+ .bar .brand img { width:114px }
  .actions a { padding:11px 14px;font-size:14px;gap:7px }
  .hero { grid-template-columns:47% 53% }
  .intro h1 { font-size:5.9vw }
@@ -184,9 +182,6 @@ form button { color:var(--teal);font-size:14px }
  article h2 { font-size:23px }
 }
 @media(max-width:480px){
- .bar .brand { font-size:14px }
- .bar .brand img { width:29px;height:29px;margin-right:6px }
- .bar .brand span { display:none }
  .eyebrow { font-size:11px }
  .reading { font-size:15px }
  .actions a { padding-inline:12px }
