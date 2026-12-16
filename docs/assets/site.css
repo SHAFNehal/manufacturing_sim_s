@@ -113,6 +113,7 @@ pre code { background:transparent;color:inherit;font-size:1em;padding:0 }
 .codehilite :is(.c,.c1,.cm) { color:#abc2c7 }
 .codehilite :is(.nf,.nb,.nc) { color:#82e0e4 }
 .scroll { overflow:auto;margin:22px 0 }
+table:has(th:nth-child(4)) { min-width:560px;overflow-wrap:normal }
 table { width:100%;border-collapse:collapse;text-align:left;font-size:15px;line-height:1.5;color:var(--body) }
 td,th { padding:12px 14px;border-bottom:1px solid var(--edge);vertical-align:top }
 th { background:var(--wash);color:var(--deep) }
