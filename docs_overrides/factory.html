@@ -1,0 +1,105 @@
+{# Isometric boxes use floor axes (1,.5) and (-1,.5). The origin is the footprint centre. #}
+{% macro box(x,y,w,d,h,top='#f8fcfc',left='#c7dcdf',right='#91b0ba') %}
+<g transform="translate({{ x }} {{ y }})" stroke="#254a54" stroke-width="1.3" stroke-linejoin="round">
+<path fill="{{ left }}" d="M{{ -(w+d)/2 }} {{ (d-w)/4 }}l{{ w }} {{ w/2 }}v-{{ h }}l-{{ w }} -{{ w/2 }}z"/>
+<path fill="{{ right }}" d="M{{ (w+d)/2 }} {{ (w-d)/4 }}l-{{ d }} {{ d/2 }}v-{{ h }}l{{ d }} -{{ d/2 }}z"/>
+<path fill="{{ top }}" d="M{{ -(w+d)/2 }} {{ (d-w)/4-h }}l{{ w }} {{ w/2 }} {{ d }} -{{ d/2 }} -{{ w }} -{{ w/2 }}z"/>
+</g>
+{% endmacro %}
+{% macro teal(x,y,w,d,h) %}{{ box(x,y,w,d,h,'#72d5ce','#239591','#116c71') }}{% endmacro %}
+{% macro base(x,y,w,d,h) %}{{ box(x,y,w,d,h,'#7f9ba2','#446873','#254651') }}{% endmacro %}
+{% macro crate(x,y) %}
+<g transform="translate({{x}} {{y}})">{{ box(0,0,20,20,17,'#ffe1a7','#efb560','#d89042') }}
+<path fill="#ffedc9" d="M-12-23l4-2 20 10v7l-4 2v-7z"/><path stroke="#955925" d="M-16-11l7 3m-7 0 4 2"/></g>
+{% endmacro %}
+{% macro pallet(x,y) %}
+<g transform="translate({{x}} {{y}})">{{ base(0,0,49,49,6) }}
+{% for i in range(3) %}<path d="M{{-44+i*15}} {{-3+i*7.5}}l10 5v-3l-10-5z" fill="#152f3c"/>{% endfor %}
+{{ crate(0,-17) }}{{ crate(-22,-6) }}{{ crate(22,-6) }}{{ crate(0,5) }}{{ crate(0,-34) }}{{ crate(-22,-23) }}</g>
+{% endmacro %}
+{% macro panel(x,y) %}
+<g transform="translate({{x}} {{y}}) skewY(26.565)" stroke="#264751" stroke-width="1.3">
+<rect width="22" height="32" rx="2" fill="#f4f8f7"/>
+<rect x="3" y="4" width="16" height="12" rx="1" fill="#214b55"/>
+<path d="M5 8h10m-10 3h6" stroke="#7bebe2"/>
+<circle cx="6" cy="22" r="2" fill="#20aba0"/><circle cx="14" cy="22" r="2" fill="#ed9948"/>
+<path d="M5 28h10"/></g>
+{% endmacro %}
+{% macro light(x,y) %}
+<g transform="translate({{x}} {{y}})" stroke="#274b55" stroke-width="1.3">
+<path d="M0 0v-23" stroke-width="3"/><rect x="-3.5" y="-25" width="7" height="17" rx="3" fill="#36caca"/>
+<path d="M-3-19h6v5h-6z" fill="#ffc665"/><path d="M-3-20v-3q3-4 6 0v3z" fill="#ee7252"/></g>
+{% endmacro %}
+<svg viewBox="0 0 660 448" role="img" aria-labelledby="map-title map-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="map-title">Bracket assembly line</title>
+<desc id="map-desc">A schematic of the five stations in the example. An automated guided vehicle moves brackets from receiving through cutting, temporary storage and assembly to shipping.</desc>
+<defs>
+<pattern id="tile" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 0 40 20M0 20 40 0" stroke="#c6dada" stroke-width=".7"/></pattern>
+<filter id="shadow" x="-30%" y="-40%" width="160%" height="200%"><feDropShadow dx="1" dy="9" stdDeviation="9" flood-color="#123841" flood-opacity=".15"/></filter>
+<marker id="direction" markerWidth="4" markerHeight="5" refX="2" refY="2.5" orient="auto"><path d="M0 0 4 2.5 0 5z" fill="#12847e"/></marker>
+</defs>
+<g filter="url(#shadow)">{{box(330,245,310,310,13,'#eff7f6','#c0dad9','#90b7b9')}}</g>
+<path d="M20 232 330 77 640 232 330 387Z" fill="url(#tile)" stroke="#597d82"/>
+<g fill="none" stroke-linejoin="round">
+<path d="M126 232 265 162 357 208 431 171 521 216 326 314" stroke="#fff" stroke-width="22"/>
+<path d="M126 232 265 162 357 208 431 171 521 216 326 314" stroke="#118780" stroke-width="3" stroke-dasharray="8 6"/>
+{% for x,y,dy in [(190,200,-3),(313,186,3),(381,196,-3),(468,189,3),(415,269,3)] %}
+<path d="M{{x}} {{y}}l{{-6 if x == 415 else 6}} {{dy}}" stroke="#12847e" stroke-width="3" marker-end="url(#direction)"/>
+{% endfor %}
+</g>
+<!-- Cutting cell -->
+<g transform="translate(253 148)">
+{{ base(0,0,78,64,9) }}{{ box(0,-9,74,62,55) }}{{teal(0,-64,76,64,7)}}
+{{ box(10,-71,35,28,6) }}
+<g transform="translate(-67 -66) skewY(26.565)" stroke="#224853" stroke-width="1.5">
+<rect x="4" y="5" width="41" height="47" rx="2" fill="#318c92"/>
+<rect x="9" y="10" width="31" height="28" rx="1" fill="#193f4a"/>
+<path d="M11 33l22-21h5L16 35zM24 35l14-13v5l-9 8" fill="#3b636e" stroke="none"/>
+<path d="M24 6v45M37 23v11" stroke="#a8d1d2"/>
+</g>
+{{panel(-18,-35)}}{{light(-28,-80)}}
+<g transform="translate(19 -39) skewY(-26.565)" stroke="#4c737c" stroke-width="2">
+{% for j in range(5) %}<path d="M8 {{j*4}}h25"/>{% endfor %}</g>
+</g>
+<!-- Buffer rack -->
+<g transform="translate(409 160)">
+{{ base(0,0,54,46,6) }}{{ crate(-12,-9) }}{{ crate(10,2) }}
+{{ teal(0,-30,54,46,4) }}{{ crate(-12,-37) }}{{ crate(10,-26) }}
+{{ teal(0,-56,54,46,4) }}
+<path stroke="#214a54" stroke-width="4" d="M-49-3v-57M4 23v-57M49-2v-57"/>
+</g>
+<!-- Assembly press -->
+<g transform="translate(517 244)">
+{{base(0,0,71,71,8)}}{{box(0,-8,68,68,18)}}{{teal(0,-26,68,68,5)}}
+{{base(0,-32,34,34,6)}}{{box(0,-38,23,22,4)}}
+{{teal(-43,-31,12,12,54)}}{{teal(43,-31,12,12,54)}}
+{{base(0,-55,14,14,26)}}{{box(0,-54,26,22,7)}}
+{{box(0,-84,60,60,13)}}{{teal(0,-97,62,62,6)}}{{box(0,-103,28,28,11)}}
+{{panel(-62,-55)}}{{light(29,-102)}}
+<path d="M-26-86l49 24" stroke="#e4a147" stroke-width="5" stroke-dasharray="4 3"/>
+</g>
+<!-- Outbound roller bed -->
+<g transform="translate(314 328)">
+{{base(0,0,82,44,9)}}{{box(0,-9,84,44,5)}}
+{% for i in range(10) %}<path d="M{{-58+i*8}} {{-23+i*4}}l40-20" stroke="#6f9399" stroke-width="4"/>{% endfor %}
+{{crate(-22,-26)}}{{crate(7,-12)}}{{crate(30,-1)}}
+</g>
+{{pallet(132,237)}}
+<!-- AGV -->
+<g transform="translate(285 248)">
+{{base(0,0,37,53,8)}}{{teal(0,-8,40,56,10)}}{{box(0,-18,32,44,3)}}
+{{crate(-4,-22)}}
+<path d="M-8 6 42-19" stroke="#123d47" stroke-width="4" stroke-dasharray="10 7"/>
+<path d="M-40-9l5 2m13 7 5 2" stroke="#ffce6e" stroke-width="3"/>
+</g>
+<g fill="none" stroke="#688a8e" stroke-width="1.25">
+<path d="M162 44h6v39l46 23M413 77V46h18M565 179h32v-56M129 255v50H88M319 343v67h18M279 239l-44 22h-21"/>
+</g>
+<g fill="#137b7c" stroke="white" stroke-width="1.6">
+{% for x,y in [(214,106),(413,77),(565,179),(129,255),(319,343),(279,239)] %}<circle cx="{{x}}" cy="{{y}}" r="4"/>{% endfor %}
+</g>
+<g fill="#314e54" font-size="16" font-weight="600">
+<text x="99" y="49">Cutting</text><text x="440" y="51">Buffer</text><text x="551" y="113">Assembly</text>
+<text x="47" y="327">Receiving</text><text x="348" y="415">Shipping</text><text x="170" y="266">AGV</text>
+</g>
+</svg>

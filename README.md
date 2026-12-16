@@ -159,7 +159,7 @@ uv run mkdocs serve
 uv build
 ```
 
-`uv run mkdocs build --strict` creates a directly browsable static copy under `site/`; opening `site/index.html` locally supports navigation to all pages. Use `uv run mkdocs serve` for live reload while editing documentation.
+`uv run mkdocs build --strict` creates a directly browsable static copy under `site/`; opening `site/index.html` locally supports navigation to all pages. Use `uv run mkdocs serve` for live reload while editing documentation. The site build runs the example models in `tools/docs_site.py`, bundles the student notebooks and scripts, and generates the offline search index. Rebuild after changing examples or notebooks.
 
 Source is under `src/manufacturing_sim_s/`, tests under `tests/`, examples under `examples/`, and generated files under `outputs/`. See the [changelog](CHANGELOG.md) for release history.
 

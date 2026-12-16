@@ -1,62 +1,85 @@
-# Getting Started
+---
+description: Run a 20-part manufacturing model, export a browser replay and see what changes when cutting time falls by 15 seconds.
+---
 
-## Set up the environment
+# Getting started
 
-Clone the repository and let `uv` create the environment from `uv.lock`:
+A bracket arrives every 30 seconds. Cutting takes 45 seconds. When will the last bracket reach shipping? Run the model below, then change one number to see when the queue starts to shrink.
 
-```powershell
+To see a larger line first, [open the assembly replay](demo/assembly.html) in your browser. For a guided notebook, [download Lab 1](labs/student/Lab_01_Introduction_to_SimPy.ipynb).
+
+## Set up Python
+
+Use Python 3.10 or later, Git and [uv](https://docs.astral.sh/uv/). The following commands download the project, install the locked dependencies and run the first example.
+
+```sh
+git clone https://github.com/SHAFNehal/manufacturing_sim_s.git
+cd manufacturing_sim_s
 uv sync
 uv run python examples/single_machine.py
-uv run pytest
 ```
 
-To add the package to another uv-managed project:
+If you already have a uv project, add the library there with this command.
 
-```powershell
+```sh
 uv add "manufacturing-sim-s @ git+https://github.com/SHAFNehal/manufacturing_sim_s.git"
 ```
 
-In Colab, the course notebooks install directly from the GitHub repository in their first code cell.
+## Build a three-station line
 
-## Understand the model
+Save this as `first_line.py` in your project. The source releases brackets, the cutting machine processes them, and the sink counts shipments. An automated guided vehicle (AGV) handles both trips.
 
 ```python
-from manufacturing_sim_s import Plant, Source, Machine, Sink, Worker, Product
+from manufacturing_sim_s import AGV, Machine, Plant, Product, Sink, Source
 
-plant = Plant("Lab Plant", width=80, height=40)
-worker = Worker("Worker 1", position=(2, 2), skills="all")
-source = Source("Raw Material", (5, 15), 8, 8, arrivals=60)
-machine = Machine("Machine 1", (30, 15), 10, 8,
-                  processing_time=120, worker=worker)
-sink = Sink("Shipping", (60, 15), 8, 8)
-product = Product("Product A", [source, machine, sink])
+plant = Plant("First line", width=70, height=30)
+receiving = Source("Receiving", (2, 10), 5, 5, arrivals=30)
+cutting = Machine("Cutting", (24, 9), 8, 7, processing_time=45)
+shipping = Sink("Shipping", (50, 10), 5, 5)
+vehicle = AGV("AGV 1", (2, 2))
 
-plant.add(source, machine, sink, worker, product)
-plant.connect(source, machine, worker=worker)
-plant.connect(machine, sink, worker=worker)
+bracket = Product("Bracket", [receiving, cutting, shipping])
+plant.add(receiving, cutting, shipping, vehicle, bracket)
+plant.connect(receiving, cutting, transporter=vehicle)
+plant.connect(cutting, shipping, transporter=vehicle)
+
 print(plant.validate())
-result = plant.run(duration=3600, seed=42)
-result.report()
+run = plant.run(duration=600, seed=42)
+print(run.units_produced, round(run.average_lead_time, 1))
+print(run.export_html("outputs/animations/first_line.html"))
 ```
 
-The model has three layers:
+Run the file, then open the HTML path it prints.
 
-1. **Layout:** `Plant` plus the position and footprint of every physical component.
-2. **Process:** each `Product.route` says where a Part goes, in order.
-3. **Movement:** each `Plant.connect` says how a Part travels between two route locations.
-
-A connection needs a Worker for manual carrying, a Worker plus Forklift, or an autonomous AGV. Call `plant.validate()` before every run; it catches out-of-bounds footprints, clearance conflicts, missing route connections, and invalid resource assignments.
-
-## Outputs
-
-```python
-plant.visualize()
-result.plot_wip()
-result.plot_lead_times()
-result.export_csv("outputs/csv")
-plant.animate()  # displays and writes GIF + MP4
+```sh
+uv run python first_line.py
 ```
 
-Generated plots, animations, CSV files, and JSON configurations belong in their matching `outputs/` subdirectories.
+The product route gives the order of operations. Each `plant.connect` call assigns a way to move between stations. Using the same vehicle for both trips means it can be busy when a part is ready.
 
-Next, follow [Create a Complete Layout](tutorials/first-layout.md) to build a model from a blank floor plan. Use the [tutorial overview](tutorials/index.md) to jump to a specific topic.
+## Read the replay
+
+Expect **20 shipments** and **199.2 seconds** of average lead time. Open **Explore run**, select Cutting and watch the queue. Select a bracket and use **Next** to follow its history.
+
+The first bracket enters at time zero. The last enters at 570 seconds. The 600-second arrival window ends while the machine still has work. The final shipment reaches the sink at about 914 seconds.
+
+## Try a faster machine
+
+Change only `processing_time=45` to `processing_time=30`, then rerun the file. The same 20 brackets ship in both cases.
+
+| Measure | 45 s cutting | 30 s cutting |
+| --- | ---: | ---: |
+| Mean lead time | 199.2 s | 46.0 s |
+| Mean work in progress | 4.36 parts | 1.48 parts |
+| Time of final shipment | 913.6 s | 620.1 s |
+
+Faster cutting reduces the time brackets spend waiting. Travel and competition for the vehicle still account for some of the remaining 46 seconds.
+
+## Model conventions
+
+- Use feet for lengths, seconds for time and feet per second for speed.
+- Set each footprint's position at its bottom-left corner. Leave at least six feet between stationary footprints by default.
+- Travel uses Manhattan distance between centers unless you choose another distance model. Traffic reservations and AGV battery constraints are enabled by default.
+- A unit counts as produced when it reaches a sink. Check `run.stalls` if you expected more shipments.
+
+Next, [build the five-station assembly line](tutorials/first-layout.md) or [choose another experiment](examples.md). The supplied defaults are teaching assumptions. Validate them against measured data before applying the results to a real facility.

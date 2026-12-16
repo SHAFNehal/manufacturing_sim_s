@@ -36,4 +36,4 @@ Use one unit system consistently: feet, seconds, and feet per second. Name compo
 - `plant.validate()` passes before simulation.
 - Baseline and redesign use the same duration and seed.
 
-The complete runnable file is [`examples/custom_layout.py`](https://github.com/SHAFNehal/manufacturing_sim_s/blob/master/examples/custom_layout.py).
+The complete runnable file is [`examples/custom_layout.py`](../examples/custom_layout.py).

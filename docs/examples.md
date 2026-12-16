@@ -1,27 +1,41 @@
-# Examples
+---
+description: Try two interactive replays in your browser or download Python models for material handling, quality control and scenario comparison.
+---
 
-The `examples/` directory contains independently executable models:
+# Example gallery
 
-| Example | Main concept |
-|---|---|
-| `custom_layout.py` | Complete custom-layout workflow with Source, Machines, Buffer, Sink, and AGV |
-| `operations_study.py` | [Two batch sizes](operations-study.md), five paired runs, traffic and charging, a replay, a comparison and a graded report |
-| `smart_factory_v1.py` | Full v1.0 showcase with A* obstacle routing, AGV fleet pool, breakdowns, changeovers, shifts, warm-up, and HTML5 viewer |
-| `single_machine.py` | Minimal Source → Machine → Sink |
-| `manual_worker_transport.py` | Worker movement and Machine operation |
-| `forklift.py` | Joint Worker + Forklift reservation |
-| `agv.py` | Autonomous transport |
-| `rework.py` | Bounded structured loop |
-| `scrap.py` | Terminal quality event |
-| `stochastic_arrivals.py` | Distributions and ten replications |
-| `multiple_products.py` | Product mix, shared resource, different routes |
+Start with a question. The replays open in your browser, and each script below downloads a complete Python model.
 
-Run any example after environment setup:
+## Watch a production line
 
-```powershell
-uv run python examples/agv.py
+[Open the assembly replay](demo/assembly.html). A single vehicle serves five stations. Pause the run, select a bracket under **Explore run**, and press **Next**. Does the bracket spend more time traveling or waiting? [Build this model step by step](tutorials/first-layout.md).
+
+## Compare two batch sizes
+
+[Open the synchronized comparison](demo/batches.html). Two ovens process the same 16-unit order book in batches of two or four. Drag the shared clock to 120 seconds, the rush order deadline. Compare the number of shipments, then scroll down to check mean lead time over five replications.
+
+Read the [operations study](operations-study.md) for the batch rules, quality checks, charging model and cost calculations.
+
+## Download a model
+
+Run a downloaded file from your [configured Python environment](getting-started.md#set-up-python). In a cloned repository, the same scripts are in `examples/`.
+
+```sh
+uv run python examples/custom_layout.py
 ```
 
-Copy an example into a notebook and change one factor at a time. Use `plant.copy()` when baseline and redesign results must coexist.
+| Python script | Question to investigate |
+| --- | --- |
+| [Single machine](examples/single_machine.py) | What happens when parts arrive faster than a machine can process them? |
+| [Assembly line](examples/custom_layout.py) | How do station positions affect material travel? |
+| [Manual transport](examples/manual_worker_transport.py) | How much time does an operator spend carrying parts? |
+| [Forklift](examples/forklift.py) | Why can a forklift wait even when the equipment is free? |
+| [AGV](examples/agv.py) | How far does an automated vehicle travel empty? |
+| [Rework](examples/rework.py) | How do repeat operations increase demand on a machine? |
+| [Scrap](examples/scrap.py) | How much processing time goes into units that never ship? |
+| [Variable arrivals](examples/stochastic_arrivals.py) | How much does output vary over ten replications? |
+| [Two products](examples/multiple_products.py) | Which product spends longer at the shared mill? |
+| [Smart factory](examples/smart_factory_v1.py) | Where do changeovers, breakdowns and fleet dispatch affect flow? |
+| [Operations study](examples/operations_study.py) | Which batch size balances order deadlines, unit cost and work in progress? |
 
-Start with `custom_layout.py` when creating a new facility. Its coordinates and component names match the [complete layout tutorial](tutorials/first-layout.md), making it a useful template to copy and edit.
+Use `plant.copy()` to keep a baseline before changing a layout or policy. Compare the same duration and seed first, then [run matched replications](operations-study.md#compare-designs) for a more reliable estimate.

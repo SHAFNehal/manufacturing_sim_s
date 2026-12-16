@@ -70,6 +70,24 @@ Keep the duration, seed, arrivals, processing times, and handling assignments co
 
 Open the HTML file to replay both layouts at the same simulation time. Investigate any unfinished parts before comparing costs. The WIP check includes parts still present when the event queue drains. See the [operations study](../operations-study.md) for the accounting window and a paired design experiment.
 
+## Reproduce the homepage experiment
+
+The [homepage slider](../index.md) uses the five stations in this tutorial. Hold the positions, vehicle speed and arrival rate constant. Give assembly a 65-second cycle instead of 80 seconds.
+
+```python
+from manufacturing_sim_s import Constant
+
+faster = plant.copy()
+faster.name = "Faster assembly"
+station = next(c for c in faster.components if c.name == "Assembly")
+station.processing_time = Constant(65)
+trial = faster.run(duration=3_600, seed=42)
+print(trial.units_produced, round(trial.average_lead_time / 60, 1))
+print(compare(baseline, trial).export_html("outputs/animations/cycle_times.html"))
+```
+
+Both designs ship 48 brackets. Mean lead time falls from 17.1 to 10.1 minutes. This comparison measures one deterministic change. If timing varies, compare multiple runs before committing to a redesign.
+
 ## Account for randomness
 
 For stochastic arrivals or processing times, use replications rather than one lucky seed:

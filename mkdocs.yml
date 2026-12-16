@@ -1,31 +1,39 @@
 site_name: Manufacturing Simulator (Small)
-site_description: Open-source educational manufacturing simulator for classroom use
+site_description: Build a factory in Python, replay material flows and compare production decisions with 15 hands-on labs.
 site_url: https://SHAFNehal.github.io/manufacturing_sim_s/
-# Generate explicit .html links so the built site also works when site/index.html
-# is opened directly from the filesystem instead of through a web server.
+repo_url: https://github.com/SHAFNehal/manufacturing_sim_s
 use_directory_urls: false
 theme:
-  name: mkdocs
+  name: null
   custom_dir: docs_overrides
+  static_templates: [404.html]
+  search_index_only: true
 nav:
   - Home: index.md
-  - Getting Started: getting-started.md
-  - Tutorials:
-      - Tutorial Overview: tutorials/index.md
-      - Create a Complete Layout: tutorials/first-layout.md
-      - Plan Coordinates and Clearance: tutorials/layout-planning.md
-      - Routes and Material Handling: tutorials/routing-and-transport.md
-      - Run, Analyze, and Redesign: tutorials/run-analyze-redesign.md
-  - Student Guide: student-guide.md
-  - Instructor Guide: instructor-guide.md
-  - API Reference: api-reference.md
-  - Examples: examples.md
-  - Advanced Features: advanced-features.md
-  - Operations Study: operations-study.md
+  - Documentation:
+      - Getting started: getting-started.md
+      - Layout tutorials: tutorials/index.md
+      - Build an assembly line: tutorials/first-layout.md
+      - Plan coordinates and clearance: tutorials/layout-planning.md
+      - Assign material handling: tutorials/routing-and-transport.md
+      - Compare redesigns: tutorials/run-analyze-redesign.md
+      - Advanced features: advanced-features.md
+  - Examples:
+      - Example gallery: examples.md
+      - Operations study: operations-study.md
+  - Course labs:
+      - All 15 labs: labs.md
+      - Student guide: student-guide.md
+      - Instructor guide: instructor-guide.md
+  - API reference: api-reference.md
 plugins:
   - search
+hooks:
+  - tools/docs_site.py
 markdown_extensions:
   - admonition
+  - codehilite:
+      guess_lang: false
   - tables
   - toc:
       permalink: true

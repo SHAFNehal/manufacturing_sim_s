@@ -1,12 +1,76 @@
-{% extends "base.html" %}
-
-{% block site_name %}
-<a class="navbar-brand d-flex align-items-center gap-2" href="{{ nav.homepage.url|url }}">
-    <img src="{{ 'assets/library_logo.png'|url }}" alt="" height="36">
-    <span>{{ config.site_name }}</span>
-</a>
-{% endblock %}
-
-{% block extrahead %}
-<link rel="icon" type="image/png" href="{{ 'assets/library_logo.png'|url }}">
-{% endblock %}
+{% macro icon(name, size=20) -%}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if name == 'arrow' %}<path d="M4 12h16m-7-7 7 7-7 7"/>
+{% elif name == 'external' %}<path d="M5 19 19 5M6 5h13v13"/>
+{% elif name == 'search' %}<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+{% elif name == 'menu' %}<path d="M3 6h18M3 12h18M3 18h18"/>
+{% elif name == 'play' %}<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke-width="1"/>
+{% elif name == 'layout' %}<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M14 6h4v4M6 14v4h4"/>
+{% elif name == 'chart' %}<path d="M3 3v18h18M8 16v-5m5 5V5m5 11V9"/>
+{% elif name == 'learn' %}<path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v7"/>
+{% elif name == 'git' %}<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+{% endif %}</svg>
+{%- endmacro %}
+{% macro brand() -%}
+<a class="brand" href="{{ nav.homepage.url|url }}"><img src="{{ 'assets/mark.svg'|url }}" width="36" height="36" alt="">Manufacturing Simulator <span>(Small)</span></a>
+{%- endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% if page and not page.is_homepage %}{{ page.title|e }} · {% endif %}{{ config.site_name }}</title>
+<meta name="description" content="{{ (page.meta.description if page and page.meta.description else config.site_description)|e }}">
+{% if page and page.canonical_url %}<link rel="canonical" href="{{ page.canonical_url }}">{% endif %}
+<link rel="icon" href="{{ 'assets/mark.svg'|url }}">
+<link rel="stylesheet" href="{{ 'assets/site.css'|url }}">
+<script defer src="{{ 'assets/site.js'|url }}"></script>
+</head>
+<body data-index="{{ 'search/index.js'|url }}" data-home="{{ 'index.html'|url }}">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+{{ brand() }}
+<nav aria-label="Main" id="primary">
+{% for item in nav %}{% if not item.is_homepage %}
+<a href="{{ (item.children[0].url if item.children else item.url)|url }}"{% if item.active %} aria-current="true"{% endif %}>{{ item.title }}</a>
+{% endif %}{% endfor %}
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)">{{ icon('search',18) }}<span>Search</span><kbd>/</kbd></button>
+<a href="{{ config.repo_url }}" aria-label="GitHub repository" title="GitHub repository">{{ icon('git',23) }}</a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false">{{ icon('menu',22) }}</button>
+</div>
+</div></header>
+<main id="main">
+{% if page and page.is_homepage %}
+{% include "home.html" %}
+{% elif page %}
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+{% for group in nav %}{% if group.children %}
+<p>{{ group.title }}</p>
+{% for child in group.children %}<a href="{{ child.url|url }}"{% if child.active %} aria-current="page"{% endif %}>{{ child.title }}</a>{% endfor %}
+{% elif not group.is_homepage %}<p>Reference</p><a href="{{ group.url|url }}"{% if group.active %} aria-current="page"{% endif %}>{{ group.title }}</a>
+{% endif %}{% endfor %}
+</nav></details></aside>
+<article>{{ page.content }}
+<nav class="paging" aria-label="Previous and next pages">
+{% if page.previous_page %}<a href="{{ page.previous_page.url|url }}"><small>← Previous</small>{{ page.previous_page.title }}</a>{% endif %}
+{% if page.next_page %}<a href="{{ page.next_page.url|url }}"><small>Next →</small>{{ page.next_page.title }}</a>{% endif %}
+</nav></article>
+{% if page.toc %}<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">{% for entry in page.toc %}{% for sub in entry.children %}
+<a href="{{ sub.url }}">{{ sub.title.split('(')[0] if page.file.src_uri == "api-reference.md" else sub.title }}</a>
+{% endfor %}{% endfor %}</nav></aside>{% endif %}
+</div>
+{% else %}
+<article class="wrap error"><h1>Page not found</h1><p>Return to the <a href="{{ nav.homepage.url|url }}">simulator homepage</a> or search the documentation.</p></article>
+{% endif %}
+</main>
+<footer><div class="wrap">{{ brand() }}<span>Open source · MIT license</span><a href="{{ config.repo_url }}">GitHub {{ icon('external',14) }}</a><a href="{{ config.repo_url }}/issues">Report an issue {{ icon('external',14) }}</a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog">{{ icon('search') }}<input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>

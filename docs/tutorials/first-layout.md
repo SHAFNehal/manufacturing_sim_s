@@ -68,7 +68,7 @@ print(result.transporter_metrics)
 
 The 3,600-second duration is the arrival window. Sources stop releasing Parts at that point, then the model drains remaining WIP. A unit counts as produced only when it reaches Shipping.
 
-Run the complete file from the repository root:
+The reference run ships 48 brackets with a mean lead time of 17.1 minutes. [Watch the recorded run](../demo/assembly.html) or [download the complete model](../examples/custom_layout.py). To run the same file from the repository root, use the following command.
 
 ```powershell
 uv run python examples/custom_layout.py
