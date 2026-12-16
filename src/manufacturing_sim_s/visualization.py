@@ -27,6 +27,9 @@ COMPONENT_COLORS = {
 }
 MACHINE_STATE_COLORS = {
     "PROCESSING": "#2ca02c",
+    "SETUP": "#1f77b4",
+    "DOWN": "#8c1d18",
+    "OFF_SHIFT": "#b0bec5",
     "BLOCKED": "#d62728",
     "STARVED": "#ffbf00",
     "WAITING_FOR_WORKER": "#9467bd",
@@ -500,7 +503,6 @@ def plot_lead_times(result: Any, *, path: str | Path | None = None) -> tuple[Any
 def plot_machine_states(result: Any, *, path: str | Path | None = None) -> tuple[Any, Any]:
     frame = result.machine_metrics
     figure, ax = plt.subplots(figsize=(9, 5))
-    bottom = np.zeros(len(frame))
     columns = {
         "processing_time": "PROCESSING",
         "blocked_time": "BLOCKED",
@@ -508,10 +510,20 @@ def plot_machine_states(result: Any, *, path: str | Path | None = None) -> tuple
         "waiting_for_worker_time": "WAITING_FOR_WORKER",
         "idle_time": "IDLE",
     }
-    for column, label in columns.items():
-        values = frame[column].to_numpy() if not frame.empty else []
-        ax.bar(frame["machine"], values, bottom=bottom, label=label, color=MACHINE_STATE_COLORS[label])
-        bottom += values
+    if not frame.empty:
+        bottom = np.zeros(len(frame))
+        for column, label in columns.items():
+            if column not in frame.columns:
+                continue
+            values = frame[column].to_numpy()
+            ax.bar(
+                frame["machine"],
+                values,
+                bottom=bottom,
+                label=label,
+                color=MACHINE_STATE_COLORS[label],
+            )
+            bottom += values
     ax.set(title="Machine State Time", ylabel="Slot-seconds", xlabel="Machine")
     _legend_above(ax)
     _save_figure(figure, path)
@@ -533,7 +545,7 @@ def spaghetti_diagram(
 ) -> tuple[Any, Any]:
     figure, ax = visualize_plant(result.plant, product=product, title="Material-Flow Spaghetti Diagram")
     frame = result.from_to_matrix
-    if product is not None:
+    if product is not None and not frame.empty:
         frame = frame[frame["Product"] == product]
     by_name = {item.name: item for item in result.plant.components}
     maximum = frame["Trips"].max() if not frame.empty else 1
@@ -594,5 +606,96 @@ def plot_scenario_comparison(comparison: Any, *, metric: str, path: str | Path |
     ax.bar([item.scenario_name for item in results], [getattr(item, metric) for item in results])
     ax.set(title=f"Scenario Comparison: {metric}", xlabel="Scenario", ylabel="Value")
     ax.tick_params(axis="x", rotation=20)
+    _save_figure(figure, path)
+    return figure, ax
+
+
+def plot_gantt(
+    result: Any,
+    *,
+    resources: list[str] | None = None,
+    start: float | None = None,
+    end: float | None = None,
+    path: str | Path | None = None,
+) -> tuple[Any, Any]:
+    """Plot a horizontal Gantt chart of Machine states and Worker travel intervals."""
+    t0 = result.warm_up if start is None else float(start)
+    t1 = result.elapsed_time if end is None else float(end)
+    rows: list[tuple[str, list[tuple[float, float, str]]]] = []
+
+    for name, m in result._metrics.machines.items():
+        if resources is not None and name not in resources:
+            continue
+        tl = sorted(m.state_timeline, key=lambda item: item[0])
+        intervals: list[tuple[float, float, str]] = []
+        for idx, (ts, state) in enumerate(tl):
+            nxt = tl[idx + 1][0] if idx + 1 < len(tl) else t1
+            a = max(t0, ts)
+            b = min(t1, nxt)
+            if b > a:
+                intervals.append((a, b - a, state))
+        rows.append((name, intervals))
+
+    for name, w in result._metrics.workers.items():
+        if resources is not None and name not in resources:
+            continue
+        intervals = []
+        for seg in w.path:
+            a = max(t0, float(seg["start"]))
+            b = min(t1, float(seg["end"]))
+            if b > a:
+                intervals.append((a, b - a, "LOADED_MOVE" if seg["loaded"] else "EMPTY_MOVE"))
+        rows.append((f"Worker: {name}", intervals))
+
+    height = max(3.5, 0.55 * max(1, len(rows)) + 1.5)
+    figure, ax = plt.subplots(figsize=(10, height))
+    palette = {
+        **MACHINE_STATE_COLORS,
+        "LOADED_MOVE": "#e66101",
+        "EMPTY_MOVE": "#999999",
+    }
+    seen_states: list[str] = []
+    for y_idx, (label, intervals) in enumerate(rows):
+        for seg_start, seg_dur, state in intervals:
+            ax.barh(y_idx, seg_dur, left=seg_start, height=0.6, color=palette.get(state, "#cccccc"))
+            if state not in seen_states:
+                seen_states.append(state)
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([r[0] for r in rows])
+    ax.set_xlim(t0, max(t1, t0 + 1.0))
+    ax.set(title=f"Resource Gantt Chart — {result.scenario_name}", xlabel="Time (s)")
+    ax.grid(axis="x", alpha=0.2)
+    handles = [Patch(facecolor=palette.get(s, "#cccccc"), label=s) for s in seen_states]
+    _legend_above(ax, handles=handles)
+    _save_figure(figure, path)
+    return figure, ax
+
+
+def plot_welch(
+    replications: Any,
+    *,
+    metric: str = "wip",
+    window: int = 5,
+    num_points: int = 100,
+    path: str | Path | None = None,
+) -> tuple[Any, Any]:
+    """Plot Welch's moving average across replications to diagnose warm-up duration."""
+    max_t = min(r.elapsed_time for r in replications.results)
+    grid = np.linspace(0.0, max_t, max(10, int(num_points)))
+    curves = []
+    for res in replications.results:
+        tl = res._metrics.wip.timeline if metric == "wip" else res._metrics.completed_timeline
+        vals = [float(_value_at(tl, float(t))) for t in grid]
+        curves.append(vals)
+    ensemble_mean = np.mean(np.asarray(curves, dtype=float), axis=0)
+    w = max(1, int(window))
+    smoothed = np.convolve(ensemble_mean, np.ones(w) / w, mode="same")
+
+    figure, ax = plt.subplots(figsize=(9, 4))
+    ax.plot(grid, ensemble_mean, alpha=0.35, label="Ensemble mean")
+    ax.plot(grid, smoothed, lw=2.0, label=f"Welch moving average (w={w})")
+    ax.set(title=f"Welch Warm-Up Diagnostic ({metric})", xlabel="Time (s)", ylabel=metric)
+    ax.grid(alpha=0.2)
+    _legend_above(ax)
     _save_figure(figure, path)
     return figure, ax

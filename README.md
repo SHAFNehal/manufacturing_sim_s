@@ -4,11 +4,17 @@
   <img src="logo/library_logo.png" alt="Manufacturing Simulator (Small) logo" width="560">
 </p>
 
-Manufacturing Simulator (Small) is open-source educational software for building and comparing manufacturing layouts. The provided version is intended for classroom instruction in manufacturing systems, discrete-event simulation, plant layout, and material handling. You place Sources, Machines, Buffers, Sinks, Workers, Forklifts, and AGVs on a floor plan; define product routes and handling assignments; then measure throughput, WIP, queues, utilization, lead time, and travel.
+Manufacturing Simulator (Small) is open-source educational and research-ready software for building, simulating, visualizing, and optimizing manufacturing layouts. You place Sources, Machines, Buffers, Conveyors, Combiners, Separators, Sinks, Workers, Forklifts, and AGVs on a floor plan; define product routes, breakdowns, changeovers, shifts, pull controls, and material handling; then measure throughput, WIP, queues, utilization, lead time, and travel.
 
-The software can be adapted for research, but it is not a research-ready or industrially validated model out of the box. Research users should extend the framework, validate assumptions against their system, and add any required domain-specific behavior. The Python package and import name remain `manufacturing_sim_s`.
+Version `1.0.0` adds industrial DES features, obstacle-aware A* spatial pathfinding, fleet dispatching, parallel parameter sweeps and simulation optimization, a self-contained interactive 2D HTML5 Canvas viewer (with a light default theme and optional dark and system themes), and a Gymnasium-compatible ML/AI/RL research API (`PlantEnv`, `DynamicRoute`, `Policy`, vector/graph observations, and transition dataset export). The Python package and import name remain `manufacturing_sim_s`.
 
 Read the [online documentation](https://SHAFNehal.github.io/manufacturing_sim_s/) or build it locally with MkDocs.
+
+## Operations study
+
+Run `uv run python examples/operations_study.py` to compare production batches and generate an interactive replay, a replicated scenario dashboard and a graded report. See the [operations guide](docs/operations-study.md) for formulas, defaults and worked examples.
+
+**Existing models now use traffic reservations and AGV charging by default.** These constraints can change simulation times. For a comparison without them, set `plant.operations.traffic = False` and `plant.operations.battery = False` before running.
 
 ## Installation
 
@@ -18,6 +24,12 @@ This repository uses [uv](https://docs.astral.sh/uv/) for Python environments an
 git clone https://github.com/SHAFNehal/manufacturing_sim_s.git
 cd manufacturing_sim_s
 uv sync
+```
+
+To install with optional Reinforcement Learning dependencies (`gymnasium`):
+
+```powershell
+uv sync --extra rl
 ```
 
 To use the library from another uv-managed project:
@@ -96,15 +108,28 @@ The same complete model is available as [`examples/custom_layout.py`](examples/c
 | Connection has no movement resource | Assign a Worker, Worker plus Forklift, or AGV. |
 | Worker lacks a skill | Add `"transport"` for handling or the Machine's `required_skill`. |
 
-## Results and Reuse
+## Results, Interactive Viewer, and Research Tools
 
-`result.headline_metrics` contains primary KPIs. Resource-specific tables include `machine_metrics`, `worker_metrics`, `transporter_metrics`, `buffer_metrics`, and `from_to_matrix`. Plot methods cover WIP, queues, production, utilization, lead time, machine states, travel, and spaghetti diagrams. Plot and animation legends are centered above the axes so they do not cover the layout or data.
+`result.headline_metrics` contains primary KPIs. Resource-specific tables include `machine_metrics`, `worker_metrics`, `transporter_metrics`, `buffer_metrics`, and `from_to_matrix`. Plot methods cover WIP, queues, production, utilization, lead time, machine states, Gantt charts (`result.plot_gantt()`), Welch warm-up diagnostics (`replications.welch_plot()`), travel, and spaghetti diagrams.
 
-Save a reusable layout with `plant.save_config("outputs/configs/layout.json")`, and restore it with `Plant.load_config(...)`. Runs stop new arrivals at the requested duration and continue until remaining WIP is completed or scrapped.
+Launch an offline, self-contained interactive 2D HTML5 Canvas playback viewer with a light default theme and optional dark and system themes:
+
+```python
+result.export_html("outputs/animations/smart_factory_v1.html")
+result.view()  # exports and opens in default browser
+```
+
+For experimentation, optimization, and ML/RL research:
+
+- Run parallel factorial or Latin Hypercube sweeps with `Experiment(...)` and derivative-free search with `Optimizer(...)`.
+- Wrap any `Plant` in `PlantEnv(plant, mode="event" | "interval", obs_mode="vector" | "graph")` for Gymnasium-compatible RL training, action masking, and `.npz`/`.csv` transition export.
+- Run [`examples/smart_factory_v1.py`](examples/smart_factory_v1.py) for an end-to-end v1.0 demonstration.
+
+Save a reusable layout with `plant.save_config("outputs/configs/layout.json")`, and restore it with `Plant.load_config(...)`. Runs stop new arrivals at the requested duration and process remaining events. Check `result.stalls` for unfinished work, including incomplete batches.
 
 ## Course Labs
 
-Student notebooks run from a clean Google Colab or local Jupyter environment. The sequence progresses from basic SimPy through layout redesign, handling systems, variability, multiple products, and a student-owned final project. Browse [`labs/student/`](labs/student/) for student notebooks and [`labs/instructor/`](labs/instructor/) for paired solutions.
+Student notebooks run from a clean Google Colab or local Jupyter environment. The sequence progresses from basic SimPy through layout redesign, handling systems, variability, multiple products, a final project, industrial operations, spatial optimization, ML/RL control, order fulfillment, fleet energy and economic assessment. Browse [`labs/student/`](labs/student/) for student notebooks and [`labs/instructor/`](labs/instructor/) for paired solutions.
 
 | Lab | Student notebook | Google Colab |
 |---|---|---|
@@ -117,6 +142,14 @@ Student notebooks run from a clean Google Colab or local Jupyter environment. Th
 | 7. Variability | [Open notebook](labs/student/Lab_07_Variability.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/manufacturing_sim_s/blob/master/labs/student/Lab_07_Variability.ipynb) |
 | 8. Multiple Products | [Open notebook](labs/student/Lab_08_Multiple_Product_Types.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/manufacturing_sim_s/blob/master/labs/student/Lab_08_Multiple_Product_Types.ipynb) |
 | 9. Final Project | [Open notebook](labs/student/Lab_09_Final_Project_Student.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/manufacturing_sim_s/blob/master/labs/student/Lab_09_Final_Project_Student.ipynb) |
+| 10. Industrial Operations | [Open notebook](labs/student/Lab_10_Industrial_Operations.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/manufacturing_sim_s/blob/master/labs/student/Lab_10_Industrial_Operations.ipynb) |
+| 11. Spatial Routing & Optimization | [Open notebook](labs/student/Lab_11_Spatial_Routing_and_Optimization.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/manufacturing_sim_s/blob/master/labs/student/Lab_11_Spatial_Routing_and_Optimization.ipynb) |
+| 12. ML & RL Control | [Open notebook](labs/student/Lab_12_ML_and_RL_Control.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/manufacturing_sim_s/blob/master/labs/student/Lab_12_ML_and_RL_Control.ipynb) |
+| 13. Orders and Batches | [Open notebook](labs/student/Lab_13_Orders_and_Batches.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/manufacturing_sim_s/blob/master/labs/student/Lab_13_Orders_and_Batches.ipynb) |
+| 14. Traffic and Charging | [Open notebook](labs/student/Lab_14_Traffic_and_Charging.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/manufacturing_sim_s/blob/master/labs/student/Lab_14_Traffic_and_Charging.ipynb) |
+| 15. Economics and Assessment | [Open notebook](labs/student/Lab_15_Economics_and_Assessment.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SHAFNehal/manufacturing_sim_s/blob/master/labs/student/Lab_15_Economics_and_Assessment.ipynb) |
+
+Labs 13–15 use the same oven line with seed 4380. The standalone example uses seed 42. See the [student guide](docs/student-guide.md) for deliverables and the [instructor guide](docs/instructor-guide.md) for grading and regeneration.
 
 ## Development
 

@@ -20,6 +20,8 @@ class Connection:
     worker: Worker | None = None
     transporter: Forklift | AGV | None = None
     name: str | None = None
+    pool: Any = None
+    direct: bool = False
 
     def __post_init__(self) -> None:
         if self.name is None:
@@ -148,3 +150,36 @@ class ScrapRoute(RouteDecision):
 
     def destinations(self) -> list[PhysicalComponent]:
         return [self.next_component]
+
+
+@dataclass(eq=False)
+class DynamicRoute(RouteDecision):
+    """Policy-driven or RL-controlled routing decision across candidate destinations.
+
+    If ``policy`` is provided, calls ``policy.select_action(obs, candidates, context)``.
+    If ``policy`` is ``None`` and run inside :class:`PlantEnv` (``mode="event"``),
+    pauses the engine at the decision epoch so an external RL agent chooses the branch.
+    """
+
+    candidates: Sequence[PhysicalComponent]
+    policy: Any = None
+    continuations: Mapping[PhysicalComponent, PhysicalComponent] | None = None
+    name: str = "DynamicRoute"
+
+    def __post_init__(self) -> None:
+        self.candidates = list(self.candidates)
+        if not self.candidates:
+            raise RoutingError("DynamicRoute requires at least one candidate destination.")
+
+    def choose(self, part: Part, rng: np.random.Generator) -> PhysicalComponent:
+        destination = self.candidates[0]
+        if self.policy is not None and callable(getattr(self.policy, "select_action", None)):
+            chosen = self.policy.select_action(None, self.candidates, {"part": part, "route": self.name})
+            if chosen in self.candidates:
+                destination = chosen
+        if self.continuations and destination in self.continuations:
+            part.attributes["_route_override"] = self.continuations[destination]
+        return destination
+
+    def destinations(self) -> list[PhysicalComponent]:
+        return list(self.candidates)

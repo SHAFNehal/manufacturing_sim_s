@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
+from .operations import Operations
+from .policies import KanbanLoop
 from typing import Any, Mapping
 
 from .components import AGV, Buffer, Forklift, Machine, Product, Sink, Source, Worker
@@ -18,12 +21,14 @@ def plant_to_config(plant: Plant) -> dict[str, Any]:
         {
             "name": product.name,
             "attributes": dict(product.attributes),
+            "priority": product.priority, "due_time_offset": product.due_time_offset,
             "route": [_route_item_config(item) for item in product.route],
         }
         for product in plant.products
     ]
     connections = [
         {
+            "direct": item.direct,
             "origin": item.origin.name,
             "destination": item.destination.name,
             "worker": item.worker.name if item.worker else None,
@@ -33,13 +38,16 @@ def plant_to_config(plant: Plant) -> dict[str, Any]:
         for item in plant.connections
     ]
     return {
-        "schema_version": 1,
+        "schema_version": 2,
+        "operations": asdict(plant.operations),
+        "kanban": [[k.upstream.name, k.downstream.name, k.cards, k.name] for k in plant.kanban_loops],
         "plant": {
             "name": plant.name,
             "width": plant.width,
             "height": plant.height,
             "distance_method": plant.distance_method,
             "clearance": plant.clearance,
+            "conwip_limit": plant.conwip_limit,
             "output_dir": str(plant.output_dir),
         },
         "components": components,
@@ -50,7 +58,7 @@ def plant_to_config(plant: Plant) -> dict[str, Any]:
 
 def plant_from_config(data: Mapping[str, Any]) -> Plant:
     """Recreate a Plant from :func:`plant_to_config` data."""
-    if data.get("schema_version") != 1:
+    if data.get("schema_version") not in (1, 2):
         raise PlantConfigurationError("Unsupported or missing JSON configuration schema_version.")
     plant = Plant(**dict(data["plant"]))
     records = list(data.get("components", []))
@@ -73,14 +81,19 @@ def plant_from_config(data: Mapping[str, Any]) -> Plant:
     products: dict[str, Product] = {}
     for record in data.get("products", []):
         route = [_route_item_from_config(item, by_name) for item in record["route"]]
-        product = Product(record["name"], route, attributes=record.get("attributes", {}))
+        product = Product(record["name"], route, attributes=record.get("attributes", {}),
+                          priority=record.get("priority", 0), due_time_offset=record.get("due_time_offset"))
         products[product.name] = product
         plant.add(product)
     for component, references in deferred:
         if isinstance(component, Source):
-            product_names = references.get("products")
-            if product_names:
-                component.products = [products[name] for name in product_names]
+            product_spec = references.get("products")
+            if isinstance(product_spec, Mapping):
+                component.products = {
+                    products[name]: float(weight) for name, weight in product_spec.items()
+                }
+            elif product_spec:
+                component.products = [products[name] for name in product_spec]
             mix = references.get("product_mix")
             if mix:
                 component.product_mix = {products[name]: weight for name, weight in mix.items()}
@@ -90,8 +103,12 @@ def plant_from_config(data: Mapping[str, Any]) -> Plant:
             by_name[record["destination"]],
             worker=by_name.get(record.get("worker")),
             transporter=by_name.get(record.get("transporter")),
+            direct=record.get("direct", False),
             name=record.get("name"),
         )
+    plant.operations = Operations.from_dict(data.get("operations", {}))
+    for a, b, n, name in data.get("kanban", []):
+        plant.add(KanbanLoop(by_name[a], by_name[b], n, name))
     return plant
 
 
@@ -132,6 +149,7 @@ def _component_config(component: Any) -> dict[str, Any]:
             }
             or None,
             workers=[worker.name for worker in component.workers],
+            queue_discipline=component.queue_discipline,
             required_skill=component.required_skill,
             capacity=component.capacity,
         )
@@ -172,13 +190,18 @@ def _component_from_config(record: Mapping[str, Any]) -> tuple[Any, dict[str, An
     raise PlantConfigurationError(f"Unknown component type {kind!r} in JSON.")
 
 
-def _product_names(value: Any) -> list[str] | None:
+def _product_names(value: Any) -> list[str] | dict[str, float] | None:
     if value is None:
         return None
     if isinstance(value, Product):
         return [value.name]
+    if isinstance(value, str):
+        return [value]
     if isinstance(value, Mapping):
-        return [item.name if isinstance(item, Product) else str(item) for item in value]
+        return {
+            (item.name if isinstance(item, Product) else str(item)): float(weight)
+            for item, weight in value.items()
+        }
     return [item.name if isinstance(item, Product) else str(item) for item in value]
 
 

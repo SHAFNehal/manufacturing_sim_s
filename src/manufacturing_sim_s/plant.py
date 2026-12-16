@@ -12,11 +12,15 @@ from typing import Any, Iterable
 from .components import (
     AGV,
     Buffer,
+    Combiner,
+    Conveyor,
     Forklift,
     Machine,
     MobileResource,
     PhysicalComponent,
     Product,
+    ResourcePool,
+    Separator,
     Sink,
     Source,
     Worker,
@@ -28,6 +32,8 @@ from .exceptions import (
     RoutingError,
     SkillError,
 )
+from .operations import Operations
+from .policies import KanbanLoop, ShiftSchedule
 from .routing import Connection, RouteDecision
 
 
@@ -46,6 +52,9 @@ class Plant:
         distance_method: str = "manhattan",
         clearance: float = 6.0,
         output_dir: str | Path = "outputs",
+        shift_schedule: ShiftSchedule | None = None,
+        conwip_limit: int | None = None,
+        operations: Operations | None = None,
     ) -> None:
         self.name = str(name)
         self.width = float(width)
@@ -53,32 +62,76 @@ class Plant:
         self.distance_method = distance_method.casefold()
         self.clearance = float(clearance)
         self.output_dir = Path(output_dir)
+        self.shift_schedule = shift_schedule
+        self.operations = operations or Operations()
+        self.conwip_limit = conwip_limit
         self.components: list[PhysicalComponent] = []
         self.products: list[Product] = []
         self.connections: list[Connection] = []
+        self.pools: list[ResourcePool] = []
+        self.kanban_loops: list[KanbanLoop] = []
+        self.aisles: list[tuple[tuple[float, float], tuple[float, float]]] = []
         self.last_result: Any = None
         if self.width <= 0 or self.height <= 0:
             raise PlantConfigurationError("Plant width and height must be greater than zero feet.")
         if self.clearance < 0:
             raise PlantConfigurationError("Plant clearance cannot be negative.")
-        if self.distance_method not in {"manhattan", "euclidean"}:
-            raise PlantConfigurationError("distance_method must be 'manhattan' or 'euclidean'.")
+        if self.distance_method not in {"manhattan", "euclidean", "astar"}:
+            raise PlantConfigurationError(
+                "distance_method must be 'manhattan', 'euclidean', or 'astar'."
+            )
+        if self.conwip_limit is not None and (
+            not isinstance(self.conwip_limit, int) or self.conwip_limit < 1
+        ):
+            raise PlantConfigurationError("conwip_limit must be a positive integer or None.")
 
     def add(self, *objects: Any) -> Plant:
-        """Add components or Products and return this Plant for convenient chaining."""
+        """Add components, Products, ResourcePools, or KanbanLoops and return this Plant."""
         for obj in objects:
             if isinstance(obj, (list, tuple, set)):
                 self.add(*obj)
             elif isinstance(obj, Product):
                 if obj not in self.products:
                     self.products.append(obj)
+            elif isinstance(obj, ResourcePool):
+                if obj not in self.pools:
+                    self.pools.append(obj)
+                for res in obj.resources:
+                    self.add(res)
+            elif isinstance(obj, KanbanLoop):
+                if obj not in self.kanban_loops:
+                    self.kanban_loops.append(obj)
             elif isinstance(obj, PhysicalComponent):
                 if obj not in self.components:
                     self.components.append(obj)
+                    self._invalidate_nav_graph()
             else:
                 raise PlantConfigurationError(
-                    f"Cannot add {type(obj).__name__}; add a plant component or Product."
+                    f"Cannot add {type(obj).__name__}; add a plant component, Product, ResourcePool, or KanbanLoop."
                 )
+        return self
+
+    def add_kanban(
+        self,
+        upstream: PhysicalComponent,
+        downstream: PhysicalComponent,
+        cards: int,
+        *,
+        name: str = "",
+    ) -> KanbanLoop:
+        """Register a pull-control Kanban card loop between ``upstream`` and ``downstream``."""
+        loop = KanbanLoop(upstream=upstream, downstream=downstream, cards=cards, name=name)
+        self.kanban_loops.append(loop)
+        return loop
+
+    def add_aisle(
+        self,
+        start: tuple[float, float],
+        end: tuple[float, float],
+    ) -> Plant:
+        """Add an explicit aisle segment between ``start`` and ``end`` (feet) for spatial routing."""
+        self.aisles.append(((float(start[0]), float(start[1])), (float(end[0]), float(end[1]))))
+        self._invalidate_nav_graph()
         return self
 
     def connect(
@@ -88,15 +141,55 @@ class Plant:
         *,
         worker: Worker | None = None,
         transporter: Forklift | AGV | None = None,
+        pool: ResourcePool | None = None,
+        direct: bool = False,
         name: str | None = None,
+        replace: bool = True,
     ) -> Connection:
-        """Assign how material moves from ``origin`` to ``destination``."""
-        connection = Connection(origin, destination, worker, transporter, name)
+        """Assign how material moves from ``origin`` to ``destination``.
+
+        When ``replace=True`` (the default), any existing connection with the
+        same ``(origin, destination)`` pair is replaced so redesign scenarios
+        do not silently keep stale transport assignments. Set ``direct=True``
+        for zero-travel adjacent handoffs (e.g., into/out of a Conveyor).
+        """
+        connection = Connection(
+            origin, destination, worker, transporter, name, pool=pool, direct=direct
+        )
+        if replace:
+            self.connections = [
+                existing
+                for existing in self.connections
+                if not (existing.origin is origin and existing.destination is destination)
+            ]
         self.connections.append(connection)
-        for item in (origin, destination, worker, transporter):
-            if isinstance(item, PhysicalComponent):
+        for item in (origin, destination, worker, transporter, pool):
+            if isinstance(item, (PhysicalComponent, ResourcePool)):
                 self.add(item)
         return connection
+
+    def path(
+        self,
+        a: PhysicalComponent | tuple[float, float],
+        b: PhysicalComponent | tuple[float, float],
+    ) -> tuple[list[tuple[float, float]], float]:
+        """Return ``(waypoints, distance)`` between ``a`` and ``b`` using the configured model."""
+        p1 = a.center if isinstance(a, PhysicalComponent) else (float(a[0]), float(a[1]))
+        p2 = b.center if isinstance(b, PhysicalComponent) else (float(b[0]), float(b[1]))
+        if self.distance_method == "astar":
+            nav = getattr(self, "_nav_graph", None)
+            if nav is None:
+                from .spatial import NavGraph
+
+                nav = NavGraph(self)
+                self._nav_graph = nav
+            return nav.shortest_path(p1, p2)
+        dx, dy = abs(p2[0] - p1[0]), abs(p2[1] - p1[1])
+        if self.distance_method == "manhattan":
+            if dx > 0 and dy > 0:
+                return [p1, (p2[0], p1[1]), p2], dx + dy
+            return [p1, p2], dx + dy
+        return [p1, p2], math.hypot(dx, dy)
 
     def distance(
         self,
@@ -104,10 +197,11 @@ class Plant:
         b: PhysicalComponent | tuple[float, float],
     ) -> float:
         """Calculate center-to-center distance using the configured model."""
-        p1 = a.center if isinstance(a, PhysicalComponent) else a
-        p2 = b.center if isinstance(b, PhysicalComponent) else b
-        dx, dy = abs(p2[0] - p1[0]), abs(p2[1] - p1[1])
-        return dx + dy if self.distance_method == "manhattan" else math.hypot(dx, dy)
+        _, dist = self.path(a, b)
+        return dist
+
+    def _invalidate_nav_graph(self) -> None:
+        self._nav_graph = None
 
     def move(self, component: PhysicalComponent, position: tuple[float, float]) -> PhysicalComponent:
         """Move a component and return the corresponding object in this Plant.
@@ -125,13 +219,19 @@ class Plant:
                 raise PlantConfigurationError(f"{component.name!r} is not uniquely present in {self.name}.")
             target = matches[0]
         target.position = (float(position[0]), float(position[1]))
+        self._invalidate_nav_graph()
         return target
 
     def copy(self) -> Plant:
         """Return an independent scenario copy without transient run state."""
-        memo = {id(self.last_result): None} if self.last_result is not None else None
-        clone = copy.deepcopy(self, memo)
+        memo: dict[int, Any] = {}
+        if self.last_result is not None:
+            memo[id(self.last_result)] = None
+        if getattr(self, "_nav_graph", None) is not None:
+            memo[id(self._nav_graph)] = None
+        clone = copy.deepcopy(self, memo or None)
         clone.last_result = None
+        clone._nav_graph = None
         return clone
 
     def _stationary_components(self) -> list[PhysicalComponent]:
@@ -172,40 +272,67 @@ class Plant:
                     )
 
     def _possible_edges(self, product: Product) -> list[tuple[PhysicalComponent, PhysicalComponent]]:
+        """Traverse all reachable physical edges across sequential steps and RouteDecisions."""
+        route = product.route
         edges: list[tuple[PhysicalComponent, PhysicalComponent]] = []
-        previous: PhysicalComponent | None = None
-        after_decision = False
-        for item in product.route:
-            if isinstance(item, PhysicalComponent):
-                if after_decision:
-                    continue
-                if previous is not None:
-                    edges.append((previous, item))
-                previous = item
-            elif isinstance(item, RouteDecision):
-                if previous is None:
-                    raise RoutingError(f"Product {product.name} starts with a routing decision, not a Source.")
-                edges.extend((previous, destination) for destination in item.destinations())
-                continuations = getattr(item, "continuations", None) or {}
-                edges.extend((origin, destination) for origin, destination in continuations.items())
-                for start in dict.fromkeys(continuations.values()):
-                    try:
-                        tail_index = product.route.index(start)
-                    except ValueError:
-                        continue
-                    tail_previous = start
-                    for tail_item in product.route[tail_index + 1 :]:
-                        if isinstance(tail_item, PhysicalComponent):
-                            edges.append((tail_previous, tail_item))
-                            tail_previous = tail_item
-                        else:
-                            break
-                previous = None
-                after_decision = True
-            else:
+        visited: set[tuple[int, PhysicalComponent | None]] = set()
+
+        for item in route:
+            if not isinstance(item, (PhysicalComponent, RouteDecision)):
                 raise RoutingError(
                     f"Product {product.name} route contains unsupported {type(item).__name__}."
                 )
+        if not route or not isinstance(route[0], PhysicalComponent):
+            raise RoutingError(
+                f"Product {product.name} starts with a routing decision, not a Source."
+            )
+
+        stack: list[tuple[int, PhysicalComponent | None]] = [(0, None)]
+        while stack:
+            idx, override = stack.pop()
+            state = (idx, override)
+            if state in visited:
+                continue
+            visited.add(state)
+
+            current = route[idx]
+            if not isinstance(current, PhysicalComponent):
+                continue
+            if isinstance(current, Sink):
+                continue
+
+            if override is not None:
+                edges.append((current, override))
+                candidates = [i for i, c in enumerate(route) if c is override]
+                if candidates:
+                    stack.append((candidates[-1], None))
+                continue
+
+            next_idx = idx + 1
+            if next_idx >= len(route):
+                continue
+
+            next_item = route[next_idx]
+            if isinstance(next_item, PhysicalComponent):
+                edges.append((current, next_item))
+                stack.append((next_idx, None))
+            elif isinstance(next_item, RouteDecision):
+                continuations = getattr(next_item, "continuations", None) or {}
+                for dest in next_item.destinations():
+                    edges.append((current, dest))
+                    candidates = [i for i, c in enumerate(route) if c is dest]
+                    if not candidates:
+                        continue
+                    forward = [i for i in candidates if i > next_idx]
+                    if dest is current:
+                        dest_idx = idx
+                    elif forward:
+                        dest_idx = forward[0]
+                    else:
+                        dest_idx = candidates[-1]
+                    next_override = continuations.get(dest)
+                    stack.append((dest_idx, next_override))
+
         return list(dict.fromkeys(edges))
 
     def connection(self, origin: PhysicalComponent, destination: PhysicalComponent) -> Connection | None:
@@ -228,20 +355,33 @@ class Plant:
         product_names = [product.name for product in self.products]
         if len(product_names) != len(set(product_names)):
             raise PlantConfigurationError("Product names must be unique within a Plant.")
+        self.operations.validate(self)
         component_set = set(self.components)
         required_edges: set[tuple[PhysicalComponent, PhysicalComponent]] = set()
         for product in self.products:
             physical = [item for item in product.route if isinstance(item, PhysicalComponent)]
-            if not physical or not isinstance(physical[0], Source):
-                raise RoutingError(f"Product {product.name} route must begin at a Source.")
-            if not any(isinstance(item, Sink) for item in physical):
-                raise RoutingError(f"Product {product.name} route must lead to a Sink.")
+            if not physical or not isinstance(physical[0], (Source, Combiner, Separator)):
+                raise RoutingError(
+                    f"Product {product.name} route must begin at a Source, Combiner, or Separator."
+                )
+            if not any(isinstance(item, (Sink, Combiner)) for item in physical):
+                raise RoutingError(
+                    f"Product {product.name} route must lead to a Sink or Combiner."
+                )
             missing = [item.name for item in physical if item not in component_set]
             if missing:
                 raise RoutingError(
                     f"Product {product.name} uses components not added to Plant: {', '.join(missing)}."
                 )
             for machine in (item for item in physical if isinstance(item, Machine)):
+                if isinstance(machine, Combiner):
+                    out_name = (
+                        machine.output_product.name
+                        if isinstance(machine.output_product, Product)
+                        else str(machine.output_product)
+                    )
+                    if product.name != out_name:
+                        continue
                 if machine.processing_times and product.name not in machine.processing_times:
                     raise PlantConfigurationError(
                         f"Machine {machine.name} has no processing time for Product {product.name!r}. "
@@ -282,11 +422,18 @@ class Plant:
                     f"RoutingError: Product flow requires {origin.name} -> {destination.name}, "
                     "but no connection exists. Use plant.connect(...) with a Worker or AGV."
                 )
-            if connection.transporter is None and connection.worker is None:
+            if connection.direct:
+                continue
+            if (
+                connection.transporter is None
+                and connection.worker is None
+                and connection.pool is None
+            ):
                 raise ResourceAssignmentError(
-                    f"Connection {connection.name} requires movement but has no Worker or autonomous transporter."
+                    f"Connection {connection.name} requires movement but has no Worker, "
+                    "autonomous transporter, ResourcePool, or direct=True."
                 )
-            if isinstance(connection.transporter, Forklift) and connection.worker is None:
+            if isinstance(connection.transporter, Forklift) and connection.worker is None and connection.pool is None:
                 raise ResourceAssignmentError(
                     f"Connection {connection.name} uses Forklift {connection.transporter.name}, "
                     "which requires an assigned Worker."
@@ -334,14 +481,27 @@ class Plant:
         *,
         seed: int | None = None,
         event_log: bool = False,
+        warm_up: float = 0.0,
+        record_traces: bool = True,
     ) -> Any:
         """Run one experiment and drain all WIP after the arrival cutoff."""
         self.validate()
         if duration <= 0:
             raise PlantConfigurationError("Simulation duration must be greater than zero seconds.")
+        if warm_up < 0 or warm_up >= duration:
+            raise PlantConfigurationError(
+                "warm_up must be nonnegative and strictly less than duration."
+            )
         from .engine import SimulationEngine
 
-        self.last_result = SimulationEngine(self, float(duration), seed, event_log).run()
+        self.last_result = SimulationEngine(
+            self,
+            float(duration),
+            seed,
+            event_log,
+            warm_up=float(warm_up),
+            record_traces=record_traces,
+        ).run()
         return self.last_result
 
     def run_replications(
@@ -351,6 +511,8 @@ class Plant:
         duration: float = 28_800,
         seed: int | None = None,
         event_log: bool = False,
+        warm_up: float = 0.0,
+        record_traces: bool = True,
     ) -> Any:
         """Run independent replications with deterministic derived seeds."""
         if replications < 2:
@@ -363,6 +525,8 @@ class Plant:
                 duration=duration,
                 seed=None if base is None else int(base) + index,
                 event_log=event_log,
+                warm_up=warm_up,
+                record_traces=record_traces,
             )
             for index in range(replications)
         ]

@@ -9,6 +9,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 from .distributions import Constant, Distribution, as_distribution
 from .exceptions import PlantConfigurationError
+from .policies import VALID_QUEUE_DISCIPLINES, FailureProfile, ShiftSchedule
 
 
 def _position(value: Sequence[float]) -> tuple[float, float]:
@@ -48,6 +49,8 @@ class MobileResource(PhysicalComponent):
     """Base for Workers and transport equipment that move during a run."""
 
     speed: float = 4.0
+    home_position: tuple[float, float] | None = None
+    return_to_home_after: float | None = None
     is_stationary: bool = field(default=False, init=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -55,6 +58,12 @@ class MobileResource(PhysicalComponent):
         self.speed = float(self.speed)
         if self.speed <= 0:
             raise PlantConfigurationError(f"{self.name} speed must be greater than zero ft/s.")
+        if self.home_position is not None:
+            self.home_position = _position(self.home_position)
+        if self.return_to_home_after is not None and self.return_to_home_after < 0:
+            raise PlantConfigurationError(
+                f"{self.name} return_to_home_after must be nonnegative."
+            )
 
 
 @dataclass(eq=False)
@@ -68,6 +77,7 @@ class Worker(MobileResource):
     depth: float = 1.5
     speed: float = 4.0
     skills: list[str] | str = "all"
+    shift_schedule: ShiftSchedule | None = None
 
     def has_skill(self, skill: str | None) -> bool:
         """Return whether this Worker has ``skill``; ``skills='all'`` is universal."""
@@ -78,17 +88,21 @@ class Worker(MobileResource):
 
 @dataclass(eq=False)
 class Forklift(MobileResource):
-    """Worker-operated transport equipment with one-unit carrying capacity."""
+    """Worker-operated transport equipment with configurable carrying capacity."""
 
     width: float = 4.0
     depth: float = 8.0
     speed: float = 8.0
     capacity: int = 1
+    dwell_time: float = 0.0
 
     def __post_init__(self) -> None:
         super().__post_init__()
         if not isinstance(self.capacity, int) or self.capacity < 1:
             raise PlantConfigurationError(f"{self.name} capacity must be at least 1.")
+        self.dwell_time = float(self.dwell_time)
+        if self.dwell_time < 0:
+            raise PlantConfigurationError(f"{self.name} dwell_time must be nonnegative.")
 
 
 @dataclass(eq=False)
@@ -99,11 +113,42 @@ class AGV(MobileResource):
     depth: float = 5.0
     speed: float = 6.0
     capacity: int = 1
+    dwell_time: float = 0.0
 
     def __post_init__(self) -> None:
         super().__post_init__()
         if not isinstance(self.capacity, int) or self.capacity < 1:
             raise PlantConfigurationError(f"{self.name} capacity must be at least 1.")
+        self.dwell_time = float(self.dwell_time)
+        if self.dwell_time < 0:
+            raise PlantConfigurationError(f"{self.name} dwell_time must be nonnegative.")
+
+
+@dataclass(eq=False)
+class ResourcePool:
+    """A managed pool of mobile resources (Workers, AGVs, or Forklifts) with a dispatch rule.
+
+    ``dispatch_rule`` may be ``"nearest_idle"``, ``"round_robin"``, ``"least_utilized"``,
+    or a :class:`Policy` object implementing ``select_action(obs, valid_actions, context)``.
+    """
+
+    name: str
+    resources: list[MobileResource]
+    dispatch_rule: Any = "nearest_idle"
+
+    def __post_init__(self) -> None:
+        if not self.name.strip():
+            raise PlantConfigurationError("ResourcePool needs a nonempty name.")
+        self.resources = list(self.resources)
+        if not self.resources:
+            raise PlantConfigurationError(f"ResourcePool {self.name} must contain at least one resource.")
+        if isinstance(self.dispatch_rule, str):
+            self.dispatch_rule = self.dispatch_rule.casefold()
+            if self.dispatch_rule not in {"nearest_idle", "round_robin", "least_utilized"}:
+                raise PlantConfigurationError(
+                    "ResourcePool dispatch_rule must be 'nearest_idle', 'round_robin', "
+                    "'least_utilized', or a Policy object."
+                )
 
 
 @dataclass(eq=False)
@@ -136,9 +181,14 @@ class Machine(PhysicalComponent):
 
     processing_time: Distribution | float | None = None
     processing_times: Mapping[str, Distribution | float] | None = None
-    worker: Worker | Sequence[Worker] | None = None
+    worker: Worker | Sequence[Worker] | ResourcePool | None = None
     required_skill: str | None = None
     capacity: int = 1
+    setup_times: Mapping[tuple[str, str], Distribution | float] | None = None
+    setup_worker: Worker | None = None
+    failure_profile: FailureProfile | None = None
+    shift_schedule: ShiftSchedule | None = None
+    queue_discipline: str = "FIFO"
 
     def __post_init__(self) -> None:
         super().__post_init__()
@@ -152,17 +202,34 @@ class Machine(PhysicalComponent):
             self.processing_times = {
                 str(name): as_distribution(value) for name, value in self.processing_times.items()
             }
+        if self.setup_times:
+            self.setup_times = {
+                (str(pair[0]), str(pair[1])): as_distribution(value)
+                for pair, value in self.setup_times.items()
+            }
         if not isinstance(self.capacity, int) or self.capacity < 1:
             raise PlantConfigurationError(f"{self.name} capacity must be at least 1.")
+        if isinstance(self.queue_discipline, str):
+            self.queue_discipline = self.queue_discipline.upper()
+            if self.queue_discipline not in VALID_QUEUE_DISCIPLINES:
+                raise PlantConfigurationError(
+                    f"{self.name} queue_discipline must be one of {sorted(VALID_QUEUE_DISCIPLINES)}."
+                )
 
     @property
     def workers(self) -> list[Worker]:
-        """Return assigned operators as a list."""
-        if self.worker is None:
+        """Return assigned operators as a list (empty when a ResourcePool is used)."""
+        if self.worker is None or isinstance(self.worker, ResourcePool):
             return []
         if isinstance(self.worker, Worker):
             return [self.worker]
         return list(self.worker)
+
+    def setup_time_for(self, prev_product: str | None, next_product: str) -> Distribution | None:
+        """Return the changeover distribution when switching from ``prev_product`` to ``next_product``."""
+        if not self.setup_times or prev_product is None or prev_product == next_product:
+            return None
+        return self.setup_times.get((prev_product, next_product))
 
     def time_for(self, product_name: str) -> Distribution:
         """Return the processing-time distribution for a Product name."""
@@ -174,6 +241,86 @@ class Machine(PhysicalComponent):
             return self.processing_times[product_name]
         assert isinstance(self.processing_time, Distribution)
         return self.processing_time
+
+
+@dataclass(eq=False)
+class Conveyor(PhysicalComponent):
+    """A powered conveyor belt with transit time, optional capacity, and accumulation behavior."""
+
+    speed: float = 2.0
+    length: float | None = None
+    capacity: int | None = None
+    accumulating: bool = True
+    failure_profile: FailureProfile | None = None
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        self.speed = float(self.speed)
+        if self.speed <= 0:
+            raise PlantConfigurationError(f"{self.name} speed must be greater than zero ft/s.")
+        if self.length is not None:
+            self.length = float(self.length)
+            if self.length <= 0:
+                raise PlantConfigurationError(f"{self.name} length must be positive.")
+        if self.capacity is not None and (
+            not isinstance(self.capacity, int) or self.capacity < 1
+        ):
+            raise PlantConfigurationError(f"{self.name} capacity must be positive or None.")
+
+    @property
+    def effective_length(self) -> float:
+        """Belt length in feet (defaults to ``max(width, depth)``)."""
+        return self.length if self.length is not None else max(self.width, self.depth)
+
+    @property
+    def transit_time(self) -> float:
+        """Unimpeded transit time across the belt in seconds."""
+        return self.effective_length / self.speed
+
+
+@dataclass(eq=False)
+class Combiner(Machine):
+    """An assembly/kitting station that combines required input Parts into one output Product."""
+
+    recipe: Mapping[Any, int] = field(default_factory=dict)
+    output_product: Any = None
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if not self.recipe:
+            raise PlantConfigurationError(f"Combiner {self.name} requires a non-empty recipe.")
+        normalized: dict[str, int] = {}
+        for key, qty in self.recipe.items():
+            name = key.name if isinstance(key, Product) else str(key)
+            if not isinstance(qty, int) or qty < 1:
+                raise PlantConfigurationError(
+                    f"Combiner {self.name} recipe quantity for {name!r} must be a positive integer."
+                )
+            normalized[name] = qty
+        self.recipe = normalized
+        if self.output_product is None:
+            raise PlantConfigurationError(f"Combiner {self.name} requires an output_product.")
+
+
+@dataclass(eq=False)
+class Separator(Machine):
+    """An unpacking/splitting station that splits one incoming Part into multiple outgoing Parts."""
+
+    outputs: Sequence[Any] | int = 2
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if isinstance(self.outputs, int):
+            if self.outputs < 2:
+                raise PlantConfigurationError(
+                    f"Separator {self.name} integer outputs must be at least 2."
+                )
+        else:
+            self.outputs = list(self.outputs)
+            if len(self.outputs) < 1:
+                raise PlantConfigurationError(
+                    f"Separator {self.name} outputs sequence must not be empty."
+                )
 
 
 @dataclass(eq=False)
@@ -208,6 +355,8 @@ class Product:
     name: str
     route: list[Any]
     attributes: Mapping[str, Any] = field(default_factory=dict)
+    priority: int = 0
+    due_time_offset: float | None = None
 
     def __post_init__(self) -> None:
         if not self.name.strip():
@@ -259,6 +408,8 @@ class Part:
     route_index: int = 0
     waiting_by_category: dict[str, float] = field(default_factory=dict)
     rework_counts: dict[str, int] = field(default_factory=dict)
+    priority: int = 0
+    due_time: float | None = None
 
     @property
     def product_type(self) -> str:

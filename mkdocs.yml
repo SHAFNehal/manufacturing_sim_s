@@ -21,6 +21,7 @@ nav:
   - API Reference: api-reference.md
   - Examples: examples.md
   - Advanced Features: advanced-features.md
+  - Operations Study: operations-study.md
 plugins:
   - search
 markdown_extensions:

@@ -1,8 +1,7 @@
-"""Generate paired, output-cleared course notebooks and expected-result templates."""
+"""Generate output-cleared course notebooks. Run generate_expected_results.py for keys."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import nbformat as nbf
@@ -469,16 +468,369 @@ display(final_comparison.dataframe)
 final_comparison.plot("total_material_travel_distance"); plt.show()'''
 
 
-STUDENT_CODE_OVERRIDES = {5: LAB5_STUDENT, 8: LAB8_STUDENT, 9: LAB9_STUDENT}
+LAB10 = r'''from manufacturing_sim_s import (
+    Conveyor, FailureProfile, ShiftSchedule, Uniform,
+)
+
+def build_industrial_line(name, *, include_failures=True, setup_seconds=45.0, conwip_limit=None):
+    plant = Plant(name, 110, 45, conwip_limit=conwip_limit)
+    tech = Worker("Maintenance Tech", (5, 35), skills=["maintenance", "setup"])
+    carrier = Worker("Material Handler", (5, 5), skills=["transport"])
+
+    source = Source(
+        "Receiving", (5, 18), 6, 6,
+        arrivals=Exponential(50),
+        products={"Bracket A": 0.5, "Housing B": 0.5},
+    )
+    belt = Conveyor("Inbound Belt", (18, 19), 14, 4, speed=2.0, capacity=6)
+    failures = (
+        FailureProfile(mtbf=Exponential(900), mttr=Uniform(90, 150), mode="busy_time", repair_worker=tech)
+        if include_failures else None
+    )
+    shifts = ShiftSchedule([(0, 1_500), (1_680, 3_600)], cycle_duration=3_600)
+    cnc = Machine(
+        "CNC Cell", (40, 17), 10, 8,
+        processing_time=Normal(40, 4),
+        processing_times={"Bracket A": Normal(38, 4), "Housing B": Normal(44, 5)},
+        setup_times={("Bracket A", "Housing B"): setup_seconds, ("Housing B", "Bracket A"): setup_seconds},
+        setup_worker=tech,
+        failure_profile=failures,
+        shift_schedule=shifts,
+        queue_discipline="FIFO",
+    )
+    wip = Buffer("Interstage Buffer", (58, 17), 8, 8, capacity=10)
+    finish = Machine("Finishing", (74, 17), 10, 8, processing_time=Normal(35, 3))
+    sink = Sink("Shipping", (94, 18), 6, 6)
+
+    prod_a = Product("Bracket A", [source, belt, cnc, wip, finish, sink])
+    prod_b = Product("Housing B", [source, belt, cnc, wip, finish, sink])
+    plant.add(tech, carrier, source, belt, cnc, wip, finish, sink, prod_a, prod_b)
+
+    plant.connect(source, belt, direct=True)
+    plant.connect(belt, cnc, direct=True)
+    plant.connect(cnc, wip, worker=carrier)
+    plant.connect(wip, finish, direct=True)
+    plant.connect(finish, sink, worker=carrier)
+    return plant
+
+ideal_plant = build_industrial_line("Ideal Line", include_failures=False, setup_seconds=0.0)
+real_plant = build_industrial_line("Industrial Line", include_failures=True, setup_seconds=45.0)
+conwip_plant = build_industrial_line("CONWIP Controlled", include_failures=True, setup_seconds=45.0, conwip_limit=8)
+
+print(real_plant.validate())
+real_plant.visualize(); plt.show()
+
+ideal_res = ideal_plant.run(duration=2_400, warm_up=300, seed=SEED)
+real_res = real_plant.run(duration=2_400, warm_up=300, seed=SEED)
+conwip_res = conwip_plant.run(duration=2_400, warm_up=300, seed=SEED)
+
+comparison = compare(ideal_res, real_res, conwip_res)
+display(comparison.dataframe.query(
+    "metric in ['units_produced', 'throughput_scheduled', 'average_wip', 'average_lead_time']"
+))
+real_res.plot_gantt(path=output_root / "plots" / "lab10_gantt.png"); plt.show()
+html_path = real_res.export_html(output_root / "animations" / "lab10_industrial.html")
+print("Interactive HTML5 viewer:", html_path)
+result = real_res
+print(comparison.export_html(output_root / "animations" / "lab10_comparison.html"))
+display(result.oee())
+print("Finite-window WIP check", result.little_law())'''
+
+LAB10_STUDENT = LAB10.replace(
+    'conwip_plant = build_industrial_line("CONWIP Controlled", include_failures=True, setup_seconds=45.0, conwip_limit=8)',
+    'conwip_plant = build_industrial_line("Student Policy", include_failures=True, setup_seconds=45.0, conwip_limit=10)  # TODO: vary only the cap.',
+)
+
+LAB11 = r'''from manufacturing_sim_s import (
+    ChoiceParam, Experiment, FloatParam, IntParam, Optimizer, ResourcePool,
+)
+
+def build_astar_plant(name="Spatial AGV Plant", dispatch_policy="nearest_idle"):
+    plant = Plant(name, 120, 70, distance_method="astar")
+    plant.add_aisle((16, 35), (104, 35))
+
+    agv1 = AGV("AGV 1", (10, 10), speed=6.0, home_position=(10, 10), return_to_home_after=20.0)
+    agv2 = AGV("AGV 2", (10, 58), speed=6.0, home_position=(10, 58), return_to_home_after=20.0)
+    fleet = ResourcePool("AGV Fleet", [agv1, agv2], dispatch_rule=dispatch_policy)
+
+    source = Source("Receiving", (6, 30), 8, 8, arrivals=Exponential(45))
+    mill = Machine("Milling", (36, 48), 12, 10, processing_time=Normal(42, 4), capacity=1)
+    obstacle_buf = Buffer("Central Rack", (54, 29), 12, 12, capacity=20)
+    weld = Machine("Welding", (76, 12), 12, 10, processing_time=Normal(38, 4), capacity=1)
+    sink = Sink("Shipping", (104, 30), 8, 8)
+    product = Product("Frame", [source, mill, obstacle_buf, weld, sink])
+
+    plant.add(agv1, agv2, fleet, source, mill, obstacle_buf, weld, sink, product)
+    plant.connect(source, mill, pool=fleet)
+    plant.connect(mill, obstacle_buf, pool=fleet)
+    plant.connect(obstacle_buf, weld, pool=fleet)
+    plant.connect(weld, sink, pool=fleet)
+    return plant
+
+base_plant = build_astar_plant()
+print(base_plant.validate())
+base_plant.visualize(); plt.show()
+
+exp = Experiment(
+    base_plant,
+    factors={
+        "AGV Fleet.dispatch_rule": ["nearest_idle", "round_robin", "least_utilized"],
+        "Milling.capacity": [1, 2],
+    },
+    replications=2,
+    duration=1_200,
+    seed=SEED,
+    sampling="grid",
+)
+exp_result = exp.run()
+display(exp_result.dataframe)
+
+optimizer = Optimizer(
+    base_plant,
+    parameters=[
+        IntParam("Milling.capacity", 1, 3),
+        FloatParam("AGV 1.speed", 5.0, 9.0),
+        ChoiceParam("AGV Fleet.dispatch_rule", ["nearest_idle", "round_robin", "least_utilized"]),
+    ],
+    objective="average_lead_time",
+    direction="minimize",
+    budget=6,
+    replications=2,
+    duration=1_200,
+    seed=SEED,
+)
+opt_result = optimizer.run()
+print("Best parameters:", opt_result.best_params)
+print("Best objective:", opt_result.best_score)
+
+result = opt_result.best_plant.run(duration=1_800, seed=SEED)
+display(result.transporter_metrics[["transporter", "traffic_wait", "charges", "empty_travel_distance"]])
+print("Unfinished parts", result.stalls)
+html_path = result.export_html(output_root / "animations" / "lab11_spatial_opt.html")
+print("Interactive HTML5 viewer:", html_path)'''
+
+LAB11_STUDENT = LAB11.replace(
+    'budget=6,',
+    'budget=6,  # TODO: expand parameters or budget and compare dispatch policies.',
+)
+
+LAB12 = r'''from manufacturing_sim_s import (
+    DynamicRoute, PlantEnv, RewardFunction,
+)
+
+def build_rl_plant(name="Dynamic Routing Cell", routing_policy=None):
+    plant = Plant(name, 100, 55, distance_method="astar")
+    agv = AGV("AGV 1", (8, 25), speed=7.0)
+    source = Source("Receiving", (6, 24), 6, 6, arrivals=Exponential(28))
+    cell_a = Machine("Cell A", (38, 38), 10, 8, processing_time=Normal(45, 5))
+    cell_b = Machine("Cell B", (38, 10), 10, 8, processing_time=Normal(55, 6))
+    sink = Sink("Shipping", (82, 24), 6, 6)
+
+    decision = DynamicRoute(
+        [cell_a, cell_b],
+        policy=routing_policy,
+        continuations={cell_a: sink, cell_b: sink},
+        name="Cell Router",
+    )
+    product = Product("Widget", [source, decision, cell_a, cell_b, sink])
+    plant.add(agv, source, cell_a, cell_b, sink, product)
+    plant.connect(source, cell_a, transporter=agv)
+    plant.connect(source, cell_b, transporter=agv)
+    plant.connect(cell_a, sink, transporter=agv)
+    plant.connect(cell_b, sink, transporter=agv)
+    return plant
+
+# 1. Inspect GNN-ready graph observation structure
+graph_env = PlantEnv(build_rl_plant(), duration=900, mode="event", obs_mode="graph")
+graph_obs, graph_info = graph_env.reset(seed=SEED)
+print("Graph node_features shape:", graph_obs["node_features"].shape)
+print("Graph edge_index shape:", graph_obs["edge_index"].shape)
+
+# 2. Run an event-driven vector PlantEnv rollout with a shortest-queue policy
+reward_fn = RewardFunction(throughput_weight=10.0, wip_weight=0.02)
+env = PlantEnv(build_rl_plant(), duration=1_200, mode="event", obs_mode="vector", reward_fn=reward_fn, record_traces=True)
+obs, info = env.reset(seed=SEED)
+total_reward = 0.0
+steps = 0
+terminated = truncated = False
+
+while not (terminated or truncated):
+    mask = info["action_mask"]
+    valid_actions = [i for i, ok in enumerate(mask) if ok]
+    # Heuristic: choose valid branch with shorter machine queue (fallback to first valid)
+    snap = env.engine.state_snapshot()
+    best_action = min(
+        valid_actions,
+        key=lambda idx: snap["machines"]["Cell A" if idx == 0 else "Cell B"]["queue_length"],
+    )
+    obs, reward, terminated, truncated, info = env.step(best_action)
+    total_reward += reward
+    steps += 1
+
+print(f"Episode finished in {steps} decisions | Total reward: {total_reward:.2f}")
+npz_path = env.export_transitions(output_root / "csv" / "lab12_transitions.npz")
+print("Exported offline RL dataset:", npz_path)
+html_path = env.render_html(output_root / "animations" / "lab12_rl_rollout.html")
+print("Interactive policy rollout viewer:", html_path)
+result = env.engine.build_result()
+static_env = PlantEnv(build_rl_plant("Static A"), duration=1_200, reward_fn=reward_fn, record_traces=True)
+static_env.reset(seed=SEED)
+static_reward = 0.0
+while True:
+    _, reward, done, truncated, _ = static_env.step(0)
+    static_reward += reward
+    if done or truncated:
+        break
+static_result = static_env.engine.build_result()
+print("Static reward", static_reward)
+control = compare(static_result, result)
+display(control.dataframe)
+print(control.export_html(output_root / "animations" / "lab12_control.html"))'''
+
+LAB12_STUDENT = LAB12.replace(
+    'reward_fn = RewardFunction(throughput_weight=10.0, wip_weight=0.02)',
+    'reward_fn = RewardFunction(throughput_weight=10.0, wip_weight=0.05)  # TODO: tune reward weights and action policy.',
+)
+
+# Embed the example factory in every notebook so a single downloaded file is runnable.
+STUDY = (ROOT / "examples" / "operations_study.py").read_text(encoding="utf-8")
+STUDY = STUDY.split('if __name__ == "__main__":')[0].strip() + "\n\n"
+
+LAB13 = STUDY + r'''def run_orders(batch_size):
+    plant = build(f"Lab 13 - batch {batch_size}", batch_size)
+    print(plant.validate())
+    return plant.run(duration=600, seed=SEED, event_log=True)
+
+baseline = run_orders(3)
+# Change only this batch size. The order book contains 16 releases.
+candidate_size = 2
+result = run_orders(candidate_size)
+for run in (baseline, result):
+    print(run.scenario_name, "Unfinished", run.stalls)
+    display(run.order_metrics)
+    display(run.oee({"Oven": 24}))
+    print("WIP accounting", run.little_law())
+    assert run.units_produced + run.units_scrapped + len(run.stalls) == 16
+display(result.inventory)
+display(result.event_log.query("event_type in ['maintenance', 'defect', 'possible_deadlock']"))
+print(result.export_html(output_root / "animations" / "lab13_orders.html"))
+print(compare(baseline, result).export_html(output_root / "animations" / "lab13_batches.html"))
+evidence = {"baseline_unfinished": len(baseline.stalls), "candidate_unfinished": len(result.stalls),
+            "on_time": int(result.order_metrics.on_time.sum()),
+            "services": int(result.oee().services.sum())}'''
+
+LAB14 = STUDY + r'''def run_fleet(name, traffic, battery, plugs=1):
+    plant = build(name, 2)
+    plant.operations.traffic = traffic
+    plant.operations.battery = battery
+    plant.operations.chargers = plugs
+    plant.operations.station = (30, 6)
+    print(plant.validate())
+    return plant.run(duration=600, seed=SEED, event_log=True)
+
+runs = [run_fleet("Unconstrained reference", False, False),
+        run_fleet("Reserve paths", True, False),
+        run_fleet("Reserve and charge", True, True),
+        run_fleet("Two plugs", True, True, 2)]
+result = runs[2]
+rows = []
+for run in runs:
+    fleet = run.transporter_metrics
+    rows.append(dict(scenario=run.scenario_name, lead_s=run.average_lead_time,
+                     traffic_s=fleet.traffic_wait.sum(), plug_wait_s=fleet.charge_wait.sum(),
+                     charging_s=fleet.charging_time.sum(), charges=fleet.charges.sum(),
+                     empty_ft=fleet.empty_travel_distance.sum(), unfinished=len(run.stalls)))
+fleet_table = pd.DataFrame(rows).set_index("scenario")
+display(fleet_table)
+display(result.event_log.query("event_type in ['charge', 'traffic_wait']").head(12))
+print(result.export_html(output_root / "animations" / "lab14_fleet.html"))
+print(export_comparison(runs[2:], output_root / "animations" / "lab14_plugs.html"))
+evidence = {"fleet": fleet_table.to_dict(orient="index")}'''
+
+LAB15 = STUDY + r'''groups = [build(f"Lab 15 - batch {n}", n).run_replications(5, duration=600, seed=SEED)
+          for n in (2, 4)]
+costs = Costs(price=18, purchase=12000, wage=28)
+targets = [Target("units_produced", ">=", 14, points=6),
+           Target("cost_per_unit", "<=", 8, points=4),
+           Target("vehicles", "<=", 2, points=0, required=True),
+           Target("unfinished", "==", 0, points=0, required=True)]
+for group in groups:
+    print(group.results[0].scenario_name)
+    display(group.summary.query("metric in ['units_produced', 'average_lead_time', 'average_wip']"))
+    display(pd.DataFrame([dict(seed=r.seed, **r.economics(costs),
+                               score=r.assess(targets, costs)["score"]) for r in group.results]))
+from manufacturing_sim_s import compare_replications
+display(compare_replications(*groups, metrics=["average_lead_time", "average_wip"]))
+print(export_comparison(groups, output_root / "animations" / "lab15_designs.html", costs=costs))
+result = groups[1].results[0]
+grade = result.assess(targets, costs)
+display(pd.DataFrame(grade["criteria"]))
+print("Score", grade["score"], "of", grade["possible"])
+display(result.oee({"Oven": 24}))
+display(result.value_stream().head(12))
+print("WIP accounting", result.little_law())
+print(result.export_report(output_root / "animations" / "lab15_report.html",
+                           costs=costs, ideal_cycles={"Oven": 24}, targets=targets))
+evidence = {"first_run": result.economics(costs), "assessment": grade,
+            "oee": result.oee({"Oven": 24}).to_dict(orient="records"),
+            "wip_check": result.little_law(),
+            "paired": compare_replications(*groups, metrics=["average_lead_time"]).to_dict(orient="records")}'''
+
+CHECKS = {
+    13: '''alternative = run_orders(4)
+for trial in (baseline, result, alternative):
+    stockouts = trial.inventory.query("action == 'stockout'")
+    print(trial.scenario_name, "first stockout (s)", stockouts.time.min(),
+          "on time", trial.order_metrics.on_time.sum(), "unfinished", len(trial.stalls))
+    display(trial.order_metrics)
+rush = next(p for p in result.parts if p.attributes["order"] == "Rush")
+display(result.part_history(rush.part_id))''',
+    14: '''change = fleet_table.iloc[3] - fleet_table.iloc[2]
+display(change.rename("Two plugs minus one"))
+print("Mean lead time saved per unit (s)", -change.lead_s)
+charges = result.event_log.query("event_type == 'charge'")
+first = charges.iloc[0]
+display(result.event_log.query("resource == @first.resource and timestamp >= @first.timestamp").head(4))''',
+    15: '''from dataclasses import replace
+for group in groups:
+    study = pd.DataFrame([dict(cost=r.economics(costs)["cost_per_unit"],
+                               score=r.assess(targets, costs)["score"]) for r in group.results])
+    print(group.results[0].scenario_name, "mean unit cost", study.cost.mean(),
+          "full scores", (study.score == 10).sum())
+oven = result.oee({"Oven": 24}).iloc[0]
+assert np.isclose(oven.oee, oven.availability * oven.performance * oven.quality)
+higher = replace(costs, holding=2 * costs.holding)
+delta = pd.Series(result.economics(higher)) - pd.Series(result.economics(costs))
+assert np.isclose(delta.holding, result.average_wip * result.observation_elapsed / 3600 * costs.holding)
+display(delta[delta.abs() > 1e-10])''',
+}
+
+STUDENT_CODE_OVERRIDES = {
+    5: LAB5_STUDENT,
+    8: LAB8_STUDENT,
+    9: LAB9_STUDENT,
+    10: LAB10_STUDENT,
+    11: LAB11_STUDENT,
+    12: LAB12_STUDENT,
+}
 
 STUDENT_TASKS = {
+    13: 'Before running, predict how many units will be left from 16 releases with a strict batch size of three. Try two, then four. Use the replay to track a rush unit and identify the first stockout. Account for every release and explain any missed due dates.',
+    14: 'Predict the direction of each change in delay. Compare adjacent rows only. In Explore run, enable the traffic heatmap and follow a part through the oven. Check a charge event against the trip history. Would you pay for a second plug?',
+    15: 'Write a design recommendation from the paired lead-time interval, mean cost and scores across all five seeds. Recompute OEE from the three factors. Change only the holding rate and identify which cost lines move. Submit the original report and your sensitivity calculation.',
     5: "Change only component coordinates in all three redesign dictionaries. Reject any layout that reduces Units Produced.",
     7: "Compare the deterministic result with both replication summaries. Explain the standard deviation and 95% confidence interval.",
     8: "Choose and justify a new two-Product mix, rerun with the fixed seed, and compare Product-level KPIs.",
     9: "Construct your candidate configuration, validate it, identify its bottleneck, test alternatives, and defend the final design from KPI and movement evidence.",
+    10: "Compare the industrial line with the capped line at the same setup time. Vary only the cap. Seek to a changeover on the state strip and use the Gantt chart, OEE and WIP check to explain the change in lead time.",
+    11: "Expand the `Experiment` factor sweep or `Optimizer` search space, compare AGV fleet dispatch policies (`nearest_idle`, `round_robin`, `least_utilized`), and inspect the traffic heatmap, then compare traffic wait with empty travel. Explain why a high-distance cell may have little delay.",
+    12: "Modify the `RewardFunction` weights and routing policy inside the `PlantEnv` rollout loop, export the `.npz` transition dataset, and inspect decision markers in the interactive HTML5 rollout viewer.",
 }
 
 LAB_BACKGROUNDS = {
+    13: 'Rush orders share stock and a finite card loop with standard orders. Safety stock advances replenishment. Each oven cycle takes a fixed number of plates. Service is checked between cycles. Inspection can reject a plate after processing. A part left in the oven queue has a different disposition from a reject.',
+    14: 'Intersecting vehicle paths are reserved for a complete move. The heatmap shows travel density. Traffic wait, time on charge and time waiting for a plug have separate columns. Each leg must leave enough range for a return to the fixed station. The unconstrained case is a sensitivity reference.',
+    15: 'Each design uses seeds 4380–4384. Pair runs by seed and examine the interval for the difference. Equipment effectiveness multiplies availability, performance and quality. The first replay and score describe one run. The economics table covers all five. A failed required constraint cancels the points for that run.',
     1: "Python variables name values; lists preserve order; dictionaries map names to values; functions package reusable logic; loops repeat work; and conditionals select actions. NumPy supports numerical arrays, Pandas provides tables, and Matplotlib creates engineering plots. In discrete-event simulation, SimPy advances a clock between events while processes compete for resources. `manufacturing_sim_s` exposes that engine through plant-level objects.",
     2: "A Worker can transport material, operate a Machine, or do both. When one Worker owns both duties, transport and processing compete for the same person. Separating roles can reduce interference without invoking collaborative processing-time division.",
     3: "Parallel identical Machines add processing positions, while a finite Buffer limits storage and can block an upstream resource. Compare capacity changes without changing processing times or unrelated inputs.",
@@ -488,6 +840,9 @@ LAB_BACKGROUNDS = {
     7: "Equal means do not imply equal system behavior. Constant, Normal, and Exponential inputs create different queueing patterns. Replication means, sample standard deviations, and 95% confidence intervals quantify stochastic uncertainty.",
     8: "Two Products can share Machines while following different routes and requiring different processing times. Changing mix shifts workload, queues, Product throughput, Product WIP, and lead time.",
     9: "The final project follows hypothesis → experiment → evidence → engineering conclusion. A defensible design considers physical validity, routing, labor, handling, bottlenecks, output, waiting, WIP, and movement together.",
+    10: "Real factories experience unplanned breakdowns (`FailureProfile` MTBF/MTTR), sequence-dependent changeovers (`setup_times`), scheduled breaks (`ShiftSchedule`), and start-up transients (`warm_up`). Pull controls such as `conwip_limit` cap WIP and stabilize lead times.",
+    11: "When equipment occupies the floor, vehicles must route around obstacles (`distance_method='astar'`) along corridors (`add_aisle`). Grouping vehicles into a `ResourcePool` enables dynamic fleet dispatching, while `Experiment` and `Optimizer` automate structured parameter search.",
+    12: "Dynamic routing (`DynamicRoute`) and `PlantEnv` expose discrete-event decision points to custom heuristics or Reinforcement Learning agents with vector or graph observations, action masking, custom reward shaping, offline `.npz` dataset export, and interactive HTML5 rollout inspection.",
 }
 
 
@@ -519,6 +874,27 @@ LABS = [
     ("Lab_09_Final_Project_Student.ipynb", "Lab 9 — Final Project",
      ["Synthesize layout, labor, routing, handling, and KPI analysis", "Identify a bottleneck", "Defend a final design using scenario evidence"], LAB9,
      "Which final design best balances output, movement, waiting, and practical resource use?", "The solution is a reasoned design choice supported by validation, plots, animations, and baseline-relative metrics—not one KPI alone."),
+    ("Lab_10_Industrial_Operations.ipynb", "Lab 10 — Industrial Operations: Breakdowns, Setups, Shifts & Pull Control",
+     ["Model MTBF/MTTR breakdowns, sequence-dependent changeovers, and shift breaks", "Apply a warm-up period and CONWIP WIP cap", "Interpret machine state Gantt charts and interactive HTML5 playback"], LAB10,
+     "How do unplanned breakdowns, changeovers, and a CONWIP cap affect throughput, WIP, and lead time?", "Breakdowns and changeovers cut effective CNC capacity and inflate queues; CONWIP caps WIP and shortens lead time while protecting downstream flow."),
+    ("Lab_11_Spatial_Routing_and_Optimization.ipynb", "Lab 11 — Spatial A* Pathfinding, Fleet Dispatch & Optimization",
+     ["Configure obstacle-aware A* pathfinding and travel aisles", "Evaluate ResourcePool AGV dispatch policies via Experiment sweeps", "Optimize capacity and fleet parameters with Optimizer"], LAB11,
+     "Which sampled design minimizes average lead time? Why might scheduled throughput tie across designs?", "The reference search selected two milling slots, round-robin dispatch and AGV 1 speed of 8.41 ft/s. The arrival stream is shared and work drains after cutoff. Compare lead times across the sampled designs and report the best tested parameters. Check empty travel and traffic waits before attributing the difference to dispatch."),
+    ("Lab_12_ML_and_RL_Control.ipynb", "Lab 12 — Policy Control & Reinforcement Learning Research",
+     ["Connect DynamicRoute to a Gymnasium-compatible PlantEnv", "Inspect vector and GNN-ready graph observations with action masking", "Export offline (s, a, r, s', done) datasets and inspect rollouts in HTML5"], LAB12,
+     "How does dynamic shortest-queue routing compare to static routing in balancing asymmetric parallel cells?", "The reference policy made 44 decisions and earned 305.75 versus −13.05 for static A. Compare both runs using identical reward weights. Queue length excludes the part in service. Ties favor A, so even a shortest-queue policy can use the cells unevenly. Check the measured WIP and reward differences."),
+    ("Lab_13_Orders_and_Batches.ipynb", "Lab 13 — Orders, Inventory and Batch Production",
+     ["Schedule rush orders under Kanban and CONWIP", "Reconcile shipped, scrapped and unfinished units", "Use batch waits, inspection and maintenance evidence"], LAB13,
+     "Which batch size meets more due dates without stranding work?",
+     "Sixteen releases leave one part after five groups of three. Two per cycle drains the queue. Inspection rejects count as processed. Use on-time counts from both order rows and inspect the inventory log before recommending a policy."),
+    ("Lab_14_Traffic_and_Charging.ipynb", "Lab 14 — Traffic Reservations and AGV Charging",
+     ["Separate path conflicts from charging delays", "Read the heatmap and transport logs", "Evaluate a second plug"], LAB14,
+     "How much lead time can another plug recover under the same dispatch and battery rules?",
+     "Compare the last two rows. The second plug removes 33.34 vehicle-seconds of plug waiting. Average lead time falls by 4.07 s per part. Check whether reduced plug waits create new path conflicts and quantify the net change in lead time."),
+    ("Lab_15_Economics_and_Assessment.ipynb", "Lab 15 — Economics, OEE and Design Assessment",
+     ["Compare five matched replications", "Audit unit cost, OEE and Little’s Law", "Defend a design against a weighted rubric"], LAB15,
+     "Does the four-unit batch justify its cost and service performance across seeds?",
+     "The four-unit batch adds 2.80 s of mean lead time. Its paired 95% interval [−0.04, 5.63] s includes zero. The first four-unit run earns 10/10 with 16% OEE. Audit the first score separately from the five-run evidence. Holding cost grows by average WIP times elapsed hours times the rate increase. Recompute total cost, unit cost, profit, ROI and payback."),
 ]
 
 
@@ -542,7 +918,7 @@ def make_notebook(
             "## Background and theory\n\n" + LAB_BACKGROUNDS[lab_number]
         ),
     ]
-    if not instructor and lab_number in STUDENT_TASKS:
+    if not instructor and lab_number in STUDENT_TASKS and lab_number < 13:
         cells.append(nbf.v4.new_markdown_cell(
             "## Student experiment\n\n" + STUDENT_TASKS[lab_number]
         ))
@@ -550,13 +926,22 @@ def make_notebook(
         nbf.v4.new_code_cell(INSTALL),
         nbf.v4.new_code_cell(IMPORTS),
         nbf.v4.new_markdown_cell("## Configure, validate, and visualize the system"),
-        nbf.v4.new_code_cell(code),
+        *([nbf.v4.new_code_cell(STUDY.strip()), nbf.v4.new_markdown_cell(
+            "## Run the experiment\n\nKeep the first run as a reference. Open the printed HTML files in a browser. "
+            "For the model assumptions and formulas, see the operations study guide in the repository."
+        )] if lab_number >= 13 else []),
+        nbf.v4.new_code_cell(code.removeprefix(STUDY)),
         nbf.v4.new_markdown_cell("## Animate the latest scenario"),
         nbf.v4.new_code_cell(ANIMATE),
         nbf.v4.new_markdown_cell("## Analyze engineering evidence"),
         nbf.v4.new_code_cell(ANALYZE),
         nbf.v4.new_markdown_cell(f"## Engineering question\n\n> {question}\n\nState a hypothesis, cite evidence, and write an engineering conclusion."),
     ])
+    if lab_number >= 13:
+        cells.insert(3, nbf.v4.new_markdown_cell("## Student experiment\n\n" + STUDENT_TASKS[lab_number]))
+        cells.append(nbf.v4.new_markdown_cell("## Test your conclusion"))
+        cells.append(nbf.v4.new_code_cell(CHECKS[lab_number] if instructor else
+            "# Record your controlled comparison here. Keep result as the reference run."))
     if instructor:
         cells.append(nbf.v4.new_markdown_cell(
             "## Instructor interpretation\n\n" + answer +
@@ -577,7 +962,8 @@ def make_notebook(
             '    for scenario, records in expected["replication_statistics"].items():\n'
             '        print(scenario)\n'
             '        display(pd.DataFrame(records))\n'
-            'display(result.bottleneck_analysis())\n'
+            + ('display(expected["study_evidence"])\n' if lab_number >= 13 else '')
+            + 'display(result.bottleneck_analysis())\n'
             'result.export_instructor_results(output_root / "configs" / f"{plot_stem}_expected.json")'
         ))
     else:
@@ -626,24 +1012,6 @@ def main() -> None:
             make_notebook(title, objectives, code, question, answer, True, index),
             instructor_dir / instructor_name,
         )
-        expected = {
-            "lab": index,
-            "title": title,
-            "seed": 4380,
-            "expected_kpis": {
-                "units_produced": {"minimum": 1, "maximum": 10_000},
-                "average_lead_time_seconds": {"minimum": 0, "maximum": 100_000},
-            },
-            "bottleneck_interpretation": answer,
-            "common_mistakes": [
-                "Changing more than the permitted experimental factors",
-                "Confusing scheduled and elapsed throughput",
-                "Inferring a bottleneck from utilization alone",
-            ],
-        }
-        expected_path = expected_dir / f"lab_{index:02d}.json"
-        if not expected_path.exists():
-            expected_path.write_text(json.dumps(expected, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

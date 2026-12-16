@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from .components import Buffer, Machine, Sink, Source, Worker
+from .metrics import integrate_state_timeline
 
 
 class SimulationResult:
@@ -31,11 +32,13 @@ class SimulationResult:
         event_log_enabled: bool,
         simpy_environment: Any,
         simpy_resources: dict[str, Any],
+        warm_up: float = 0.0,
     ) -> None:
         self.plant = plant
         self.scenario_name = plant.name
         self.scheduled_duration = float(scheduled_duration)
         self.elapsed_time = float(elapsed_time)
+        self.warm_up = float(warm_up)
         self.seed = seed
         self.parts = parts
         self.completed_parts = completed_parts
@@ -44,6 +47,16 @@ class SimulationResult:
         self.event_log_enabled = event_log_enabled
         self._simpy_environment = simpy_environment
         self._simpy_resources = simpy_resources
+
+    @property
+    def observation_scheduled(self) -> float:
+        """Scheduled observation window excluding warm-up, in seconds."""
+        return max(0.0, self.scheduled_duration - self.warm_up)
+
+    @property
+    def observation_elapsed(self) -> float:
+        """Elapsed observation window excluding warm-up, in seconds."""
+        return max(0.0, self.elapsed_time - self.warm_up)
 
     @property
     def simpy_environment(self) -> Any:
@@ -62,14 +75,14 @@ class SimulationResult:
 
     @property
     def throughput_scheduled(self) -> float:
-        """Good units per scheduled hour, using the arrival window."""
-        hours = self.scheduled_duration / 3600
+        """Good units per scheduled hour, using the arrival window (net of warm-up)."""
+        hours = self.observation_scheduled / 3600
         return self.units_produced / hours if hours else 0.0
 
     @property
     def throughput_elapsed(self) -> float:
-        """Good units per elapsed hour, including WIP drain time."""
-        hours = self.elapsed_time / 3600
+        """Good units per elapsed hour, including WIP drain time (net of warm-up)."""
+        hours = self.observation_elapsed / 3600
         return self.units_produced / hours if hours else 0.0
 
     @property
@@ -114,7 +127,7 @@ class SimulationResult:
     @property
     def average_wip(self) -> float:
         """Exact time-weighted average work in process."""
-        return self._metrics.wip.average(self.elapsed_time)
+        return self._metrics.wip.average(self.observation_elapsed)
 
     @property
     def maximum_wip(self) -> int:
@@ -182,39 +195,50 @@ class SimulationResult:
 
     @property
     def machine_metrics(self) -> pd.DataFrame:
-        """Return utilization, queue, and state accounting for every Machine."""
+        """Return utilization, queue, and exact per-slot state accounting for every Machine."""
         rows: list[dict[str, Any]] = []
         machines = {
             item.name: item for item in self.plant.components if isinstance(item, Machine)
         }
+        obs_elapsed = self.observation_elapsed
+        obs_scheduled = self.observation_scheduled
         for name, values in self._metrics.machines.items():
             machine = machines[name]
-            capacity_time = self.elapsed_time * machine.capacity
-            unassigned = max(
-                0.0,
-                capacity_time
-                - values.processing_time
-                - values.blocked_time
-                - values.waiting_for_worker_time,
-            )
-            post_window = max(0.0, self.elapsed_time - self.scheduled_duration) * machine.capacity
-            idle = min(unassigned, post_window)
-            starved = max(0.0, unassigned - idle)
+            capacity_time = obs_elapsed * machine.capacity
+            state_totals: dict[str, float] = {}
+            for slot_tl in values.slot_timelines:
+                slot_sum = integrate_state_timeline(slot_tl, self.warm_up, self.elapsed_time)
+                for state, dur in slot_sum.items():
+                    state_totals[state] = state_totals.get(state, 0.0) + dur
+
+            processing = state_totals.get("PROCESSING", 0.0)
+            setup = state_totals.get("SETUP", 0.0)
+            down = state_totals.get("DOWN", 0.0)
+            off_shift = state_totals.get("OFF_SHIFT", 0.0)
+            blocked = state_totals.get("BLOCKED", 0.0)
+            waiting_worker = state_totals.get("WAITING_FOR_WORKER", 0.0)
+            starved = state_totals.get("STARVED", 0.0)
+            idle = state_totals.get("IDLE", 0.0)
+
             rows.append(
                 {
                     "machine": name,
                     "capacity": machine.capacity,
-                    "processing_time": values.processing_time,
-                    "blocked_time": values.blocked_time,
+                    "processing_time": processing,
+                    "setup_time": setup,
+                    "down_time": down,
+                    "off_shift_time": off_shift,
+                    "blocked_time": blocked,
                     "starved_time": starved,
-                    "waiting_for_worker_time": values.waiting_for_worker_time,
+                    "waiting_for_worker_time": waiting_worker,
                     "idle_time": idle,
-                    "scheduled_utilization": values.processing_time
-                    / (self.scheduled_duration * machine.capacity),
-                    "elapsed_utilization": values.processing_time / capacity_time
+                    "scheduled_utilization": processing / (obs_scheduled * machine.capacity)
+                    if obs_scheduled
+                    else 0.0,
+                    "elapsed_utilization": processing / capacity_time
                     if capacity_time
                     else 0.0,
-                    "average_queue_length": values.queue.average(self.elapsed_time),
+                    "average_queue_length": values.queue.average(obs_elapsed),
                     "maximum_queue_length": int(values.queue.maximum),
                     "average_queue_waiting_time": _mean(values.queue_waits),
                 }
@@ -225,6 +249,7 @@ class SimulationResult:
     def worker_metrics(self) -> pd.DataFrame:
         """Return distance, time, utilization, and idle time for Workers."""
         rows = []
+        obs_elapsed = self.observation_elapsed
         for name, values in self._metrics.workers.items():
             rows.append(
                 {
@@ -235,10 +260,10 @@ class SimulationResult:
                     "travel_time": values.travel_time,
                     "operating_machine_time": values.operating_time,
                     "active_time": values.active_time,
-                    "active_utilization": values.active_time / self.elapsed_time
-                    if self.elapsed_time
+                    "active_utilization": values.active_time / obs_elapsed
+                    if obs_elapsed
                     else 0.0,
-                    "idle_time": max(0.0, self.elapsed_time - values.active_time),
+                    "idle_time": max(0.0, obs_elapsed - values.active_time),
                 }
             )
         return pd.DataFrame(rows)
@@ -247,19 +272,25 @@ class SimulationResult:
     def transporter_metrics(self) -> pd.DataFrame:
         """Return Forklift and AGV motion and reservation utilization."""
         rows = []
+        obs_elapsed = self.observation_elapsed
         for name, values in self._metrics.transporters.items():
             rows.append(
                 {
                     "transporter": name,
+                    "traffic_wait": values.traffic_wait,
+                    "battery_fraction": values.charge,
+                    "charges": values.charges,
+                    "charging_time": values.charging_time,
+                    "charge_wait": values.charge_wait,
                     "empty_travel_distance": values.empty_distance,
                     "loaded_travel_distance": values.loaded_distance,
                     "total_travel_distance": values.empty_distance + values.loaded_distance,
                     "travel_time": values.travel_time,
-                    "active_motion_utilization": values.active_motion_time / self.elapsed_time
-                    if self.elapsed_time
+                    "active_motion_utilization": values.active_motion_time / obs_elapsed
+                    if obs_elapsed
                     else 0.0,
-                    "reserved_utilization": values.reserved_time / self.elapsed_time
-                    if self.elapsed_time
+                    "reserved_utilization": values.reserved_time / obs_elapsed
+                    if obs_elapsed
                     else 0.0,
                 }
             )
@@ -269,14 +300,15 @@ class SimulationResult:
     def buffer_metrics(self) -> pd.DataFrame:
         """Return time-weighted occupancy and full-time metrics for Buffers."""
         rows = []
+        obs_elapsed = self.observation_elapsed
         for name, values in self._metrics.buffers.items():
             rows.append(
                 {
                     "buffer": name,
-                    "average_occupancy": values.occupancy.average(self.elapsed_time),
+                    "average_occupancy": values.occupancy.average(obs_elapsed),
                     "maximum_occupancy": int(values.occupancy.maximum),
-                    "percentage_time_full": 100 * values.occupancy.full_area / self.elapsed_time
-                    if self.elapsed_time
+                    "percentage_time_full": 100 * values.occupancy.full_area / obs_elapsed
+                    if obs_elapsed
                     else 0.0,
                     "average_waiting_time": _mean(values.waits),
                 }
@@ -414,6 +446,10 @@ class SimulationResult:
             "parts": self.part_metrics,
             "from_to": self.from_to_matrix,
         }
+        if self.plant.operations.orders:
+            frames["orders"] = self.order_metrics
+        if self._metrics.inventory:
+            frames["inventory"] = self.inventory
         if self.event_log_enabled:
             frames["events"] = self.event_log
         return frames
@@ -463,6 +499,52 @@ class SimulationResult:
         """Return the instructor-facing likely bottleneck Machine name."""
         analysis = self.bottleneck_analysis()
         return None if analysis.empty else str(analysis.iloc[0]["machine"])
+
+    @property
+    def stalls(self):
+        """Unfinished parts at event exhaustion, including possible deadlocks."""
+        return tuple(self._metrics.stalls)
+
+    @property
+    def inventory(self):
+        return pd.DataFrame(self._metrics.inventory)
+
+    @property
+    def order_metrics(self):
+        rows = []
+        for o in self.plant.operations.orders:
+            parts = [p for p in self._metrics.ordered_parts if p.attributes.get("order") == o.name]
+            completed = [p.completion_time for p in parts if p.completion_time is not None]
+            rows.append(dict(order=o.name, product=o.product, requested=o.quantity,
+                             released=len(parts), completed=len(completed), due=o.due,
+                             on_time=sum(t <= o.due for t in completed),
+                             outstanding=o.quantity - len(completed),
+                             tardiness=sum(max(0, t-o.due) for t in completed)))
+        return pd.DataFrame(rows)
+
+    def economics(self, costs=None):
+        from .analysis import economics
+        return economics(self, costs)
+
+    def oee(self, ideal_cycles=None):
+        from .analysis import effectiveness
+        return effectiveness(self, ideal_cycles)
+
+    def little_law(self):
+        from .analysis import little_law
+        return little_law(self)
+
+    def value_stream(self):
+        from .analysis import value_stream
+        return value_stream(self)
+
+    def assess(self, targets, costs=None):
+        from .analysis import assess
+        return assess(self, list(targets), costs)
+
+    def export_report(self, path="outputs/report.html", **kwargs):
+        from .analysis import export_report
+        return export_report(self, path, **kwargs)
 
     def export_instructor_results(self, path: str | Path) -> Path:
         """Save expected KPIs and bottleneck evidence as machine-readable JSON."""
@@ -543,6 +625,24 @@ class SimulationResult:
 
         return worker_spaghetti_diagram(self, worker=worker, **kwargs)
 
+    def plot_gantt(self, **kwargs: Any) -> Any:
+        """Draw a horizontal Gantt chart of Machine states and Worker movements."""
+        from .visualization import plot_gantt
+
+        return plot_gantt(self, **kwargs)
+
+    def export_html(self, path: str | Path = "outputs/animations/viewer.html") -> Path:
+        """Export a self-contained interactive 2D HTML5 Canvas viewer for this run."""
+        from .viewer import export_html_viewer
+
+        return export_html_viewer(self, path=path)
+
+    def view(self, path: str | Path | None = None, *, open_browser: bool = True) -> Path:
+        """Export and optionally open the interactive 2D HTML5 viewer in a browser."""
+        from .viewer import view_result
+
+        return view_result(self, path=path, open_browser=open_browser)
+
 
 class ReplicationResult:
     """Statistics across independent :class:`SimulationResult` runs."""
@@ -582,14 +682,15 @@ class ReplicationResult:
 
     @property
     def summary(self) -> pd.DataFrame:
-        """Return mean, sample standard deviation, and 95% confidence interval."""
+        """Return mean, sample standard deviation, and exact Student-t 95% confidence interval."""
         rows = []
         count = len(self.results)
+        t_crit = _t_critical_95(count - 1) if count > 1 else 0.0
         for metric in self.METRICS:
             values = self.raw[metric].astype(float)
             mean = float(values.mean())
             std = float(values.std(ddof=1)) if count > 1 else 0.0
-            margin = 1.96 * std / math.sqrt(count) if count else 0.0
+            margin = t_crit * std / math.sqrt(count) if count > 1 else 0.0
             rows.append(
                 {
                     "metric": metric,
@@ -613,6 +714,12 @@ class ReplicationResult:
         from .visualization import plot_replications
 
         return plot_replications(self, metric=metric, **kwargs)
+
+    def welch_plot(self, metric: str = "wip", window: int = 5, **kwargs: Any) -> Any:
+        """Plot Welch's moving average across replications for warm-up selection."""
+        from .visualization import plot_welch
+
+        return plot_welch(self, metric=metric, window=window, **kwargs)
 
 
 class ScenarioComparison:
@@ -666,6 +773,10 @@ class ScenarioComparison:
 
         return plot_scenario_comparison(self, metric=metric, **kwargs)
 
+    def export_html(self, path="outputs/animations/comparison.html", **kwargs):
+        from .dashboard import export_comparison
+        return export_comparison(self.results, path, metrics=self.metrics, **kwargs)
+
     def export_csv(self, path: str | Path = "outputs/csv/scenario_comparison.csv") -> Path:
         """Export the structured comparison table."""
         target = Path(path)
@@ -683,9 +794,91 @@ def compare(
     return ScenarioComparison([baseline, *scenarios], metrics=metrics)
 
 
+def compare_replications(
+    baseline: ReplicationResult,
+    scenario: ReplicationResult,
+    metrics: Sequence[str] | None = None,
+) -> pd.DataFrame:
+    """Compute paired-difference Student-t 95% CIs across Common Random Numbers replications."""
+    n = min(len(baseline.results), len(scenario.results))
+    if n < 2:
+        raise ValueError("compare_replications requires at least two paired replications.")
+    selected = tuple(metrics or ScenarioComparison.DEFAULT_METRICS)
+    t_crit = _t_critical_95(n - 1)
+    rows = []
+    for metric in selected:
+        b_vals = np.asarray([float(getattr(r, metric)) for r in baseline.results[:n]])
+        s_vals = np.asarray([float(getattr(r, metric)) for r in scenario.results[:n]])
+        diffs = s_vals - b_vals
+        mean_diff = float(diffs.mean())
+        std_diff = float(diffs.std(ddof=1))
+        margin = t_crit * std_diff / math.sqrt(n)
+        ci_low = mean_diff - margin
+        ci_high = mean_diff + margin
+        rows.append(
+            {
+                "metric": metric,
+                "baseline_mean": float(b_vals.mean()),
+                "scenario_mean": float(s_vals.mean()),
+                "mean_difference": mean_diff,
+                "ci_95_low": ci_low,
+                "ci_95_high": ci_high,
+                "significant_95": bool(ci_low > 0 or ci_high < 0),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
 def _mean(values: Iterable[float | None]) -> float:
     valid = [float(value) for value in values if value is not None]
     return float(np.mean(valid)) if valid else 0.0
+
+
+# Exact two-sided 95% Student-t critical values (alpha = 0.05, t_{0.975, df})
+_T_CRITICAL_95_TABLE: dict[int, float] = {
+    1: 12.706204736432095,
+    2: 4.302652729911275,
+    3: 3.182446305284263,
+    4: 2.7764451051977987,
+    5: 2.5705818366147395,
+    6: 2.4469118487916806,
+    7: 2.3646242510102993,
+    8: 2.3060041350333704,
+    9: 2.2621571627409915,
+    10: 2.2281388519649385,
+    11: 2.200985160082949,
+    12: 2.1788128296634177,
+    13: 2.1603686564610127,
+    14: 2.1447866879169273,
+    15: 2.131449545559323,
+    16: 2.1199052992210112,
+    17: 2.1098155778331806,
+    18: 2.10092204024096,
+    19: 2.093024054408263,
+    20: 2.0859634472658364,
+    21: 2.079613844727662,
+    22: 2.0738730679040147,
+    23: 2.0686576104190406,
+    24: 2.0638985616280205,
+    25: 2.059538552753294,
+    26: 2.055529438642871,
+    27: 2.0518305164802833,
+    28: 2.048407141795244,
+    29: 2.045229642132703,
+    30: 2.0422724563012373,
+}
+
+
+def _t_critical_95(df: int) -> float:
+    """Return exact two-sided 95% Student-t critical value for ``df`` degrees of freedom."""
+    if df <= 0:
+        return 0.0
+    if df in _T_CRITICAL_95_TABLE:
+        return _T_CRITICAL_95_TABLE[df]
+    # Cornish-Fisher expansion accurate to <1e-5 for df > 30
+    z = 1.959963984540054
+    z2 = z * z
+    return z + (z * (z2 + 1)) / (4 * df) + (z * (5 * z2 * z2 + 16 * z2 + 3)) / (96 * df * df)
 
 
 def _safe_name(value: str) -> str:

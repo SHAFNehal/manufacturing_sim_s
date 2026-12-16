@@ -74,8 +74,16 @@ def main() -> None:
             )
             if name in namespace
         }
+        if "evidence" in namespace:
+            payload["study_evidence"] = namespace["evidence"]
+        if index == 15:
+            replication_statistics.update({
+                group.results[0].scenario_name: group.summary.to_dict(orient="records")
+                for group in namespace["groups"]
+            })
         if replication_statistics:
             payload["replication_statistics"] = replication_statistics
+        if index == 7:
             payload["deterministic_baseline"] = {
                 "units_produced": namespace["baseline"].units_produced,
                 "scheduled_throughput": namespace["baseline"].throughput_scheduled,
