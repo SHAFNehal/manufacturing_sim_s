@@ -74,6 +74,7 @@ def test_export_html_is_self_contained_and_embeds_valid_payload(tmp_path):
     out = result.export_html(tmp_path / "demo.html")
     assert out.exists()
     html = out.read_text(encoding="utf-8")
+    assert 'alt="Manufacturing Simulator (Small)"' in html and 'src="data:image/png;base64,' in html
     assert "<canvas" in html
     assert "const DATA =" in html
     # Zero external script or stylesheet dependencies

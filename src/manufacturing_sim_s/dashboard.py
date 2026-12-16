@@ -4,6 +4,8 @@ from math import sqrt
 from pathlib import Path
 from statistics import mean, stdev
 
+from ._branding import logo_html
+
 
 def write_page(path, title, body):
     target = Path(path)
@@ -14,7 +16,10 @@ def write_page(path, title, body):
 <title>{heading}</title><style>
 body{{background:#f7f8f6;color:#242a2f;font:15px/1.5 "Noto Sans","Helvetica Neue",Arial,sans-serif;
 margin:32px auto;width:min(1350px,94%);accent-color:#147c82}}
-h1{{font-size:26px}} h2{{font-size:18px;margin:26px 0 10px}} .scroll{{overflow:auto}}
+header{{display:flex;align-items:center;gap:20px}}
+h1{{font-size:26px;line-height:1.2;margin:0;overflow-wrap:anywhere}}
+@media(max-width:540px){{header{{gap:12px}}.logo{{width:90px;height:auto}}h1{{font-size:21px}}}}
+h2{{font-size:18px;margin:26px 0 10px}} .scroll{{overflow:auto}}
 table{{border-collapse:collapse;background:white;width:100%;font-variant-numeric:tabular-nums}}
 th,td{{text-align:right;padding:9px 14px;border-bottom:1px solid #dde3e6;white-space:nowrap}}
 th:first-child,td:first-child{{text-align:left}} th{{background:#e8f4f3;color:#0d5f66}}
@@ -23,7 +28,7 @@ nav{{padding:12px 0}} input{{flex:1;min-width:50px}}
 button,select{{background:#147c82;color:white;border:none;border-radius:5px;padding:9px 13px}}
 iframe{{border:1px solid #dde3e6;flex:1;min-width:min(430px,90%);height:350px}}
 @media print{{body{{width:100%;font-size:9px}}th,td{{padding:3px}}.scroll{{overflow:visible}}}}
-</style><body><h1>{heading}</h1>{body}</body></html>""", encoding="utf-8")
+</style><body><header>{logo_html()}<h1>{heading}</h1></header>{body}</body></html>""", encoding="utf-8")
     return target
 
 

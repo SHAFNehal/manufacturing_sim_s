@@ -8,6 +8,7 @@ import webbrowser
 from pathlib import Path
 from typing import Any
 
+from ._branding import logo_html
 from .components import AGV, Buffer, Combiner, Conveyor, Forklift, Machine, Separator, Sink, Source, Worker
 
 
@@ -205,7 +206,8 @@ def render_viewer(result, *, embedded=False):
     payload = build_viewer_payload(result)
     payload["embedded"] = embedded
     json_blob = json.dumps(payload, separators=(",", ":")).replace("</", "<\\/")
-    return (_HTML_TEMPLATE.replace("__TITLE__", escape(payload["name"]))
+    return (_HTML_TEMPLATE.replace("__LOGO__", "" if embedded else logo_html())
+            .replace("__TITLE__", escape(payload["name"]))
             .replace("__SIM_DATA__", json_blob))
 
 
@@ -385,12 +387,14 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   header, .ctrl, .playback { display: flex; align-items: center; gap: 8px; }
   header {
-    padding: 16px 24px;
+    padding: 8px 24px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     flex-wrap: wrap;
   }
-  h1 { font-size: 22px; line-height: 1.2; margin: 0 auto 0 0; overflow-wrap: anywhere; }
+  .identity { display:flex; align-items:center; gap:14px; min-width:0; margin-right:auto; }
+  .logo { width:108px; height:auto; background:white; border-radius:6px; padding:3px; }
+  h1 { font-size: 22px; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
   .ctrl { flex-wrap: wrap; }
   button, select {
     background: var(--surface);
@@ -445,6 +449,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
   .kv { font-size: 13px; line-height: 1.6; }
   @media (max-width: 800px) {
     header, .playback { padding: 12px; }
+    .logo { width:90px; }
     h1 { font-size: 18px; }
     .ctrl, .playback { gap: 6px; }
     button, select { padding: 6px; font-size: 12px; }
@@ -474,7 +479,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>__TITLE__</h1><span id="brief"></span>
+  <div class="identity">__LOGO__<h1>__TITLE__</h1></div><span id="brief"></span>
   <div class="ctrl">
     <button id="btnResetView">Reset view</button>
     <button id="btnRoutes" class="active">Routes</button>

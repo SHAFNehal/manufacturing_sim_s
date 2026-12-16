@@ -72,6 +72,7 @@ def test_economics_and_report(tmp_path):
     assert run.assess(rubric)["score"] == 0
     assert run.assess(rubric[:1])["score"] == 5
     html = run.export_report(tmp_path / "report.html", costs=c, targets=rubric).read_text()
+    assert 'alt="Manufacturing Simulator (Small)"' in html and 'src="data:image/png;base64,' in html
     assert "Class &lt;A&gt;" in html and "Assessment" in html and "Waste indicators" in html
     assert "Value streams" in html and "required constraint failed" in html
     assert line().run(35, warm_up=2, record_traces=False).little_law()["verified"]
@@ -112,6 +113,7 @@ def test_comparison_and_replay(tmp_path):
     groups = [line().run_replications(2, duration=i, seed=1) for i in (30, 40)]
     first, second = [g.results[0] for g in groups]
     page = export_comparison(groups, tmp_path / "groups.html").read_text()
+    assert page.count("data:image/png;base64,") == 1  # One logo across both replays.
     assert page.count("<iframe") == 2 and "95%" in page and "Δ +1.00" in page
     assert compare(first, second).export_html(tmp_path / "runs.html").exists()
     data = build_viewer_payload(first)
