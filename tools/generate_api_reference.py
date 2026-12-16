@@ -194,7 +194,7 @@ def main() -> None:
     ]
     for name in api.__all__:
         obj = getattr(api, name)
-        if inspect.isclass(obj):
+        if inspect.isclass(obj) or inspect.isfunction(obj):
             lines.extend(
                 [
                     f"## `{name}`",
@@ -206,6 +206,7 @@ def main() -> None:
                     *example_block(example(name)),
                 ]
             )
+        if inspect.isclass(obj):
             members = []
             for member_name, member in inspect.getmembers(obj):
                 if member_name.startswith("_"):
@@ -230,16 +231,6 @@ def main() -> None:
                         ),
                     ]
                 )
-        elif inspect.isfunction(obj):
-            lines.extend(
-                [
-                    f"## `{name}{signature(obj)}`",
-                    "",
-                    documentation(obj),
-                    "",
-                    *example_block(example(name)),
-                ]
-            )
     (ROOT / "docs" / "api-reference.md").write_text("\n".join(lines), encoding="utf-8")
 
 

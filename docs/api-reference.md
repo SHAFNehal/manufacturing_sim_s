@@ -32,7 +32,11 @@ One grading criterion. Use <=, >= or ==. A failed required criterion cancels the
 target = Target("units_produced", ">=", 14, points=6)
 ```
 
-## `export_comparison(scenarios, path='outputs/animations/comparison.html', *, metrics=None, costs=None)`
+## `export_comparison`
+
+```python
+export_comparison(scenarios, path='outputs/animations/comparison.html', *, metrics=None, costs=None)
+```
 
 Compare runs or replication groups. Replays use the first run of each group.
 
@@ -2561,7 +2565,11 @@ value = worker.center
 can_transport = worker.has_skill("transport")
 ```
 
-## `compare(baseline: 'SimulationResult', *scenarios: 'SimulationResult', metrics: 'Sequence[str] | None' = None) -> 'ScenarioComparison'`
+## `compare`
+
+```python
+compare(baseline: 'SimulationResult', *scenarios: 'SimulationResult', metrics: 'Sequence[str] | None' = None) -> 'ScenarioComparison'
+```
 
 Compare scenarios to the first (baseline) result.
 
@@ -2571,7 +2579,11 @@ Compare scenarios to the first (baseline) result.
 comparison = compare(baseline, redesign)
 ```
 
-## `compare_replications(baseline: 'ReplicationResult', scenario: 'ReplicationResult', metrics: 'Sequence[str] | None' = None) -> 'pd.DataFrame'`
+## `compare_replications`
+
+```python
+compare_replications(baseline: 'ReplicationResult', scenario: 'ReplicationResult', metrics: 'Sequence[str] | None' = None) -> 'pd.DataFrame'
+```
 
 Compute paired-difference Student-t 95% CIs across Common Random Numbers replications.
 
