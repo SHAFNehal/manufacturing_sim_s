@@ -1,0 +1,59 @@
+{
+  "lab": 13,
+  "title": "Lab 13 \u2014 Orders, Inventory and Batch Production",
+  "seed": 4380,
+  "scheduled_duration_seconds": 600.0,
+  "expected_kpis": {
+    "units_produced": {
+      "minimum": 16.0,
+      "maximum": 16.0
+    },
+    "scheduled_throughput_units_per_hour": {
+      "minimum": 96.0,
+      "maximum": 96.0
+    },
+    "average_lead_time_seconds": {
+      "minimum": 112.59421252084643,
+      "maximum": 112.59421252084643
+    },
+    "average_waiting_time_seconds": {
+      "minimum": 74.14075148549941,
+      "maximum": 74.14075148549941
+    },
+    "total_material_travel_feet": {
+      "minimum": 1344.0,
+      "maximum": 1344.0
+    },
+    "average_wip": {
+      "minimum": 3.0025123338892374,
+      "maximum": 3.0025123338892374
+    },
+    "maximum_wip": {
+      "minimum": 8.0,
+      "maximum": 8.0
+    }
+  },
+  "likely_bottleneck": "Oven",
+  "bottleneck_evidence": [
+    {
+      "machine": "Oven",
+      "utilization_signal": 1.0,
+      "queue_signal": 1.0,
+      "wait_signal": 1.0,
+      "score": 1.0
+    }
+  ],
+  "bottleneck_interpretation": "Sixteen releases leave one part after five groups of three. Two per cycle drains the queue. Inspection rejects count as processed. Use on-time counts from both order rows and inspect the inventory log before recommending a policy.",
+  "common_mistakes": [
+    "Changing more than the permitted experimental factors",
+    "Confusing scheduled and elapsed throughput",
+    "Inferring a bottleneck from utilization alone",
+    "Ignoring empty travel, resource waiting, or Buffer blocking"
+  ],
+  "study_evidence": {
+    "baseline_unfinished": 1,
+    "candidate_unfinished": 0,
+    "on_time": 16,
+    "services": 1
+  }
+}

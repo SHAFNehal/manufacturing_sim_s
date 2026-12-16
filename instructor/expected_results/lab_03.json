@@ -13,41 +13,41 @@
       "maximum": 144.0
     },
     "average_lead_time_seconds": {
-      "minimum": 1431.451388888889,
-      "maximum": 1431.451388888889
+      "minimum": 1409.7777777777778,
+      "maximum": 1409.7777777777778
     },
     "average_waiting_time_seconds": {
-      "minimum": 1340.0347222222222,
-      "maximum": 1340.0347222222222
+      "minimum": 1318.236111111111,
+      "maximum": 1318.236111111111
     },
     "total_material_travel_feet": {
-      "minimum": 3804.0,
-      "maximum": 3804.0
+      "minimum": 3822.0,
+      "maximum": 3822.0
     },
     "average_wip": {
-      "minimum": 15.75668857972787,
-      "maximum": 15.75668857972787
+      "minimum": 15.308072239188629,
+      "maximum": 15.308072239188629
     },
     "maximum_wip": {
       "minimum": 30.0,
       "maximum": 30.0
     }
   },
-  "likely_bottleneck": "Machine 2",
+  "likely_bottleneck": "Machine 1",
   "bottleneck_evidence": [
     {
-      "machine": "Machine 2",
+      "machine": "Machine 1",
       "utilization_signal": 1.0,
       "queue_signal": 0.0,
       "wait_signal": 0.0,
       "score": 0.3333333333333333
     },
     {
-      "machine": "Machine 1",
-      "utilization_signal": 0.8,
+      "machine": "Machine 2",
+      "utilization_signal": 0.8947368421052632,
       "queue_signal": 0.0,
       "wait_signal": 0.0,
-      "score": 0.26666666666666666
+      "score": 0.2982456140350877
     }
   ],
   "bottleneck_interpretation": "Parallel capacity reduces the processing constraint until labor, transport, or another stage becomes limiting.",

@@ -34,7 +34,7 @@ Product metrics include scheduled and elapsed throughput, lead and waiting
 times, exact time-weighted WIP, maximum WIP, travel, and scrap system time.
 Good-unit lead time and creation-to-scrap system time are reported separately.
 
-The normal report deliberately does not name the bottleneck. Use utilization, queue accumulation, waiting, blocking, and travel evidence to form an engineering conclusion.
+Form a bottleneck hypothesis from the console report before enabling the viewer’s bottleneck outline. Use utilization, queue accumulation, waiting, blocking, and travel evidence to form an engineering conclusion.
 
 ## Experiments
 
@@ -48,4 +48,18 @@ redesign_result = redesign.run(seed=42)
 comparison = compare(baseline_result, redesign_result)
 ```
 
-Use fixed seeds for graded stochastic work. Export CSV results and write a conclusion that connects hypothesis, evidence, and engineering implications.
+Use fixed seeds for graded stochastic work. Export CSV results, inspect runs interactively with `result.export_html(...)`, and write a conclusion that connects hypothesis, evidence, and engineering implications. For Labs 10–12, see [Advanced Features](advanced-features.md) for breakdowns, setups, shifts, warm-up, A* routing, `ResourcePool`, `Experiment`, `Optimizer`, and `PlantEnv`.
+
+## Operations labs
+
+Run each notebook from the top using the repository environment. The model is included in each notebook. The standalone [operations study](operations-study.md) uses seed 42. Course runs use **4380** so your reference values may differ from that example. Leave the reference run intact and record your change in the experiment cell.
+
+| Lab | Decision | Evidence to submit |
+| --- | --- | --- |
+| 13 · Orders and batches | Choose an oven batch size for 16 plates, including four rush units. | Reconcile shipped, scrapped and unfinished parts. List on-time units by order, the first stockout and a traced rush part. |
+| 14 · Traffic and charging | Decide whether a second charging plug is worthwhile. | Compare plug wait, traffic wait, empty distance and lead time. Explain one interaction with the replay. |
+| 15 · Economics and assessment | Recommend a batch size across five matched seeds. | Include the paired lead-time interval, mean unit costs, score distribution, OEE calculation, holding-cost sensitivity and original HTML report. |
+
+Find the HTML files in `outputs/animations/`. Open them locally in a browser. In **Explore run**, choose a product and part, press **Next** to pause at the next event, and click the machine state strip to seek. The heatmap shows vehicle distance over the recorded run. Use the transport table to quantify delays.
+
+Check `result.stalls` before drawing conclusions. A strict minimum batch can leave units waiting after arrivals stop. Compare `result.little_law()["expected_wip"]` with measured average WIP. The calculation includes unfinished residence up to the end of observation. A successful check alone cannot establish that every order shipped.

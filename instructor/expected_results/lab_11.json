@@ -1,0 +1,60 @@
+{
+  "lab": 11,
+  "title": "Lab 11 \u2014 Spatial A* Pathfinding, Fleet Dispatch & Optimization",
+  "seed": 4380,
+  "scheduled_duration_seconds": 1800.0,
+  "expected_kpis": {
+    "units_produced": {
+      "minimum": 43.0,
+      "maximum": 43.0
+    },
+    "scheduled_throughput_units_per_hour": {
+      "minimum": 86.0,
+      "maximum": 86.0
+    },
+    "average_lead_time_seconds": {
+      "minimum": 526.7831624538368,
+      "maximum": 526.7831624538368
+    },
+    "average_waiting_time_seconds": {
+      "minimum": 423.2296974874267,
+      "maximum": 423.2296974874267
+    },
+    "total_material_travel_feet": {
+      "minimum": 5252.9325544148605,
+      "maximum": 5252.9325544148605
+    },
+    "average_wip": {
+      "minimum": 9.009556395074833,
+      "maximum": 9.009556395074833
+    },
+    "maximum_wip": {
+      "minimum": 15.0,
+      "maximum": 15.0
+    }
+  },
+  "likely_bottleneck": "Milling",
+  "bottleneck_evidence": [
+    {
+      "machine": "Milling",
+      "utilization_signal": 0.5597694267243911,
+      "queue_signal": 1.0,
+      "wait_signal": 1.0,
+      "score": 0.853256475574797
+    },
+    {
+      "machine": "Welding",
+      "utilization_signal": 1.0,
+      "queue_signal": 0.0,
+      "wait_signal": 0.0,
+      "score": 0.3333333333333333
+    }
+  ],
+  "bottleneck_interpretation": "The reference search selected two milling slots, round-robin dispatch and AGV 1 speed of 8.41 ft/s. The arrival stream is shared and work drains after cutoff. Compare lead times across the sampled designs and report the best tested parameters. Check empty travel and traffic waits before attributing the difference to dispatch.",
+  "common_mistakes": [
+    "Changing more than the permitted experimental factors",
+    "Confusing scheduled and elapsed throughput",
+    "Inferring a bottleneck from utilization alone",
+    "Ignoring empty travel, resource waiting, or Buffer blocking"
+  ]
+}

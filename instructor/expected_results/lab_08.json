@@ -13,48 +13,48 @@
       "maximum": 126.0
     },
     "average_lead_time_seconds": {
-      "minimum": 539.541860178778,
-      "maximum": 809.312790268167
+      "minimum": 632.691933415626,
+      "maximum": 949.0379001234389
     },
     "average_waiting_time_seconds": {
-      "minimum": 413.42603326787065,
-      "maximum": 620.139049901806
+      "minimum": 506.59160844239085,
+      "maximum": 759.8874126635862
     },
     "total_material_travel_feet": {
       "minimum": 3316.0,
       "maximum": 4974.0
     },
     "average_wip": {
-      "minimum": 7.958008056753149,
-      "maximum": 11.937012085129725
+      "minimum": 8.824647326616489,
+      "maximum": 13.236970989924735
     },
     "maximum_wip": {
-      "minimum": 16.0,
-      "maximum": 24.0
+      "minimum": 16.8,
+      "maximum": 25.2
     }
   },
   "likely_bottleneck": "Shared Cutting",
   "bottleneck_evidence": [
     {
       "machine": "Shared Cutting",
-      "utilization_signal": 0.852507032721039,
+      "utilization_signal": 0.8441974099622093,
       "queue_signal": 1.0,
       "wait_signal": 1.0,
-      "score": 0.9508356775736796
+      "score": 0.9480658033207364
     },
     {
       "machine": "Shared Assembly",
       "utilization_signal": 1.0,
-      "queue_signal": 0.5348398524312316,
-      "wait_signal": 0.5348398524312313,
-      "score": 0.6898932349541543
+      "queue_signal": 0.6520709098947746,
+      "wait_signal": 0.6520709098947743,
+      "score": 0.7680472732631829
     },
     {
       "machine": "Drilling",
-      "utilization_signal": 0.2771295354459273,
+      "utilization_signal": 0.255980269211466,
       "queue_signal": 0.0,
       "wait_signal": 0.0,
-      "score": 0.09237651181530909
+      "score": 0.085326756403822
     }
   ],
   "bottleneck_interpretation": "A B-heavy mix demands more shared and drilling time, shifting queues and Product-level lead times.",

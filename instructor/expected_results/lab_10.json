@@ -1,0 +1,60 @@
+{
+  "lab": 10,
+  "title": "Lab 10 \u2014 Industrial Operations: Breakdowns, Setups, Shifts & Pull Control",
+  "seed": 4380,
+  "scheduled_duration_seconds": 2400.0,
+  "expected_kpis": {
+    "units_produced": {
+      "minimum": 43.0,
+      "maximum": 43.0
+    },
+    "scheduled_throughput_units_per_hour": {
+      "minimum": 73.71428571428571,
+      "maximum": 73.71428571428571
+    },
+    "average_lead_time_seconds": {
+      "minimum": 692.8592148730312,
+      "maximum": 692.8592148730312
+    },
+    "average_waiting_time_seconds": {
+      "minimum": 601.7685430402481,
+      "maximum": 601.7685430402481
+    },
+    "total_material_travel_feet": {
+      "minimum": 2107.0,
+      "maximum": 2107.0
+    },
+    "average_wip": {
+      "minimum": 10.245892453942908,
+      "maximum": 10.245892453942908
+    },
+    "maximum_wip": {
+      "minimum": 17.0,
+      "maximum": 17.0
+    }
+  },
+  "likely_bottleneck": "CNC Cell",
+  "bottleneck_evidence": [
+    {
+      "machine": "CNC Cell",
+      "utilization_signal": 1.0,
+      "queue_signal": 1.0,
+      "wait_signal": 1.0,
+      "score": 1.0
+    },
+    {
+      "machine": "Finishing",
+      "utilization_signal": 0.8914393870626293,
+      "queue_signal": 0.0,
+      "wait_signal": 0.0,
+      "score": 0.2971464623542098
+    }
+  ],
+  "bottleneck_interpretation": "Breakdowns and changeovers cut effective CNC capacity and inflate queues; CONWIP caps WIP and shortens lead time while protecting downstream flow.",
+  "common_mistakes": [
+    "Changing more than the permitted experimental factors",
+    "Confusing scheduled and elapsed throughput",
+    "Inferring a bottleneck from utilization alone",
+    "Ignoring empty travel, resource waiting, or Buffer blocking"
+  ]
+}

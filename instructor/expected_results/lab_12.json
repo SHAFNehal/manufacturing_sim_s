@@ -1,0 +1,60 @@
+{
+  "lab": 12,
+  "title": "Lab 12 \u2014 Policy Control & Reinforcement Learning Research",
+  "seed": 4380,
+  "scheduled_duration_seconds": 1200.0,
+  "expected_kpis": {
+    "units_produced": {
+      "minimum": 44.0,
+      "maximum": 44.0
+    },
+    "scheduled_throughput_units_per_hour": {
+      "minimum": 132.0,
+      "maximum": 132.0
+    },
+    "average_lead_time_seconds": {
+      "minimum": 141.15914026717275,
+      "maximum": 141.15914026717275
+    },
+    "average_waiting_time_seconds": {
+      "minimum": 79.50745829501943,
+      "maximum": 79.50745829501943
+    },
+    "total_material_travel_feet": {
+      "minimum": 3569.569256665187,
+      "maximum": 3569.569256665187
+    },
+    "average_wip": {
+      "minimum": 4.6748197602340005,
+      "maximum": 4.6748197602340005
+    },
+    "maximum_wip": {
+      "minimum": 8.0,
+      "maximum": 8.0
+    }
+  },
+  "likely_bottleneck": "Cell A",
+  "bottleneck_evidence": [
+    {
+      "machine": "Cell A",
+      "utilization_signal": 0.9978521988615677,
+      "queue_signal": 1.0,
+      "wait_signal": 1.0,
+      "score": 0.9992840662871892
+    },
+    {
+      "machine": "Cell B",
+      "utilization_signal": 1.0,
+      "queue_signal": 0.7012234772400077,
+      "wait_signal": 0.8414681726880091,
+      "score": 0.847563883309339
+    }
+  ],
+  "bottleneck_interpretation": "The reference policy made 44 decisions and earned 305.75 versus \u221213.05 for static A. Compare both runs using identical reward weights. Queue length excludes the part in service. Ties favor A, so even a shortest-queue policy can use the cells unevenly. Check the measured WIP and reward differences.",
+  "common_mistakes": [
+    "Changing more than the permitted experimental factors",
+    "Confusing scheduled and elapsed throughput",
+    "Inferring a bottleneck from utilization alone",
+    "Ignoring empty travel, resource waiting, or Buffer blocking"
+  ]
+}

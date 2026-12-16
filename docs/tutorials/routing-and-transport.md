@@ -53,6 +53,10 @@ plant.connect(receiving, cutting, transporter=agv)
 
 Do not assign a Worker to an AGV connection. A Forklift always requires a Worker. A manually transporting Worker must have the `"transport"` skill.
 
+### Interpret vehicle delays
+
+AGVs and forklifts reserve intersecting paths by default. AGVs also top up their batteries when a trip would reduce the projected reserve below 10%. These rules apply to older layouts too. In `result.transporter_metrics`, compare `traffic_wait`, `charge_wait` and `charging_time` separately from `travel_time`. [Lab 14](../student-guide.md#operations-labs) tests a second charging plug while holding vehicle speeds fixed.
+
 ## Assign a Machine operator
 
 Transport and machine operation are separate assignments:

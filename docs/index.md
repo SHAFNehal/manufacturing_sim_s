@@ -4,11 +4,15 @@
   <img src="assets/library_logo.png" alt="Manufacturing Simulator (Small) logo" width="560">
 </p>
 
-Manufacturing Simulator (Small) is open-source educational software that lets students create, simulate, and compare their own manufacturing layouts without writing low-level SimPy processes. It models physical footprints, product flow, Workers, Machines, finite Buffers, Forklifts, AGVs, queues, movement, stochastic variability, and WIP draining. The Python package and import name remain `manufacturing_sim_s`.
+Manufacturing Simulator (Small) is open-source educational and research-ready software that lets students and researchers create, simulate, visualize, optimize, and control manufacturing layouts without writing low-level SimPy processes. It models physical footprints, product flow, Workers, Machines, finite Buffers, Conveyors, Combiners, Separators, Forklifts, AGVs, breakdowns, changeovers, shifts, pull controls, A* obstacle routing, parallel experimentation, interactive HTML5 playback, and Gymnasium-compatible RL control. The Python package and import name remain `manufacturing_sim_s`.
+
+## Explore production decisions
+
+[Run the operations study](operations-study.md) to see how a rush order, an oven batch and an AGV charging queue affect delivery. Use the synchronized replays to compare designs, then inspect unit cost, OEE and a graded report. [Labs 13–15](student-guide.md#operations-labs) use this line for three controlled experiments.
 
 ## Intended use
 
-The provided version is intended for classroom instruction. It can serve as a starting point for research, but research applications require system-specific modifications, assumption validation, and appropriate verification before results are relied upon. The included defaults and examples are teaching models, not validated representations of a particular industrial facility.
+Version `1.0.0` supports both classroom instruction (Labs 1–15) and discrete-event simulation / ML / RL research workflows. The included defaults and examples are teaching models; industrial or research deployments should validate system-specific assumptions and parameters against target facility data.
 
 The framework uses:
 

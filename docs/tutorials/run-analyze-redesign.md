@@ -61,9 +61,14 @@ comparison.plot(
     path="outputs/plots/layout_comparison.png",
 )
 comparison.export_csv("outputs/csv/layout_comparison.csv")
+comparison.export_html("outputs/animations/layout_comparison.html")
+print(redesign_result.stalls)
+print(redesign_result.little_law())
 ```
 
 Keep the duration, seed, arrivals, processing times, and handling assignments constant when layout is the only experimental factor. Explain both the KPI change and its engineering cause; shorter geometric distance may still perform poorly if a shared transporter is heavily utilized.
+
+Open the HTML file to replay both layouts at the same simulation time. Investigate any unfinished parts before comparing costs. The WIP check includes parts still present when the event queue drains. See the [operations study](../operations-study.md) for the accounting window and a paired design experiment.
 
 ## Account for randomness
 

@@ -1,0 +1,343 @@
+{
+  "lab": 15,
+  "title": "Lab 15 \u2014 Economics, OEE and Design Assessment",
+  "seed": 4380,
+  "scheduled_duration_seconds": 600.0,
+  "expected_kpis": {
+    "units_produced": {
+      "minimum": 16.0,
+      "maximum": 16.0
+    },
+    "scheduled_throughput_units_per_hour": {
+      "minimum": 96.0,
+      "maximum": 96.0
+    },
+    "average_lead_time_seconds": {
+      "minimum": 117.63552473861697,
+      "maximum": 117.63552473861697
+    },
+    "average_waiting_time_seconds": {
+      "minimum": 79.1469803571429,
+      "maximum": 79.1469803571429
+    },
+    "total_material_travel_feet": {
+      "minimum": 1344.0,
+      "maximum": 1344.0
+    },
+    "average_wip": {
+      "minimum": 3.136947326363119,
+      "maximum": 3.136947326363119
+    },
+    "maximum_wip": {
+      "minimum": 8.0,
+      "maximum": 8.0
+    }
+  },
+  "likely_bottleneck": "Oven",
+  "bottleneck_evidence": [
+    {
+      "machine": "Oven",
+      "utilization_signal": 1.0,
+      "queue_signal": 1.0,
+      "wait_signal": 1.0,
+      "score": 1.0
+    }
+  ],
+  "bottleneck_interpretation": "The four-unit batch adds 2.80 s of mean lead time. Its paired 95% interval [\u22120.04, 5.63] s includes zero. The first four-unit run earns 10/10 with 16% OEE. Audit the first score separately from the five-run evidence. Holding cost grows by average WIP times elapsed hours times the rate increase. Recompute total cost, unit cost, profit, ROI and payback.",
+  "common_mistakes": [
+    "Changing more than the permitted experimental factors",
+    "Confusing scheduled and elapsed throughput",
+    "Inferring a bottleneck from utilization alone",
+    "Ignoring empty travel, resource waiting, or Buffer blocking"
+  ],
+  "study_evidence": {
+    "first_run": {
+      "materials": 80,
+      "labor": 0.0,
+      "handling": 0.4897222222222222,
+      "holding": 0.02614122771969266,
+      "scrap": 0,
+      "rework": 0,
+      "energy": 0.020758751303107555,
+      "maintenance": 0.15,
+      "downtime": 0.0,
+      "depreciation": 0.10833333333333332,
+      "capital": 13000,
+      "kwh": 0.17298959419256296,
+      "total_cost": 80.79495553457835,
+      "revenue": 288,
+      "profit": 207.20504446542165,
+      "cost_per_unit": 5.049684720911147,
+      "annual_roi": 191.26619489115845,
+      "payback_years": 0.00522558334071888
+    },
+    "assessment": {
+      "score": 10,
+      "possible": 10,
+      "eligible": true,
+      "criteria": [
+        {
+          "metric": "units_produced",
+          "operator": ">=",
+          "threshold": 14,
+          "points": 6,
+          "required": false,
+          "actual": 16,
+          "passed": true,
+          "earned": 6
+        },
+        {
+          "metric": "cost_per_unit",
+          "operator": "<=",
+          "threshold": 8,
+          "points": 4,
+          "required": false,
+          "actual": 5.049684720911147,
+          "passed": true,
+          "earned": 4
+        },
+        {
+          "metric": "vehicles",
+          "operator": "<=",
+          "threshold": 2,
+          "points": 0,
+          "required": true,
+          "actual": 2,
+          "passed": true,
+          "earned": 0
+        },
+        {
+          "metric": "unfinished",
+          "operator": "==",
+          "threshold": 0,
+          "points": 0,
+          "required": true,
+          "actual": 0,
+          "passed": true,
+          "earned": 0
+        }
+      ]
+    },
+    "oee": [
+      {
+        "machine": "Oven",
+        "availability": 0.97,
+        "performance": 0.16494845360824742,
+        "quality": 1.0,
+        "oee": 0.16,
+        "cycles": 4,
+        "processed": 16,
+        "rejects": 0,
+        "escaped": 0,
+        "services": 1
+      }
+    ],
+    "wip_check": {
+      "wip": 3.136947326363119,
+      "entities_per_second": 0.02666666666666667,
+      "mean_residence": 117.63552473861697,
+      "expected_wip": 3.1369473263631193,
+      "error": 4.440892098500626e-16,
+      "verified": true
+    },
+    "paired": [
+      {
+        "metric": "average_lead_time",
+        "baseline_mean": 113.36036454411347,
+        "scenario_mean": 116.1559916444678,
+        "mean_difference": 2.7956271003543494,
+        "ci_95_low": -0.03777616319760968,
+        "ci_95_high": 5.629030363906308,
+        "significant_95": false
+      }
+    ]
+  },
+  "replication_statistics": {
+    "Lab 15 - batch 2": [
+      {
+        "metric": "units_produced",
+        "mean": 15.0,
+        "standard_deviation": 1.224744871391589,
+        "ci_95_low": 13.479278386208362,
+        "ci_95_high": 16.520721613791636
+      },
+      {
+        "metric": "throughput_scheduled",
+        "mean": 90.0,
+        "standard_deviation": 7.3484692283495345,
+        "ci_95_low": 80.87567031725017,
+        "ci_95_high": 99.12432968274983
+      },
+      {
+        "metric": "throughput_elapsed",
+        "mean": 90.0,
+        "standard_deviation": 7.3484692283495345,
+        "ci_95_low": 80.87567031725017,
+        "ci_95_high": 99.12432968274983
+      },
+      {
+        "metric": "average_lead_time",
+        "mean": 113.36036454411347,
+        "standard_deviation": 1.9917324664885194,
+        "ci_95_low": 110.88730204642108,
+        "ci_95_high": 115.83342704180585
+      },
+      {
+        "metric": "average_waiting_time",
+        "mean": 73.52044130442391,
+        "standard_deviation": 2.2402978864681655,
+        "ci_95_low": 70.7387440735444,
+        "ci_95_high": 76.30213853530343
+      },
+      {
+        "metric": "average_processing_time",
+        "mean": 27.742109137125453,
+        "standard_deviation": 1.0513342097710816,
+        "ci_95_low": 26.436705298772694,
+        "ci_95_high": 29.047512975478213
+      },
+      {
+        "metric": "average_transport_time",
+        "mean": 12.0978141025641,
+        "standard_deviation": 0.6842998881961986,
+        "ci_95_low": 11.248143567416019,
+        "ci_95_high": 12.947484637712183
+      },
+      {
+        "metric": "total_material_travel_distance",
+        "mean": 1300.5,
+        "standard_deviation": 53.27640190553412,
+        "ci_95_low": 1234.3486098000637,
+        "ci_95_high": 1366.6513901999363
+      },
+      {
+        "metric": "travel_distance_per_unit",
+        "mean": 86.94923076923077,
+        "standard_deviation": 3.8223285136513536,
+        "ci_95_low": 82.20318306452216,
+        "ci_95_high": 91.69527847393937
+      },
+      {
+        "metric": "average_wip",
+        "mean": 3.0171219299537584,
+        "standard_deviation": 0.055438465170032085,
+        "ci_95_low": 2.948285983636456,
+        "ci_95_high": 3.0859578762710607
+      },
+      {
+        "metric": "maximum_wip",
+        "mean": 8.0,
+        "standard_deviation": 0.0,
+        "ci_95_low": 8.0,
+        "ci_95_high": 8.0
+      },
+      {
+        "metric": "units_scrapped",
+        "mean": 1.0,
+        "standard_deviation": 1.224744871391589,
+        "ci_95_low": -0.520721613791638,
+        "ci_95_high": 2.520721613791638
+      },
+      {
+        "metric": "average_scrap_system_time",
+        "mean": 62.19294082912063,
+        "standard_deviation": 57.62764275747996,
+        "ci_95_low": -9.361228484190264,
+        "ci_95_high": 133.74711014243152
+      }
+    ],
+    "Lab 15 - batch 4": [
+      {
+        "metric": "units_produced",
+        "mean": 15.0,
+        "standard_deviation": 1.224744871391589,
+        "ci_95_low": 13.479278386208362,
+        "ci_95_high": 16.520721613791636
+      },
+      {
+        "metric": "throughput_scheduled",
+        "mean": 90.0,
+        "standard_deviation": 7.3484692283495345,
+        "ci_95_low": 80.87567031725017,
+        "ci_95_high": 99.12432968274983
+      },
+      {
+        "metric": "throughput_elapsed",
+        "mean": 90.0,
+        "standard_deviation": 7.3484692283495345,
+        "ci_95_low": 80.87567031725017,
+        "ci_95_high": 99.12432968274983
+      },
+      {
+        "metric": "average_lead_time",
+        "mean": 116.1559916444678,
+        "standard_deviation": 1.833299816441083,
+        "ci_95_low": 113.87964926447934,
+        "ci_95_high": 118.43233402445627
+      },
+      {
+        "metric": "average_waiting_time",
+        "mean": 76.44648601577191,
+        "standard_deviation": 3.1861618584206672,
+        "ci_95_low": 72.49034354372097,
+        "ci_95_high": 80.40262848782285
+      },
+      {
+        "metric": "average_processing_time",
+        "mean": 28.120188321003603,
+        "standard_deviation": 1.1021547159181138,
+        "ci_95_low": 26.75168248979758,
+        "ci_95_high": 29.488694152209625
+      },
+      {
+        "metric": "average_transport_time",
+        "mean": 11.589317307692307,
+        "standard_deviation": 0.6694220860954224,
+        "ci_95_low": 10.758120003785159,
+        "ci_95_high": 12.420514611599454
+      },
+      {
+        "metric": "total_material_travel_distance",
+        "mean": 1300.5,
+        "standard_deviation": 53.27640190553412,
+        "ci_95_low": 1234.3486098000637,
+        "ci_95_high": 1366.6513901999363
+      },
+      {
+        "metric": "travel_distance_per_unit",
+        "mean": 86.94923076923077,
+        "standard_deviation": 3.8223285136513536,
+        "ci_95_low": 82.20318306452216,
+        "ci_95_high": 91.69527847393937
+      },
+      {
+        "metric": "average_wip",
+        "mean": 3.080018091949852,
+        "standard_deviation": 0.044823360792436165,
+        "ci_95_low": 3.024362538575386,
+        "ci_95_high": 3.135673645324318
+      },
+      {
+        "metric": "maximum_wip",
+        "mean": 8.0,
+        "standard_deviation": 0.0,
+        "ci_95_low": 8.0,
+        "ci_95_high": 8.0
+      },
+      {
+        "metric": "units_scrapped",
+        "mean": 1.0,
+        "standard_deviation": 1.224744871391589,
+        "ci_95_low": -0.520721613791638,
+        "ci_95_high": 2.520721613791638
+      },
+      {
+        "metric": "average_scrap_system_time",
+        "mean": 55.45710647005673,
+        "standard_deviation": 53.78283821494106,
+        "ci_95_low": -11.323107462653311,
+        "ci_95_high": 122.23732040276677
+      }
+    ]
+  }
+}

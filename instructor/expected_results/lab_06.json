@@ -13,20 +13,20 @@
       "maximum": 66.0
     },
     "average_lead_time_seconds": {
-      "minimum": 1590.215909090909,
-      "maximum": 1590.215909090909
+      "minimum": 1643.465909090909,
+      "maximum": 1643.465909090909
     },
     "average_waiting_time_seconds": {
-      "minimum": 1318.090909090909,
-      "maximum": 1318.090909090909
+      "minimum": 1371.340909090909,
+      "maximum": 1371.340909090909
     },
     "total_material_travel_feet": {
       "minimum": 11814.0,
       "maximum": 11814.0
     },
     "average_wip": {
-      "minimum": 10.671776100053382,
-      "maximum": 10.671776100053382
+      "minimum": 10.74479940564636,
+      "maximum": 10.74479940564636
     },
     "maximum_wip": {
       "minimum": 19.0,
@@ -43,18 +43,18 @@
       "score": 0.9285714285714285
     },
     {
+      "machine": "Cutting",
+      "utilization_signal": 0.6428571428571429,
+      "queue_signal": 0.2672288455946496,
+      "wait_signal": 0.2672288455946496,
+      "score": 0.3924382780154807
+    },
+    {
       "machine": "Assembly",
       "utilization_signal": 1.0,
       "queue_signal": 0.0,
       "wait_signal": 0.0,
       "score": 0.3333333333333333
-    },
-    {
-      "machine": "Cutting",
-      "utilization_signal": 0.6428571428571428,
-      "queue_signal": 0.1658605974395448,
-      "wait_signal": 0.1658605974395448,
-      "score": 0.3248594459120775
     },
     {
       "machine": "Inspection",

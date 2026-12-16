@@ -5,49 +5,49 @@
   "scheduled_duration_seconds": 1200.0,
   "expected_kpis": {
     "units_produced": {
-      "minimum": 19.2,
-      "maximum": 28.8
+      "minimum": 18.4,
+      "maximum": 27.6
     },
     "scheduled_throughput_units_per_hour": {
-      "minimum": 57.6,
-      "maximum": 86.4
+      "minimum": 55.2,
+      "maximum": 82.8
     },
     "average_lead_time_seconds": {
-      "minimum": 1327.3742406764302,
-      "maximum": 1991.0613610146454
+      "minimum": 1401.1115728079576,
+      "maximum": 2101.6673592119364
     },
     "average_waiting_time_seconds": {
-      "minimum": 1107.3637829895147,
-      "maximum": 1661.0456744842718
+      "minimum": 1185.4176457411047,
+      "maximum": 1778.1264686116572
     },
     "total_material_travel_feet": {
-      "minimum": 10310.4,
-      "maximum": 15465.6
+      "minimum": 9880.8,
+      "maximum": 14821.2
     },
     "average_wip": {
-      "minimum": 9.051831778510017,
-      "maximum": 13.577747667765028
+      "minimum": 9.178283964071461,
+      "maximum": 13.767425946107192
     },
     "maximum_wip": {
-      "minimum": 16.8,
-      "maximum": 25.2
+      "minimum": 16.0,
+      "maximum": 24.0
     }
   },
   "likely_bottleneck": "Drilling",
   "bottleneck_evidence": [
     {
       "machine": "Drilling",
-      "utilization_signal": 0.7865131531003035,
+      "utilization_signal": 0.7866404202676536,
       "queue_signal": 1.0,
       "wait_signal": 1.0,
-      "score": 0.9288377177001012
+      "score": 0.9288801400892179
     },
     {
       "machine": "Cutting",
-      "utilization_signal": 0.6256601322316405,
-      "queue_signal": 0.26464400798971144,
-      "wait_signal": 0.26464400798971144,
-      "score": 0.3849827160703545
+      "utilization_signal": 0.6744790549800448,
+      "queue_signal": 0.6866551783370353,
+      "wait_signal": 0.6866551783370353,
+      "score": 0.6825964705513718
     },
     {
       "machine": "Assembly",
@@ -58,10 +58,10 @@
     },
     {
       "machine": "Inspection",
-      "utilization_signal": 0.5222723563664018,
+      "utilization_signal": 0.5191785797270084,
       "queue_signal": 0.0,
       "wait_signal": 0.0,
-      "score": 0.17409078545546727
+      "score": 0.17305952657566948
     }
   ],
   "bottleneck_interpretation": "Variability broadens outcomes and can amplify waiting even when mean inputs match; use replication intervals rather than one run.",
@@ -75,59 +75,59 @@
     "Normal variability": [
       {
         "metric": "units_produced",
-        "mean": 22.1,
-        "standard_deviation": 1.1972189997378648,
-        "ci_95_low": 21.357955976148766,
-        "ci_95_high": 22.842044023851237
+        "mean": 22.7,
+        "standard_deviation": 0.6749485577105528,
+        "ci_95_low": 22.21717088807903,
+        "ci_95_high": 23.18282911192097
       },
       {
         "metric": "throughput_scheduled",
-        "mean": 66.3,
-        "standard_deviation": 3.591656999213594,
-        "ci_95_low": 64.07386792844629,
-        "ci_95_high": 68.5261320715537
+        "mean": 68.1,
+        "standard_deviation": 2.0248456731316584,
+        "ci_95_low": 66.65151266423707,
+        "ci_95_high": 69.54848733576291
       },
       {
         "metric": "throughput_elapsed",
-        "mean": 24.55501610112976,
-        "standard_deviation": 0.4699574927182707,
-        "ci_95_low": 24.26373342936122,
-        "ci_95_high": 24.846298772898297
+        "mean": 23.771446056340658,
+        "standard_deviation": 0.5200578086660188,
+        "ci_95_low": 23.399419111416858,
+        "ci_95_high": 24.143473001264457
       },
       {
         "metric": "average_lead_time",
-        "mean": 1515.4106294765284,
-        "standard_deviation": 100.708049418847,
-        "ci_95_low": 1452.9911337607632,
-        "ci_95_high": 1577.8301251922935
+        "mean": 1690.3140756703706,
+        "standard_deviation": 101.91178927578893,
+        "ci_95_low": 1617.4107734139516,
+        "ci_95_high": 1763.2173779267896
       },
       {
         "metric": "average_waiting_time",
-        "mean": 1243.2720286666092,
-        "standard_deviation": 100.3578955075383,
-        "ci_95_low": 1181.069560593549,
-        "ci_95_high": 1305.4744967396693
+        "mean": 1420.6217333829902,
+        "standard_deviation": 102.45161440812242,
+        "ci_95_low": 1347.3322634901497,
+        "ci_95_high": 1493.9112032758308
       },
       {
         "metric": "average_processing_time",
-        "mean": 205.01360080991907,
-        "standard_deviation": 3.07296397098481,
-        "ci_95_low": 203.10895800799335,
-        "ci_95_high": 206.9182436118448
+        "mean": 202.56734228738043,
+        "standard_deviation": 3.5182543071711305,
+        "ci_95_low": 200.05053477184816,
+        "ci_95_high": 205.0841498029127
       },
       {
         "metric": "average_transport_time",
         "mean": 67.125,
-        "standard_deviation": 8.204640795236539e-15,
+        "standard_deviation": 0.0,
         "ci_95_low": 67.125,
         "ci_95_high": 67.125
       },
       {
         "metric": "total_material_travel_distance",
-        "mean": 11867.7,
-        "standard_deviation": 642.9066028592334,
-        "ci_95_low": 11469.222359191886,
-        "ci_95_high": 12266.177640808115
+        "mean": 12189.9,
+        "standard_deviation": 362.44737549056686,
+        "ci_95_low": 11930.620766898437,
+        "ci_95_high": 12449.179233101562
       },
       {
         "metric": "travel_distance_per_unit",
@@ -138,17 +138,17 @@
       },
       {
         "metric": "average_wip",
-        "mean": 10.333062929460533,
-        "standard_deviation": 0.653848890710206,
-        "ci_95_low": 9.927803188377656,
-        "ci_95_high": 10.738322670543411
+        "mean": 11.153082738246791,
+        "standard_deviation": 0.5575872856791355,
+        "ci_95_low": 10.754208822764872,
+        "ci_95_high": 11.55195665372871
       },
       {
         "metric": "maximum_wip",
-        "mean": 18.9,
-        "standard_deviation": 1.286683937707919,
-        "ci_95_low": 18.1025050331054,
-        "ci_95_high": 19.6974949668946
+        "mean": 19.5,
+        "standard_deviation": 1.0801234497346435,
+        "ci_95_low": 18.727326230951007,
+        "ci_95_high": 20.272673769048993
       },
       {
         "metric": "units_scrapped",
@@ -168,59 +168,59 @@
     "Exponential variability": [
       {
         "metric": "units_produced",
-        "mean": 22.1,
-        "standard_deviation": 3.5103022978402048,
-        "ci_95_low": 19.92429209476803,
-        "ci_95_high": 24.27570790523197
+        "mean": 23.1,
+        "standard_deviation": 3.4785054261852175,
+        "ci_95_low": 20.61162712098491,
+        "ci_95_high": 25.588372879015093
       },
       {
         "metric": "throughput_scheduled",
-        "mean": 66.3,
-        "standard_deviation": 10.530906893520614,
-        "ci_95_low": 59.77287628430409,
-        "ci_95_high": 72.8271237156959
+        "mean": 69.3,
+        "standard_deviation": 10.435516278555651,
+        "ci_95_low": 61.834881362954725,
+        "ci_95_high": 76.76511863704526
       },
       {
         "metric": "throughput_elapsed",
-        "mean": 23.167681911969513,
-        "standard_deviation": 2.3984118140889046,
-        "ci_95_low": 21.68113086845237,
-        "ci_95_high": 24.654232955486655
+        "mean": 22.053966350787142,
+        "standard_deviation": 2.4342629019456865,
+        "ci_95_low": 20.312599572976147,
+        "ci_95_high": 23.795333128598138
       },
       {
         "metric": "average_lead_time",
-        "mean": 1714.2650976678117,
-        "standard_deviation": 326.50140323701237,
-        "ci_95_low": 1511.8974313476854,
-        "ci_95_high": 1916.632763987938
+        "mean": 1929.8746788897977,
+        "standard_deviation": 494.45544177019735,
+        "ci_95_low": 1576.162563933657,
+        "ci_95_high": 2283.5867938459382
       },
       {
         "metric": "average_waiting_time",
-        "mean": 1439.2886576390479,
-        "standard_deviation": 329.3721154244366,
-        "ci_95_low": 1235.1417054711849,
-        "ci_95_high": 1643.4356098069109
+        "mean": 1655.988654316343,
+        "standard_deviation": 483.15416986181697,
+        "ci_95_low": 1310.36098226591,
+        "ci_95_high": 2001.6163263667759
       },
       {
         "metric": "average_processing_time",
-        "mean": 207.851440028764,
-        "standard_deviation": 25.752453498051104,
-        "ci_95_low": 191.88990398404724,
-        "ci_95_high": 223.81297607348074
+        "mean": 206.76102457345473,
+        "standard_deviation": 26.87083536362867,
+        "ci_95_low": 187.53878692736836,
+        "ci_95_high": 225.9832622195411
       },
       {
         "metric": "average_transport_time",
         "mean": 67.125,
-        "standard_deviation": 0.0,
+        "standard_deviation": 4.736951571734001e-15,
         "ci_95_low": 67.125,
         "ci_95_high": 67.125
       },
       {
         "metric": "total_material_travel_distance",
-        "mean": 11867.7,
-        "standard_deviation": 1885.03233394019,
-        "ci_95_low": 10699.344854890433,
-        "ci_95_high": 13036.055145109569
+        "mean": 12404.7,
+        "standard_deviation": 1867.9574138614619,
+        "ci_95_low": 11068.443763968897,
+        "ci_95_high": 13740.956236031105
       },
       {
         "metric": "travel_distance_per_unit",
@@ -231,17 +231,17 @@
       },
       {
         "metric": "average_wip",
-        "mean": 11.03359800794102,
-        "standard_deviation": 2.441400812283111,
-        "ci_95_low": 9.520402107293856,
-        "ci_95_high": 12.546793908588183
+        "mean": 11.62046994411568,
+        "standard_deviation": 2.2976239614419782,
+        "ci_95_low": 9.976848776016054,
+        "ci_95_high": 13.264091112215306
       },
       {
         "metric": "maximum_wip",
-        "mean": 19.3,
-        "standard_deviation": 4.164666186436128,
-        "ci_95_low": 16.718713154688583,
-        "ci_95_high": 21.88128684531142
+        "mean": 20.2,
+        "standard_deviation": 3.9384147967311813,
+        "ci_95_low": 17.38262777665255,
+        "ci_95_high": 23.017372223347447
       },
       {
         "metric": "units_scrapped",
@@ -262,7 +262,7 @@
   "deterministic_baseline": {
     "units_produced": 22,
     "scheduled_throughput": 66.0,
-    "average_lead_time": 1590.215909090909,
-    "average_waiting_time": 1318.090909090909
+    "average_lead_time": 1643.465909090909,
+    "average_waiting_time": 1371.340909090909
   }
 }

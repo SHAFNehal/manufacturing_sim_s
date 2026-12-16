@@ -1,0 +1,93 @@
+{
+  "lab": 14,
+  "title": "Lab 14 \u2014 Traffic Reservations and AGV Charging",
+  "seed": 4380,
+  "scheduled_duration_seconds": 600.0,
+  "expected_kpis": {
+    "units_produced": {
+      "minimum": 16.0,
+      "maximum": 16.0
+    },
+    "scheduled_throughput_units_per_hour": {
+      "minimum": 96.0,
+      "maximum": 96.0
+    },
+    "average_lead_time_seconds": {
+      "minimum": 154.2807472873352,
+      "maximum": 154.2807472873352
+    },
+    "average_waiting_time_seconds": {
+      "minimum": 100.99543804188653,
+      "maximum": 100.99543804188653
+    },
+    "total_material_travel_feet": {
+      "minimum": 1344.0,
+      "maximum": 1344.0
+    },
+    "average_wip": {
+      "minimum": 4.1141532609956055,
+      "maximum": 4.1141532609956055
+    },
+    "maximum_wip": {
+      "minimum": 8.0,
+      "maximum": 8.0
+    }
+  },
+  "likely_bottleneck": "Oven",
+  "bottleneck_evidence": [
+    {
+      "machine": "Oven",
+      "utilization_signal": 1.0,
+      "queue_signal": 1.0,
+      "wait_signal": 1.0,
+      "score": 1.0
+    }
+  ],
+  "bottleneck_interpretation": "Compare the last two rows. The second plug removes 33.34 vehicle-seconds of plug waiting. Average lead time falls by 4.07 s per part. Check whether reduced plug waits create new path conflicts and quantify the net change in lead time.",
+  "common_mistakes": [
+    "Changing more than the permitted experimental factors",
+    "Confusing scheduled and elapsed throughput",
+    "Inferring a bottleneck from utilization alone",
+    "Ignoring empty travel, resource waiting, or Buffer blocking"
+  ],
+  "study_evidence": {
+    "fleet": {
+      "Unconstrained reference": {
+        "lead_s": 97.95377861171886,
+        "traffic_s": 0.0,
+        "plug_wait_s": 0.0,
+        "charging_s": 0.0,
+        "charges": 0,
+        "empty_ft": 1300.5,
+        "unfinished": 0
+      },
+      "Reserve paths": {
+        "lead_s": 99.06952091186471,
+        "traffic_s": 105.09835539172609,
+        "plug_wait_s": 0.0,
+        "charging_s": 0.0,
+        "charges": 0,
+        "empty_ft": 1300.5,
+        "unfinished": 0
+      },
+      "Reserve and charge": {
+        "lead_s": 154.2807472873352,
+        "traffic_s": 61.5136565531462,
+        "plug_wait_s": 33.33877195133745,
+        "charging_s": 188.45714285714286,
+        "charges": 12,
+        "empty_ft": 2199.5,
+        "unfinished": 0
+      },
+      "Two plugs": {
+        "lead_s": 150.2134853825733,
+        "traffic_s": 93.46790469495988,
+        "plug_wait_s": 0.0,
+        "charging_s": 188.45714285714286,
+        "charges": 12,
+        "empty_ft": 2199.5,
+        "unfinished": 0
+      }
+    }
+  }
+}
