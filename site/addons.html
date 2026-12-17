@@ -5,8 +5,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Local add-ons · Manufacturing Simulator (Small)</title>
-<meta name="description" content="Build a factory in Python, replay material flows and compare production decisions with 23 hands-on labs.">
+<title>Build custom add-ons · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 23 hands-on labs and built-in, optional AI support.">
 <link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/addons.html">
 <link rel="icon" type="image/png" href="assets/library_logo.png">
 <link rel="stylesheet" href="assets/site.css">
@@ -18,7 +18,7 @@
 <a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
 <nav aria-label="Main" id="primary">
 
-<a href="assistant.html" aria-current="true">Documentation</a>
+<a href="getting-started.html" aria-current="true">Documentation</a>
 
 <a href="examples.html">Examples</a>
 
@@ -46,7 +46,7 @@
 <nav aria-label="Documentation">
 
 <p>Documentation</p>
-<a href="assistant.html">Desktop and AI</a><a href="ai-projects.html">AI projects in Python</a><a href="addons.html" aria-current="page">Local add-ons</a><a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a>
+<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a><a href="addons.html" aria-current="page">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
 
 <p>Examples</p>
 <a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
@@ -56,8 +56,15 @@
 <p>Reference</p><a href="api-reference.html">API reference</a>
 
 </nav></details></aside>
-<article><h1 id="create-and-reuse-local-add-ons">Create and reuse local add-ons<a class="headerlink" href="#create-and-reuse-local-add-ons" title="Permanent link">&para;</a></h1>
-<p>A mill may need a cleaning pause every fifth cycle. Try this rule on the <a href="assistant.html#try-a-guided-example">guided example</a> before applying it to another project.</p>
+<article><h1 id="build-custom-add-ons">Build custom add-ons<a class="headerlink" href="#build-custom-add-ons" title="Permanent link">&para;</a></h1>
+<p>When a plant needs a rule the library does not include, create a local add-on. You can change how a machine processes parts, rank jobs in a queue, choose a route or calculate a custom metric. Keep the rule in one project or save it to your personal library for reuse. You do not need to change the simulator or contribute code upstream.</p>
+<h2 id="write-a-rule-yourself-or-ask-ai">Write a rule yourself or ask AI<a class="headerlink" href="#write-a-rule-yourself-or-ask-ai" title="Permanent link">&para;</a></h2>
+<p>Suppose your mill needs 15 minutes of cleaning after every fifth cycle.</p>
+<ul>
+<li><strong>Write it yourself.</strong> Use the <a href="#extension-api-1">Python example below</a> to define the trigger, duration and tests. The project tools are packaged in the <code>ai</code> extra. Install them with <code>uv sync --extra ai</code>. You can create, test and use rules offline without a model or API key.</li>
+<li><strong>Ask for a draft.</strong> Connect a model in <a href="assistant.html#connect-a-model">AI settings</a>. Open <strong>Add-ons</strong>, describe the behavior and select <strong>Propose rule</strong>. For example, “Pause the mill for 900 seconds after every fifth cycle. Test that cycle four adds no delay and cycle five adds 900 seconds.”</li>
+</ul>
+<p>Both approaches use the same rule format. Review the target machine, expression and tests before enabling a rule. You can try the prepared version in the <a href="assistant.html#try-a-guided-example">guided example</a>.</p>
 <h2 id="review-a-cleaning-rule">Review a cleaning rule<a class="headerlink" href="#review-a-cleaning-rule" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Complete the prepared answers. Open <strong>Add-ons</strong> and select <strong>Try furnace cleaning</strong>.</li>
@@ -65,7 +72,7 @@
 <li>If you accept the rule, check the trust box and select <strong>Test and enable</strong>. Run the reviewed model. Compare the report against a run with the rule disabled.</li>
 <li>Open the rule and choose <strong>Save to personal library</strong>. In another project, copy the rule and review it again. The target ID must refer to the intended equipment in that project.</li>
 </ol>
-<p>An AI profile can propose a rule from a description. Include the trigger, timing, worker requirements and expected results for at least two inputs. Request a new name for a revised rule. For a task outside the supported hooks, describe the required behavior to the library maintainer.</p>
+<p>If a worker must perform the cleaning, specify that requirement when you design the rule. Give a revised rule a new name so you can compare it with the original.</p>
 <h2 id="extension-api-1">Extension API 1<a class="headerlink" href="#extension-api-1" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -100,7 +107,13 @@
 <p>Add-ons use numeric Python expressions with arithmetic, comparisons and conditional expressions. The runtime interprets a restricted syntax tree. It does not import a generated module, install packages or allow arbitrary Python calls. The displayed Python function is a readable rendering of the manifest. For developer-written processing hooks see <a href="plant-drafts.html#processing-time-extensions">processing-time extensions</a>.</p>
 <div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s.ai</span><span class="w"> </span><span class="kn">import</span> <span class="n">Project</span><span class="p">,</span> <span class="n">addons</span>
 
-<span class="n">p</span> <span class="o">=</span> <span class="n">Project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"my_project"</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s.ai.sample</span><span class="w"> </span><span class="kn">import</span> <span class="n">machining_draft</span>
+
+<span class="n">p</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="n">machining_draft</span><span class="p">())</span><span class="o">.</span><span class="n">edit</span><span class="p">({</span>
+    <span class="s2">"components.mill.position"</span><span class="p">:</span> <span class="p">[</span><span class="mi">11</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+    <span class="s2">"components.mill.capacity"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="s2">"components.mill.processing_time"</span><span class="p">:</span> <span class="mf">0.75</span><span class="p">,</span>
+<span class="p">})</span>
 <span class="n">spec</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"cleaning"</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="s2">"mill"</span><span class="p">,</span> <span class="n">hook</span><span class="o">=</span><span class="s2">"maintenance"</span><span class="p">,</span>
             <span class="n">description</span><span class="o">=</span><span class="s2">"Clean every fifth cycle"</span><span class="p">,</span> <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"interval"</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span>
             <span class="n">expression</span><span class="o">=</span><span class="s2">"900 if cycles </span><span class="si">% i</span><span class="s2">nterval == 0 else 0"</span><span class="p">,</span>
@@ -110,13 +123,22 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">info</span><span class="p">)</span>
 </code></pre></div>
 
-<p>Review the exact source before enabling the rule. Local approval pins its content hash. A changed or missing rule blocks execution. To remove one, disable it first. An exported ZIP carries the manifest and source without transferring trust. The personal library stays separate from the simulator package. Nothing is published upstream.</p>
+<p>Review the printed source and tests. If you accept the rule, run the following block in the same Python session. The simulator tests the rule before enabling it.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">addons</span><span class="o">.</span><span class="n">manage</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"enable"</span><span class="p">,</span> <span class="s2">"cleaning"</span><span class="p">,</span> <span class="n">approved_hash</span><span class="o">=</span><span class="n">info</span><span class="p">[</span><span class="s2">"hash"</span><span class="p">])</span>
+<span class="n">p</span><span class="o">.</span><span class="n">approve</span><span class="p">()</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">machine_metrics</span><span class="p">[[</span><span class="s2">"machine"</span><span class="p">,</span> <span class="s2">"down_time"</span><span class="p">]])</span>
+</code></pre></div>
+
+<p>Local approval pins the rule’s content hash. A changed or missing rule blocks execution. To remove one, disable it first. An exported ZIP carries the manifest and source without transferring trust. The personal library stays separate from the simulator package. Nothing is published upstream.</p>
 <nav class="paging" aria-label="Previous and next pages">
-<a href="ai-projects.html"><small>← Previous</small>AI projects in Python</a>
-<a href="getting-started.html"><small>Next →</small>Getting started</a>
+<a href="advanced-features.html"><small>← Previous</small>Advanced features</a>
+<a href="assistant.html"><small>Next →</small>Desktop and optional AI</a>
 </nav></article>
 <aside class="contents"><p>On this page</p>
 <nav aria-label="Page sections">
+<a href="#write-a-rule-yourself-or-ask-ai">Write a rule yourself or ask AI</a>
+
 <a href="#review-a-cleaning-rule">Review a cleaning rule</a>
 
 <a href="#extension-api-1">Extension API 1</a>

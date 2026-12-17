@@ -5,8 +5,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Desktop and AI · Manufacturing Simulator (Small)</title>
-<meta name="description" content="Build a factory in Python, replay material flows and compare production decisions with 23 hands-on labs.">
+<title>Desktop and optional AI · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 23 hands-on labs and built-in, optional AI support.">
 <link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/assistant.html">
 <link rel="icon" type="image/png" href="assets/library_logo.png">
 <link rel="stylesheet" href="assets/site.css">
@@ -18,7 +18,7 @@
 <a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
 <nav aria-label="Main" id="primary">
 
-<a href="assistant.html" aria-current="true">Documentation</a>
+<a href="getting-started.html" aria-current="true">Documentation</a>
 
 <a href="examples.html">Examples</a>
 
@@ -46,7 +46,7 @@
 <nav aria-label="Documentation">
 
 <p>Documentation</p>
-<a href="assistant.html" aria-current="page">Desktop and AI</a><a href="ai-projects.html">AI projects in Python</a><a href="addons.html">Local add-ons</a><a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a>
+<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html" aria-current="page">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
 
 <p>Examples</p>
 <a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
@@ -56,8 +56,9 @@
 <p>Reference</p><a href="api-reference.html">API reference</a>
 
 </nav></details></aside>
-<article><h1 id="simulate-a-plant-from-a-drawing">Simulate a plant from a drawing<a class="headerlink" href="#simulate-a-plant-from-a-drawing" title="Permanent link">&para;</a></h1>
-<p>Start with a prepared machining line or bring a sketch of your own. The desktop app and the Python and MCP interfaces use the same local project files.</p>
+<article><h1 id="desktop-app-and-optional-ai-support">Desktop app and optional AI support<a class="headerlink" href="#desktop-app-and-optional-ai-support" title="Permanent link">&para;</a></h1>
+<p>The desktop app runs the same simulation engine as the <a href="getting-started.html">Python library</a>. Try the guided machining line, edit its settings, run a simulation and inspect the report without connecting a model.</p>
+<p>AI support is built in. Connect a local or commercial model to draft a layout from a drawing, propose a <a href="addons.html">custom add-on</a> or interpret recorded results. You review the model and decide which changes to run.</p>
 <h2 id="download-the-application">Download the application<a class="headerlink" href="#download-the-application" title="Permanent link">&para;</a></h2>
 <p>Check <a href="https://github.com/SHAFNehal/manufacturing_sim_s/releases">GitHub Releases</a> for a desktop build. The macOS development bundle has passed a local worker check. Windows installation and live provider tests remain pending. Installers appear there after a maintainer publishes a desktop release.</p>
 <ul>
@@ -189,7 +190,7 @@ uv<span class="w"> </span>run<span class="w"> </span>--no-sync<span class="w"> <
 <li><strong>Missing custom behavior</strong> — Review <a href="addons.html">local add-ons</a> before creating a new rule.</li>
 </ul>
 <nav class="paging" aria-label="Previous and next pages">
-<a href="index.html"><small>← Previous</small>Home</a>
+<a href="addons.html"><small>← Previous</small>Build custom add-ons</a>
 <a href="ai-projects.html"><small>Next →</small>AI projects in Python</a>
 </nav></article>
 <aside class="contents"><p>On this page</p>

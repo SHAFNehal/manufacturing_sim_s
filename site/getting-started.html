@@ -18,7 +18,7 @@
 <a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
 <nav aria-label="Main" id="primary">
 
-<a href="assistant.html" aria-current="true">Documentation</a>
+<a href="getting-started.html" aria-current="true">Documentation</a>
 
 <a href="examples.html">Examples</a>
 
@@ -46,7 +46,7 @@
 <nav aria-label="Documentation">
 
 <p>Documentation</p>
-<a href="assistant.html">Desktop and AI</a><a href="ai-projects.html">AI projects in Python</a><a href="addons.html">Local add-ons</a><a href="getting-started.html" aria-current="page">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a>
+<a href="getting-started.html" aria-current="page">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
 
 <p>Examples</p>
 <a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
@@ -57,7 +57,7 @@
 
 </nav></details></aside>
 <article><h1 id="getting-started">Getting started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h1>
-<p>Prefer a browser walkthrough? <a href="assistant.html#try-a-guided-example">Try the guided example</a> with a prepared sketch. For a connected assistant, see <a href="assistant.html#connect-an-ai-assistant">MCP setup</a>. The following exercise uses the Python library directly.</p>
+<p>Manufacturing Simulator (Small) is a free, MIT-licensed Python library for discrete-event simulation. You can build a plant, run experiments and export interactive replays and reports entirely on your computer without an AI service.</p>
 <p>A bracket arrives every 30 seconds. Cutting takes 45 seconds. When will the last bracket reach shipping? Run the model below, then change one number to see when the queue starts to shrink.</p>
 <p>To see a larger line first, <a href="demo/assembly.html">open the assembly replay</a> in your browser. For a guided notebook, <a href="labs/student/Lab_01_Introduction_to_SimPy.ipynb">download Lab 1</a>.</p>
 <h2 id="set-up-python">Set up Python<a class="headerlink" href="#set-up-python" title="Permanent link">&para;</a></h2>
@@ -72,7 +72,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
 <div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">"manufacturing-sim-s @ git+https://github.com/SHAFNehal/manufacturing_sim_s.git"</span>
 </code></pre></div>
 
-<p>For the <a href="ai-projects.html">AI project workflow</a>, install the <code>ai</code> extra with <code>uv sync --extra ai</code>. The <code>desktop</code> extra includes <code>ai</code>.</p>
+<p>Prefer a browser walkthrough? <a href="assistant.html#try-a-guided-example">Try the desktop example</a> without a model. For <a href="addons.html">project add-ons</a> or the optional <a href="ai-projects.html">AI workflow</a>, install the <code>ai</code> extra with <code>uv sync --extra ai</code>. The <code>desktop</code> extra includes <code>ai</code>.</p>
 <h2 id="build-a-three-station-line">Build a three-station line<a class="headerlink" href="#build-a-three-station-line" title="Permanent link">&para;</a></h2>
 <p>Save this as <code>first_line.py</code> in your project. The source releases brackets, the cutting machine processes them, and the sink counts shipments. An automated guided vehicle (AGV) handles both trips.</p>
 <div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">AGV</span><span class="p">,</span> <span class="n">Machine</span><span class="p">,</span> <span class="n">Plant</span><span class="p">,</span> <span class="n">Product</span><span class="p">,</span> <span class="n">Sink</span><span class="p">,</span> <span class="n">Source</span>
@@ -140,7 +140,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
 </ul>
 <p>Next, <a href="tutorials/first-layout.html">build the five-station assembly line</a> or <a href="examples.html">choose another experiment</a>. The supplied defaults are teaching assumptions. Validate them against measured data before applying the results to a real facility.</p>
 <nav class="paging" aria-label="Previous and next pages">
-<a href="addons.html"><small>← Previous</small>Local add-ons</a>
+<a href="index.html"><small>← Previous</small>Home</a>
 <a href="tutorials/index.html"><small>Next →</small>Layout tutorials</a>
 </nav></article>
 <aside class="contents"><p>On this page</p>

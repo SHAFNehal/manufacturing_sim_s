@@ -4,7 +4,9 @@
   <img src="logo/library_logo.png" alt="Manufacturing Simulator (Small) logo" width="560">
 </p>
 
-Model a factory, follow parts from receiving to shipping, and measure how a change affects queues, lead time, throughput and cost. Build a layout in Python or review a draft in your browser. Both use the same discrete-event simulator.
+Manufacturing Simulator (Small) is an open-source Python library for discrete-event simulation of manufacturing plants. Build a layout, follow parts from receiving to shipping, and compare queues, throughput and cost across designs. The library runs locally without an AI model or API key.
+
+Customize your plant with [local add-ons](docs/addons.md). Write your own operating rules and tests, or use the built-in AI support to draft them. You can also connect a local or commercial model to interpret drawings and explain simulation results.
 
 **Version 2.1.0** adds [optional AI interpretation](docs/assistant.md#interpret-the-results) to the results page and printable reports. The simulator, desktop app, AI tools and local add-ons remain free under MIT. See the [release notes](CHANGELOG.md#210---2026-12-17) and [verification record](AI_SUPPORT_PLAN.md#verification-record).
 
@@ -12,37 +14,12 @@ Model a factory, follow parts from receiving to shipping, and measure how a chan
 
 | Goal | Start here |
 | --- | --- |
-| Run a simulation without coding | [Desktop setup and guided example](docs/assistant.md#try-a-guided-example) |
-| Turn a drawing or description into a model | [Connect a local or commercial model](docs/assistant.md#connect-a-model) |
-| Use an existing AI assistant | [Configure the MCP server](docs/assistant.md#connect-an-ai-assistant) |
 | Write Python or work in a notebook | [Build your first layout](#build-your-first-layout) · [AI project API](docs/ai-projects.md) |
 | Add a custom operating rule | [Create and reuse a local add-on](docs/addons.md) |
 | Teach a course | [23 labs](docs/labs.md) · [Instructor guide](docs/instructor-guide.md) |
-
-## Try the local app
-
-From the project root, run these commands with [uv](https://docs.astral.sh/uv/).
-
-```sh
-uv sync --locked --extra desktop
-uv run --no-sync manufacturing-sim-s app
-```
-
-Choose **Try an example** → **Use prepared answers**. Set the shift length to **0.25 hours**, review the layout and assumptions, then approve and run. Expect **15 shipments**. Open the replay and report in your browser. The drawing interpretation is prepared and the simulation runs locally. No model or API key is required.
-
-For your own drawings, connect a vision model through Ollama, OpenAI, Anthropic, Google Gemini or an OpenAI-compatible endpoint. A text-only model can work from a description. The assistant asks about missing inputs. You can correct the draft, inspect the preview and approve it before running. Keep a baseline to compare changes with matched seeds or evaluate a bounded set of design choices.
-
-To interpret a run, connect a model and select **Generate AI analysis after simulation** before approval. The option starts unchecked for every run. The model receives metrics, equipment names, costs and any shipment target. [Python examples](docs/ai-projects.md#interpret-a-run-with-a-model) cover existing results and new runs.
-
-**Data sharing** · Local projects default to `~/.manufacturing_sim_s/projects`. A selected remote provider receives the content needed for your request. Check its data handling terms before sharing plant drawings. An external MCP client controls its own model connections.
-
-To try draft review and tool wear directly in Python, run `uv run --extra ai python examples/plant_draft.py`. The [worked example](docs/plant-drafts.md) explains the ten-minute run and output files.
-
-## Operations study
-
-Run `uv run python examples/operations_study.py` to compare production batches and generate an interactive replay, a replicated scenario dashboard and a graded report. See the [operations guide](docs/operations-study.md) for formulas, defaults and worked examples.
-
-**Existing models now use traffic reservations and AGV charging by default.** These constraints can change simulation times. For a comparison without them, set `plant.operations.traffic = False` and `plant.operations.battery = False` before running.
+| Run a simulation without coding | [Desktop setup and guided example](docs/assistant.md#try-a-guided-example) |
+| Turn a drawing or description into a model | [Connect a local or commercial model](docs/assistant.md#connect-a-model) |
+| Use an existing AI assistant | [Configure the MCP server](docs/assistant.md#connect-an-ai-assistant) |
 
 ## Install the Python library
 
@@ -156,6 +133,31 @@ For experimentation, optimization, and ML/RL research:
 - Run [`examples/smart_factory_v1.py`](examples/smart_factory_v1.py) for a demonstration of parallel assembly cells and shared AGVs.
 
 For models with project add-ons, use **Export project** to preserve pinned rules and run records. For supported standalone models, save a reusable layout with `plant.save_config("outputs/configs/layout.json")`, and restore it with `Plant.load_config(...)`. Runs stop new arrivals at the requested duration and process remaining events. Check `result.stalls` for unfinished work, including incomplete batches.
+
+## Try the local app
+
+From the project root, run these commands with [uv](https://docs.astral.sh/uv/).
+
+```sh
+uv sync --locked --extra desktop
+uv run --no-sync manufacturing-sim-s app
+```
+
+Choose **Try an example** → **Use prepared answers**. Set the shift length to **0.25 hours**, review the layout and assumptions, then approve and run. Expect **15 shipments**. Open the replay and report in your browser. The drawing interpretation is prepared and the simulation runs locally. No model or API key is required.
+
+For your own drawings, connect a vision model through Ollama, OpenAI, Anthropic, Google Gemini or an OpenAI-compatible endpoint. A text-only model can work from a description. The assistant asks about missing inputs. You can correct the draft, inspect the preview and approve it before running. Keep a baseline to compare changes with matched seeds or evaluate a bounded set of design choices.
+
+To interpret a run, connect a model and select **Generate AI analysis after simulation** before approval. The option starts unchecked for every run. The model receives metrics, equipment names, costs and any shipment target. [Python examples](docs/ai-projects.md#interpret-a-run-with-a-model) cover existing results and new runs.
+
+**Data sharing** · Local projects default to `~/.manufacturing_sim_s/projects`. A selected remote provider receives the content needed for your request. Check its data handling terms before sharing plant drawings. An external MCP client controls its own model connections.
+
+To try draft review and tool wear directly in Python, run `uv run --extra ai python examples/plant_draft.py`. The [worked example](docs/plant-drafts.md) explains the ten-minute run and output files.
+
+## Operations study
+
+Run `uv run python examples/operations_study.py` to compare production batches and generate an interactive replay, a replicated scenario dashboard and a graded report. See the [operations guide](docs/operations-study.md) for formulas, defaults and worked examples.
+
+**Existing models now use traffic reservations and AGV charging by default.** These constraints can change simulation times. For a comparison without them, set `plant.operations.traffic = False` and `plant.operations.battery = False` before running.
 
 ## Course Labs
 
