@@ -1,6 +1,8 @@
-# Simulate a plant from a drawing
+# Desktop app and optional AI support
 
-Start with a prepared machining line or bring a sketch of your own. The desktop app and the Python and MCP interfaces use the same local project files.
+The desktop app runs the same simulation engine as the [Python library](getting-started.md). Try the guided machining line, edit its settings, run a simulation and inspect the report without connecting a model.
+
+AI support is built in. Connect a local or commercial model to draft a layout from a drawing, propose a [custom add-on](addons.md) or interpret recorded results. You review the model and decide which changes to run.
 
 ## Download the application
 

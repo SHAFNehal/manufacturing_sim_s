@@ -1,9 +1,9 @@
 <div class="wrap hero">
 <div class="intro">
-<div class="eyebrow"><i></i> Manufacturing Simulator (Small) · v2.1</div>
+<div class="eyebrow"><i></i> Open source · MIT license · v2.1</div>
 {{ page.content|replace("factory floor.", "<em>factory floor.</em>") }}
 <div class="actions">
-<a class="primary" href="{{ 'assistant.html'|url }}">Try the app {{ icon('arrow',18) }}</a>
+<a class="primary" href="{{ 'getting-started.html'|url }}">Get started {{ icon('arrow',18) }}</a>
 <a class="secondary" href="{{ 'demo/assembly.html'|url }}">{{ icon('play',19) }} Watch replay</a>
 </div>
 </div>
@@ -11,9 +11,9 @@
 </div>
 <div class="paths"><div class="wrap">
 {% for symbol,title,description,href in [
-('layout','Download the application','Open a local workspace and try a prepared factory sketch.','assistant.html#download-the-application'),
-('chart','Connect an AI assistant','Build a model through conversation using the MCP server.','assistant.html#connect-an-ai-assistant'),
-('learn','Install the Python library','Create layouts and explore 23 manufacturing labs.','getting-started.html')] %}
+('chart','Explore models','Run a production line, compare batch sizes or follow vehicles through parallel assembly cells.','examples.html'),
+('layout','Build add-ons','Write your own maintenance or routing rules, or ask AI to draft an add-on and its tests.','addons.html'),
+('learn','Built-in AI support','Optionally connect a local or cloud model to turn sketches into layouts and help explain results.','assistant.html')] %}
 <a class="path" href="{{ href|url }}"><div class="glyph">{{ icon(symbol,24) }}</div>
 <div><h2>{{ title }} {{ icon('arrow',18) }}</h2><p>{{ description }}</p></div></a>
 {% endfor %}

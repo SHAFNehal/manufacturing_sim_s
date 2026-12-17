@@ -1,8 +1,8 @@
 ---
 title: Manufacturing Simulator (Small)
-description: Build a factory in Python. Replay a working production line, test cycle times and explore 23 free manufacturing simulation labs.
+description: An open-source Python library for manufacturing simulation. Model production lines, compare layouts and build custom add-ons, with optional AI support.
 ---
 
 # Simulate your factory floor.
 
-Start with a sketch or a Python model, follow parts from receiving to shipping, and test how a change affects queues, lead time and output.
+Manufacturing Simulator (Small) is an open-source Python library for modeling production lines. Track parts, find bottlenecks and compare layouts on your own computer. You can build your own production line or connect the simulator to an AI model through MCP to help you design your production line.

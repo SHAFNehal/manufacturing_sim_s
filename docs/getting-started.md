@@ -4,7 +4,7 @@ description: Run a 20-part manufacturing model, export a browser replay and see 
 
 # Getting started
 
-Prefer a browser walkthrough? [Try the guided example](assistant.md#try-a-guided-example) with a prepared sketch. For a connected assistant, see [MCP setup](assistant.md#connect-an-ai-assistant). The following exercise uses the Python library directly.
+Manufacturing Simulator (Small) is a free, MIT-licensed Python library for discrete-event simulation. You can build a plant, run experiments and export interactive replays and reports entirely on your computer without an AI service.
 
 A bracket arrives every 30 seconds. Cutting takes 45 seconds. When will the last bracket reach shipping? Run the model below, then change one number to see when the queue starts to shrink.
 
@@ -27,7 +27,7 @@ If you already have a uv project, add the library there with this command.
 uv add "manufacturing-sim-s @ git+https://github.com/SHAFNehal/manufacturing_sim_s.git"
 ```
 
-For the [AI project workflow](ai-projects.md), install the `ai` extra with `uv sync --extra ai`. The `desktop` extra includes `ai`.
+Prefer a browser walkthrough? [Try the desktop example](assistant.md#try-a-guided-example) without a model. For [project add-ons](addons.md) or the optional [AI workflow](ai-projects.md), install the `ai` extra with `uv sync --extra ai`. The `desktop` extra includes `ai`.
 
 ## Build a three-station line
 
