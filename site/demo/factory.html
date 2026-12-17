@@ -503,6 +503,11 @@ function mobileStateAt(m, t) {
   return { x, y, ang, loaded, combined };
 }
 
+function dockAt(st) {
+  // Recorded waypoints are rounded to hundredths of a foot on each axis.
+  return DATA.stationary.find(c => Math.hypot(c.cx-st.x, c.cy-st.y) <= 0.008);
+}
+
 function partPosAt(p, t) {
   let x = p.x0, y = p.y0, moving = false;
   for (const mv of p.moves) {
@@ -847,7 +852,7 @@ function draw() {
     if (m.kind === "Worker" && st.combined) continue;
     let [sx, sy] = worldToScreen(st.x, st.y);
     // Docked resources appear above the footprint to keep state and part labels legible.
-    const dock = DATA.stationary.find(c=>Math.hypot(c.cx-st.x,c.cy-st.y)<0.001);
+    const dock = dockAt(st);
     if (dock) sy -= dock.h*cam.scale/2 + 15;
     const r = Math.max(5.5, Math.min(10, cam.scale * 0.85));
     const fill = m.kind === "Worker"
@@ -1013,7 +1018,7 @@ window.addEventListener("mouseup", (e) => {
     if (!selectedName) {
       for (const m of DATA.mobile) {
         const st = mobileStateAt(m, simTime);
-        const dock = DATA.stationary.find(c=>Math.hypot(c.cx-st.x,c.cy-st.y)<0.001);
+        const dock = dockAt(st);
         const y = st.y + (dock ? dock.h/2 + 15/cam.scale : 0);
         if (Math.hypot(wx - st.x, wy - y) <= Math.max(3,10/cam.scale)) { selectedName = m.name; break; }
       }
