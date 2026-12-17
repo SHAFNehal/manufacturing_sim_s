@@ -1,0 +1,173 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instructor guide · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Build a factory in Python, replay material flows and compare production decisions with 23 hands-on labs.">
+<link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/instructor-guide.html">
+<link rel="icon" type="image/png" href="assets/library_logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body data-index="search/index.js" data-home="index.html">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
+<nav aria-label="Main" id="primary">
+
+<a href="assistant.html">Documentation</a>
+
+<a href="examples.html">Examples</a>
+
+<a href="labs.html" aria-current="true">Course labs</a>
+
+<a href="api-reference.html">API reference</a>
+
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+<a href="https://github.com/SHAFNehal/manufacturing_sim_s" aria-label="GitHub repository" title="GitHub repository"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+</svg></a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+</div>
+</div></header>
+<main id="main">
+
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+
+<p>Documentation</p>
+<a href="assistant.html">Desktop and AI</a><a href="ai-projects.html">AI projects in Python</a><a href="addons.html">Local add-ons</a><a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a>
+
+<p>Examples</p>
+<a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
+
+<p>Course labs</p>
+<a href="labs.html">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html" aria-current="page">Instructor guide</a>
+<p>Reference</p><a href="api-reference.html">API reference</a>
+
+</nav></details></aside>
+<article><h1 id="instructor-guide">Instructor Guide<a class="headerlink" href="#instructor-guide" title="Permanent link">&para;</a></h1>
+<p>The console report omits the inferred bottleneck. The interactive viewer can highlight it, and the printable assessment includes the ranking. Ask students to form a hypothesis before opening those tools. Inspect the underlying evidence with the following calls.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">result</span><span class="o">.</span><span class="n">bottleneck_analysis</span><span class="p">()</span>
+<span class="n">result</span><span class="o">.</span><span class="n">likely_bottleneck</span>
+<span class="n">result</span><span class="o">.</span><span class="n">export_instructor_results</span><span class="p">(</span><span class="s2">"instructor/expected_results/lab.json"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The analyzer combines utilization, average queue accumulation, and queue waiting rather than selecting only the most utilized Machine.</p>
+<p>Student and instructor notebooks use the same fixed seed for instructional comparisons. Deterministic exercises should provide exact expected values; stochastic exercises should provide expected ranges, replication means, sample standard deviations, and 95% confidence intervals.</p>
+<p>Before release, execute every notebook with Run All from a fresh environment. Confirm that it creates output directories, generates its data internally, completes the simulation, renders plots and animations, writes MP4/GIF/CSV outputs, and uses no hidden notebook state. Clear generated cell outputs before committing notebooks.</p>
+<p>Instructor notebooks should retain completed scenario code, KPI expectations, a bottleneck interpretation, common mistakes, plots, and export steps. Machine-readable expected result files live under <code>instructor/expected_results/</code>.</p>
+<h2 id="v10-labs-labs-1012">v1.0 Labs (Labs 10–12)<a class="headerlink" href="#v10-labs-labs-1012" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Lab 10 (<code>Lab_10_Industrial_Operations.ipynb</code>)</strong>: Breakdowns (<code>FailureProfile</code>), sequence-dependent <code>setup_times</code>, <code>ShiftSchedule</code>, <code>warm_up</code>, <code>Conveyor</code>, <code>plot_gantt()</code>, and <code>export_html()</code>.</li>
+<li><strong>Lab 11 (<code>Lab_11_Spatial_Routing_and_Optimization.ipynb</code>)</strong>: Obstacle-aware A* pathfinding (<code>distance_method="astar"</code>), <code>add_aisle()</code>, <code>ResourcePool</code> fleet dispatching, parallel <code>Experiment</code> sweeps, and derivative-free <code>Optimizer</code>.</li>
+<li><strong>Lab 12 (<code>Lab_12_ML_and_RL_Control.ipynb</code>)</strong>: <code>DynamicRoute</code>, custom <code>Policy</code> hooks, <code>PlantEnv</code> (vector and GNN-ready graph observations, action masking), <code>.npz</code> transition export, and <code>env.render_html()</code>.</li>
+</ul>
+<h2 id="operations-labs-and-reference-checks">Operations labs and reference checks<a class="headerlink" href="#operations-labs-and-reference-checks" title="Permanent link">&para;</a></h2>
+<p>The <a href="operations-study.html">operations study</a> explains each model assumption and formula. The course notebooks use seed 4380. Lab 15 also uses 4381–4384. The runnable example uses 42. Use the matching instructor notebook and JSON file for grading.</p>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Reference evidence</th>
+<th>Discussion prompt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>The industrial line completes 43 units after warm-up. The WIP check gives about 10.246 units.</td>
+<td>Hold setup time fixed and vary the CONWIP cap. Which delays change?</td>
+</tr>
+<tr>
+<td>11</td>
+<td>The six-candidate search selects two milling slots, round-robin dispatch and an AGV 1 speed near 8.41 ft/s.</td>
+<td>Why can scheduled throughput tie while lead times differ? Distinguish the 1,200 s search from the 1,800 s replay.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>With the instructor weights, 44 decisions give about 305.75 reward versus −13.05 for static A.</td>
+<td>Students start with a different WIP penalty. Require identical weights within each policy comparison.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Five groups of three leave one unit. With two per cycle, all 16 ship on time and one preventive service occurs.</td>
+<td>Why can a positive defect probability yield zero rejects in this run?</td>
+</tr>
+<tr>
+<td>14</td>
+<td>The second plug removes 33.34 vehicle-seconds of plug wait. Traffic wait rises from 61.51 to 93.47 vehicle-seconds. Mean lead time falls from 154.28 to 150.21 s.</td>
+<td>Distinguish fleet totals from per-part means. Ask what installation cost would justify the gain.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Four minus two per cycle gives a mean lead-time difference of +2.80 s with a paired 95% interval of [−0.04, 5.63] s. The first four-unit run scores 10/10 at 16% OEE and about $5.05 per shipment.</td>
+<td>The interval includes zero. Require a recommendation that acknowledges uncertainty and checks every seed.</td>
+</tr>
+</tbody>
+</table>
+<p>The Lab 15 model rubric awards six points for at least 14 shipments and four for unit cost at or below $8. Both the two-vehicle limit and zero unfinished parts are required. A failed requirement sets the run score to zero. Grade the student's engineering reasoning separately. The rubric evaluates a simulated run.</p>
+<h2 id="rebuild-and-check-the-course">Rebuild and check the course<a class="headerlink" href="#rebuild-and-check-the-course" title="Permanent link">&para;</a></h2>
+<p>Edit Labs 1–15 in <code>tools/generate_labs.py</code> and Labs 16–23 in <code>tools/generate_ai_labs.py</code>. Labs 13–15 embed the factory builder from <code>examples/operations_study.py</code>. Regenerate after editing that example. Both notebook generators rewrite their own sets and clear outputs. Save any student work separately first.</p>
+<div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tools/generate_labs.py
+uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>ai<span class="w"> </span>python<span class="w"> </span>tools/generate_ai_labs.py
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tools/generate_expected_results.py
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tools/generate_api_reference.py
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tools/verify_notebooks.py
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tools/verify_notebooks.py<span class="w"> </span>--instructor
+uv<span class="w"> </span>run<span class="w"> </span>mkdocs<span class="w"> </span>build<span class="w"> </span>--strict
+</code></pre></div>
+
+<p>For Labs 1–15, the measurement script runs the reference models and writes one JSON key per lab. Labs 7 and 8 retain a 20% teaching tolerance on headline values. The other keys store fixed-seed reference values. Compare floating-point results with rounding tolerance. The <code>study_evidence</code> field in Labs 13–15 records order, fleet or economic checks. Lab 15 also stores both replication summaries. Scenario intervals in the dashboard and paired differences in the notebook answer different questions.</p>
+<h2 id="ai-and-local-extensions">AI and local extensions<a class="headerlink" href="#ai-and-local-extensions" title="Permanent link">&para;</a></h2>
+<p>Use a fresh local kernel from <code>uv sync --extra ai</code>. Start with the <a href="assistant.html">desktop guide</a>. The examples use prepared responses and temporary projects. No API key is required. Grade the baseline, one controlled change and the conclusion supported by the measured difference. Labs 16–23 use seed 42 for the reference run. Check the final assertions in each instructor notebook.</p>
+<p>Regenerate these notebooks with <code>python tools/generate_ai_labs.py</code>. The final cells check the reference results and explain how to interpret them. Instructor files are in the local repository.</p>
+<ul>
+<li><code>Lab_16_Guided_Simulation.ipynb</code></li>
+<li><code>Lab_17_Sketch_Review.ipynb</code></li>
+<li><code>Lab_18_Model_Providers.ipynb</code></li>
+<li><code>Lab_19_Evidence.ipynb</code></li>
+<li><code>Lab_20_Optimization.ipynb</code></li>
+<li><code>Lab_21_Extension.ipynb</code></li>
+<li><code>Lab_22_Equipment_Rule.ipynb</code></li>
+<li><code>Lab_23_Reusable_Addons.ipynb</code></li>
+</ul>
+<nav class="paging" aria-label="Previous and next pages">
+<a href="student-guide.html"><small>← Previous</small>Student guide</a>
+<a href="api-reference.html"><small>Next →</small>API reference</a>
+</nav></article>
+<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">
+<a href="#v10-labs-labs-1012">v1.0 Labs (Labs 10–12)</a>
+
+<a href="#operations-labs-and-reference-checks">Operations labs and reference checks</a>
+
+<a href="#rebuild-and-check-the-course">Rebuild and check the course</a>
+
+<a href="#ai-and-local-extensions">AI and local extensions</a>
+</nav></aside>
+</div>
+
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a><span>Open source · MIT license</span><a href="https://github.com/SHAFNehal/manufacturing_sim_s">GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a><a href="https://github.com/SHAFNehal/manufacturing_sim_s/issues">Report an issue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>

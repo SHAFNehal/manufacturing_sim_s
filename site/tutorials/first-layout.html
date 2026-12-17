@@ -1,0 +1,148 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build an assembly line · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Build a factory in Python, replay material flows and compare production decisions with 23 hands-on labs.">
+<link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/tutorials/first-layout.html">
+<link rel="icon" type="image/png" href="../assets/library_logo.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body data-index="../search/index.js" data-home="../index.html">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="../index.html"><img src="../assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
+<nav aria-label="Main" id="primary">
+
+<a href="../assistant.html" aria-current="true">Documentation</a>
+
+<a href="../examples.html">Examples</a>
+
+<a href="../labs.html">Course labs</a>
+
+<a href="../api-reference.html">API reference</a>
+
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+<a href="https://github.com/SHAFNehal/manufacturing_sim_s" aria-label="GitHub repository" title="GitHub repository"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+</svg></a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+</div>
+</div></header>
+<main id="main">
+
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+
+<p>Documentation</p>
+<a href="../assistant.html">Desktop and AI</a><a href="../ai-projects.html">AI projects in Python</a><a href="../addons.html">Local add-ons</a><a href="../getting-started.html">Getting started</a><a href="index.html">Layout tutorials</a><a href="first-layout.html" aria-current="page">Build an assembly line</a><a href="layout-planning.html">Plan coordinates and clearance</a><a href="routing-and-transport.html">Assign material handling</a><a href="run-analyze-redesign.html">Compare redesigns</a><a href="../advanced-features.html">Advanced features</a>
+
+<p>Examples</p>
+<a href="../examples.html">Example gallery</a><a href="../operations-study.html">Operations study</a><a href="../plant-drafts.html">Review a plant draft</a>
+
+<p>Course labs</p>
+<a href="../labs.html">All 23 labs</a><a href="../student-guide.html">Student guide</a><a href="../instructor-guide.html">Instructor guide</a>
+<p>Reference</p><a href="../api-reference.html">API reference</a>
+
+</nav></details></aside>
+<article><h1 id="create-a-complete-layout">Create a Complete Layout<a class="headerlink" href="#create-a-complete-layout" title="Permanent link">&para;</a></h1>
+<p>This tutorial builds a U-shaped assembly line from a blank Python file. The line receives brackets, cuts them, holds finite WIP, assembles them, and sends completed units to Shipping.</p>
+<h2 id="1-create-the-plant-and-footprints">1. Create the plant and footprints<a class="headerlink" href="#1-create-the-plant-and-footprints" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">AGV</span><span class="p">,</span> <span class="n">Buffer</span><span class="p">,</span> <span class="n">Machine</span><span class="p">,</span> <span class="n">Plant</span><span class="p">,</span> <span class="n">Product</span><span class="p">,</span> <span class="n">Sink</span><span class="p">,</span> <span class="n">Source</span>
+
+<span class="n">plant</span> <span class="o">=</span> <span class="n">Plant</span><span class="p">(</span>
+    <span class="s2">"Custom Assembly Line"</span><span class="p">,</span>
+    <span class="n">width</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+    <span class="n">height</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+    <span class="n">distance_method</span><span class="o">=</span><span class="s2">"manhattan"</span><span class="p">,</span>
+    <span class="n">clearance</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">receiving</span> <span class="o">=</span> <span class="n">Source</span><span class="p">(</span><span class="s2">"Receiving"</span><span class="p">,</span> <span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">44</span><span class="p">),</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">arrivals</span><span class="o">=</span><span class="mi">75</span><span class="p">)</span>
+<span class="n">cutting</span> <span class="o">=</span> <span class="n">Machine</span><span class="p">(</span><span class="s2">"Cutting"</span><span class="p">,</span> <span class="p">(</span><span class="mi">44</span><span class="p">,</span> <span class="mi">44</span><span class="p">),</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">processing_time</span><span class="o">=</span><span class="mi">55</span><span class="p">)</span>
+<span class="n">wip</span> <span class="o">=</span> <span class="n">Buffer</span><span class="p">(</span><span class="s2">"WIP Buffer"</span><span class="p">,</span> <span class="p">(</span><span class="mi">81</span><span class="p">,</span> <span class="mi">25</span><span class="p">),</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="n">capacity</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">assembly</span> <span class="o">=</span> <span class="n">Machine</span><span class="p">(</span><span class="s2">"Assembly"</span><span class="p">,</span> <span class="p">(</span><span class="mi">44</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">processing_time</span><span class="o">=</span><span class="mi">80</span><span class="p">)</span>
+<span class="n">shipping</span> <span class="o">=</span> <span class="n">Sink</span><span class="p">(</span><span class="s2">"Shipping"</span><span class="p">,</span> <span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Every tuple is the component's bottom-left <code>(x, y)</code> coordinate. The next two numbers are width and depth. <code>arrivals=75</code> means one Part is scheduled every 75 seconds; Machine processing times are also seconds.</p>
+<h2 id="2-define-the-process-and-movement">2. Define the process and movement<a class="headerlink" href="#2-define-the-process-and-movement" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">agv</span> <span class="o">=</span> <span class="n">AGV</span><span class="p">(</span><span class="s2">"AGV 1"</span><span class="p">,</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">31</span><span class="p">),</span> <span class="n">speed</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+
+<span class="n">bracket</span> <span class="o">=</span> <span class="n">Product</span><span class="p">(</span>
+    <span class="s2">"Bracket"</span><span class="p">,</span>
+    <span class="p">[</span><span class="n">receiving</span><span class="p">,</span> <span class="n">cutting</span><span class="p">,</span> <span class="n">wip</span><span class="p">,</span> <span class="n">assembly</span><span class="p">,</span> <span class="n">shipping</span><span class="p">],</span>
+<span class="p">)</span>
+
+<span class="n">plant</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">receiving</span><span class="p">,</span> <span class="n">cutting</span><span class="p">,</span> <span class="n">wip</span><span class="p">,</span> <span class="n">assembly</span><span class="p">,</span> <span class="n">shipping</span><span class="p">,</span> <span class="n">agv</span><span class="p">,</span> <span class="n">bracket</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">origin</span><span class="p">,</span> <span class="n">destination</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">bracket</span><span class="o">.</span><span class="n">route</span><span class="p">,</span> <span class="n">bracket</span><span class="o">.</span><span class="n">route</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
+    <span class="n">plant</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">origin</span><span class="p">,</span> <span class="n">destination</span><span class="p">,</span> <span class="n">transporter</span><span class="o">=</span><span class="n">agv</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The Product list defines the process order. It does not assign transportation. The loop creates four directed material-flow connections, all served by the AGV. Sharing one AGV means concurrent moves wait for the same vehicle.</p>
+<h2 id="3-validate-and-inspect-the-floor-plan">3. Validate and inspect the floor plan<a class="headerlink" href="#3-validate-and-inspect-the-floor-plan" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">Path</span><span class="p">(</span><span class="s2">"outputs/plots"</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">plant</span><span class="o">.</span><span class="n">validate</span><span class="p">())</span>
+<span class="n">figure</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">visualize</span><span class="p">(</span><span class="n">product</span><span class="o">=</span><span class="n">bracket</span><span class="p">)</span>
+<span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"outputs/plots/custom_layout.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Validation should report five stationary components, one mobile resource, one Product, and four connections with no layout conflicts. The drawing shows actual footprints and routing arrows. Its legend sits above the axes so it does not cover the layout.</p>
+<h2 id="4-run-and-inspect-results">4. Run and inspect results<a class="headerlink" href="#4-run-and-inspect-results" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">result</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">3_600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">result</span><span class="o">.</span><span class="n">report</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">machine_metrics</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">buffer_metrics</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">transporter_metrics</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The 3,600-second duration is the arrival window. Sources stop releasing Parts at that point, then the model drains remaining WIP. A unit counts as produced only when it reaches Shipping.</p>
+<p>The reference run ships 48 brackets with a mean lead time of 22.9 minutes. <a href="../demo/assembly.html">Watch the recorded run</a> or <a href="../examples/custom_layout.py">download the complete model</a>. To run the same file from the repository root, use the following command.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">uv</span> <span class="n">run</span> <span class="n">python</span> <span class="n">examples</span><span class="p">/</span><span class="n">custom_layout</span><span class="p">.</span><span class="n">py</span>
+</code></pre></div>
+
+<p>Next, learn how to select your own coordinates in <a href="layout-planning.html">Plan Coordinates and Clearance</a>.</p>
+<nav class="paging" aria-label="Previous and next pages">
+<a href="index.html"><small>← Previous</small>Layout tutorials</a>
+<a href="layout-planning.html"><small>Next →</small>Plan coordinates and clearance</a>
+</nav></article>
+<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">
+<a href="#1-create-the-plant-and-footprints">1. Create the plant and footprints</a>
+
+<a href="#2-define-the-process-and-movement">2. Define the process and movement</a>
+
+<a href="#3-validate-and-inspect-the-floor-plan">3. Validate and inspect the floor plan</a>
+
+<a href="#4-run-and-inspect-results">4. Run and inspect results</a>
+</nav></aside>
+</div>
+
+</main>
+<footer><div class="wrap"><a class="brand" href="../index.html"><img src="../assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a><span>Open source · MIT license</span><a href="https://github.com/SHAFNehal/manufacturing_sim_s">GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a><a href="https://github.com/SHAFNehal/manufacturing_sim_s/issues">Report an issue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>

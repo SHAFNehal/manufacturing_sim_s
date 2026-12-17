@@ -1,0 +1,239 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operations study · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Build a factory in Python, replay material flows and compare production decisions with 23 hands-on labs.">
+<link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/operations-study.html">
+<link rel="icon" type="image/png" href="assets/library_logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body data-index="search/index.js" data-home="index.html">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
+<nav aria-label="Main" id="primary">
+
+<a href="assistant.html">Documentation</a>
+
+<a href="examples.html" aria-current="true">Examples</a>
+
+<a href="labs.html">Course labs</a>
+
+<a href="api-reference.html">API reference</a>
+
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+<a href="https://github.com/SHAFNehal/manufacturing_sim_s" aria-label="GitHub repository" title="GitHub repository"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+</svg></a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+</div>
+</div></header>
+<main id="main">
+
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+
+<p>Documentation</p>
+<a href="assistant.html">Desktop and AI</a><a href="ai-projects.html">AI projects in Python</a><a href="addons.html">Local add-ons</a><a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a>
+
+<p>Examples</p>
+<a href="examples.html">Example gallery</a><a href="operations-study.html" aria-current="page">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
+
+<p>Course labs</p>
+<a href="labs.html">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<p>Reference</p><a href="api-reference.html">API reference</a>
+
+</nav></details></aside>
+<article><h1 id="operations-study">Operations study<a class="headerlink" href="#operations-study" title="Permanent link">&para;</a></h1>
+<p><a href="demo/batches.html">Preview the batch comparison</a> or <a href="examples/operations_study.py">download the script</a>. Run <code>uv run python examples/operations_study.py</code> from the repository root. Open the three files under <code>outputs/animations/</code> in a browser. They work offline. No server is required.</p>
+<ul>
+<li><strong>operations.html</strong> replays a 16-unit order book with two AGVs. Feed moves plates east from Stores to the oven. Ship takes them northeast to Dispatch. Both designs use the same floor plan. Expand <strong>Explore run</strong>, select a product and a part, then press <strong>Next</strong> to pause and advance one distinct event time. Click the machine state strip to seek. The history lists the selected part's entire journey. The teal ring follows it while it is in the plant.</li>
+<li><strong>comparison.html</strong> compares ovens running two or four units per cycle over five seeds, 42–46. Both replays show seed 42 on a common clock. Look for a difference in lead time even when both plants ship the same number of units.</li>
+<li><strong>report.html</strong> shows the four-unit design for seed 42. It includes a ten-point assessment, order fulfillment, OEE, costs, machine evidence, Little’s Law and waste indicators. Use the browser's print command to save a PDF.</li>
+</ul>
+<p>For the classroom version, see <a href="student-guide.html#operations-labs">Labs 13–15</a>. Their starting seed is 4380. The <a href="instructor-guide.html#operations-labs-and-reference-checks">instructor guide</a> includes reference checks.</p>
+<h2 id="read-a-replay">Read a replay<a class="headerlink" href="#read-a-replay" title="Permanent link">&para;</a></h2>
+<p>The time slider starts at the warm-up boundary. The charts show cumulative good completions per elapsed observation hour, current work in progress and the selected machine’s waiting count. A batch queue includes parts awaiting the minimum. Each chart scales to its own observed peak. Queues exclude parts still in explicit upstream buffers. The product filter controls routes and part markers. Plant metrics, vehicles, machine states and overlays remain plant-wide.</p>
+<p>The traffic overlay estimates vehicle distance in five-foot cells across the recorded run. Darker cells indicate more travel. A crossing with a long wait can have little travel, so also check <code>result.transporter_metrics.traffic_wait</code>. The bottleneck outline uses the existing utilization, queue length and waiting-time score. Test the hypothesis by changing one parameter and comparing replications. Full-run summaries stay fixed during playback. Replays require <code>record_traces=True</code> (the default).</p>
+<h2 id="configure-a-plant">Configure a plant<a class="headerlink" href="#configure-a-plant" title="Permanent link">&para;</a></h2>
+<p>All settings use seconds and feet. Pass an <code>Operations</code> instance to <code>Plant(..., operations=rules)</code> or assign it before running. The example below also works with the plant returned by <code>build("Study", 2)</code> in the worked example.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">Batch</span><span class="p">,</span> <span class="n">Inspection</span><span class="p">,</span> <span class="n">Maintenance</span><span class="p">,</span> <span class="n">Operations</span><span class="p">,</span> <span class="n">Order</span><span class="p">,</span> <span class="n">Stock</span>
+
+<span class="n">rules</span> <span class="o">=</span> <span class="n">Operations</span><span class="p">(</span>
+    <span class="n">orders</span><span class="o">=</span><span class="p">[</span><span class="n">Order</span><span class="p">(</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"Plate"</span><span class="p">,</span> <span class="n">quantity</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">release</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">due</span><span class="o">=</span><span class="mi">240</span><span class="p">,</span> <span class="n">priority</span><span class="o">=</span><span class="mi">2</span><span class="p">)],</span>
+    <span class="n">stock</span><span class="o">=</span><span class="p">{</span><span class="s2">"Stores"</span><span class="p">:</span> <span class="n">Stock</span><span class="p">(</span><span class="n">initial</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">reorder_point</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">safety_stock</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">lot</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">lead_time</span><span class="o">=</span><span class="mi">30</span><span class="p">)},</span>
+    <span class="n">batches</span><span class="o">=</span><span class="p">{</span><span class="s2">"Oven"</span><span class="p">:</span> <span class="n">Batch</span><span class="p">(</span><span class="n">minimum</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">maximum</span><span class="o">=</span><span class="mi">4</span><span class="p">)},</span>
+    <span class="n">maintenance</span><span class="o">=</span><span class="p">{</span><span class="s2">"Oven"</span><span class="p">:</span> <span class="n">Maintenance</span><span class="p">(</span><span class="n">interval</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">15</span><span class="p">)},</span>
+    <span class="n">inspection</span><span class="o">=</span><span class="p">{</span><span class="s2">"Oven"</span><span class="p">:</span> <span class="n">Inspection</span><span class="p">(</span><span class="n">defect</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">detection</span><span class="o">=</span><span class="mf">0.9</span><span class="p">)},</span>
+    <span class="n">station</span><span class="o">=</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">chargers</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">range_ft</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">charge_seconds</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">plant</span><span class="o">.</span><span class="n">operations</span> <span class="o">=</span> <span class="n">rules</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">event_log</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">order_metrics</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">inventory</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">transporter_metrics</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">stalls</span><span class="p">)</span>
+</code></pre></div>
+
+<p>In this variation, eight releases can form groups of two, three, and two. With seed 42, one part remains at the oven. Inspect <code>result.stalls</code>, change the maximum to two and rerun to see why the batch size matters.</p>
+<p>Empty collections disable their respective production rules. Use exact source and ordinary machine names. Existing models gain both fleet constraints by default. Settings persist in the JSON plant configuration for supported component types.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Behavior and defaults</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Orders</td>
+<td>Each order names a source-starting product. Orders replace stochastic arrivals at that source. Release and due dates are absolute seconds. Release defaults to 0, priority to 0. Among ready lines, higher priority wins, then earliest due date. The machine's queue discipline still governs service. Quantity counts releases, with no automatic replacement of scrap.</td>
+</tr>
+<tr>
+<td>Stock</td>
+<td>One raw unit per release. Start with 20. At or below reorder point 5 plus safety stock 2, order 20 with a 60 s lead. One lot may be outstanding. Safety stock raises the trigger and can be consumed. A stockout delays release. Deliveries at or after the arrival cutoff are excluded.</td>
+</tr>
+<tr>
+<td>Pull</td>
+<td>Use <code>plant.conwip_limit = 8</code> to cap releases and <code>plant.add_kanban(source, oven, cards=4)</code> to limit the loop. Cards return on departure from the downstream station or on terminal removal. Allow enough cards, inventory and WIP to form batches.</td>
+</tr>
+<tr>
+<td>Batches</td>
+<td>Each product waits separately. At least 2 units form a batch, with up to 4 when the slot opens. One processing sample, setup and set of operators serve the group. Each member is inspected and routed individually. A final undersized group remains unfinished.</td>
+</tr>
+<tr>
+<td>Maintenance</td>
+<td>The first cycle starting at or after 3,600 s triggers 120 s of preventive downtime per slot. The interval restarts at service completion. Service uses no repair worker and does not interrupt a running cycle.</td>
+</tr>
+<tr>
+<td>Inspection</td>
+<td>Each visit has a 2% defect probability and 95% conditional detection probability. Detected defects go to scrap. Misses carry the <code>escaped_defect</code> attribute and can ship. Both affect station quality. Use the existing <code>ReworkRoute</code> for explicit rework loops.</td>
+</tr>
+</tbody>
+</table>
+<p>Order progress and inventory history cover the entire order book, including warm-up. Tardiness sums positive lateness in seconds across shipped units. Outstanding includes unreleased and scrapped units. Order fulfillment assumes a source-to-sink product with the same identity. Assembly and splitting create new identities. Production KPIs count completions after warm-up.</p>
+<h3 id="traffic-and-charging">Traffic and charging<a class="headerlink" href="#traffic-and-charging" title="Permanent link">&para;</a></h3>
+<p>By default, AGVs and forklifts reserve their whole path for the motion interval, including empty returns. Intersecting paths, shared endpoints and overlaps serialize. Disjoint paths can run concurrently. This deliberately conservative model avoids circular waits for individual intersections. It ignores vehicle width, parked vehicles and pedestrians. It can increase simulated delays in existing plants. <code>result.stalls</code> lists parts stranded at event exhaustion. The event log marks possible deadlock. An incomplete batch or assembly can also cause this warning.</p>
+<p>AGVs start full. Each foot consumes 1/50,000 of a charge. A projected reserve below 10% triggers a top-up before departure. Charging time is proportional to the missing fraction, with 900 s for a full charge. The default is one shared opportunity charger available at the current stop. Set <code>station=(x, y)</code> for a fixed station with <code>chargers</code> simultaneous plugs. The AGV travels empty to the station and back before the requested leg. The range must cover a feasible return. Infeasible legs raise <code>SimulationError</code>. Inspect charge count, remaining fraction, plug wait, charging time and traffic wait in <code>transporter_metrics</code>. Workers and forklifts do not consume battery power.</p>
+<p>For a sensitivity test, copy the plant and set <code>copy.operations.traffic = False</code> and/or <code>copy.operations.battery = False</code>. Both switches default to true, including when loading older JSON files.</p>
+<h2 id="compare-designs">Compare designs<a class="headerlink" href="#compare-designs" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">Costs</span><span class="p">,</span> <span class="n">export_comparison</span>
+
+<span class="n">alternative</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">alternative</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"Two charging plugs"</span>
+<span class="n">alternative</span><span class="o">.</span><span class="n">operations</span><span class="o">.</span><span class="n">chargers</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="n">groups</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">run_replications</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">alternative</span><span class="p">)]</span>
+<span class="n">export_comparison</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="s2">"outputs/animations/plugs.html"</span><span class="p">,</span>
+                  <span class="n">metrics</span><span class="o">=</span><span class="p">[</span><span class="s2">"units_produced"</span><span class="p">,</span> <span class="s2">"average_lead_time"</span><span class="p">,</span> <span class="s2">"cost_per_unit"</span><span class="p">],</span>
+                  <span class="n">costs</span><span class="o">=</span><span class="n">Costs</span><span class="p">(</span><span class="n">price</span><span class="o">=</span><span class="mi">18</span><span class="p">))</span>
+</code></pre></div>
+
+<p>Replicated columns give means and two-sided 95% Student-t intervals for each scenario. Deltas compare means to the first column. These intervals do not test paired differences. For single runs use <code>compare(a, b).export_html()</code>. You can pass a list of cost models to <code>export_comparison</code>, one per scenario. The common replay starts at the latest warm-up and holds shorter runs at their final frame. Missing cost per unit is shown as a dash when a run has no output.</p>
+<h2 id="economics-and-effectiveness">Economics and effectiveness<a class="headerlink" href="#economics-and-effectiveness" title="Permanent link">&para;</a></h2>
+<p>The following classroom assumptions are configurable. Replace them with measured rates before making decisions.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">Costs</span><span class="p">,</span> <span class="n">Target</span>
+
+<span class="n">costs</span> <span class="o">=</span> <span class="n">Costs</span><span class="p">(</span><span class="n">price</span><span class="o">=</span><span class="mi">18</span><span class="p">,</span> <span class="n">purchase</span><span class="o">=</span><span class="mi">12000</span><span class="p">,</span> <span class="n">wage</span><span class="o">=</span><span class="mi">28</span><span class="p">,</span> <span class="n">state_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"PROCESSING"</span><span class="p">:</span> <span class="mi">6</span><span class="p">,</span> <span class="s2">"DOWN"</span><span class="p">:</span> <span class="mi">0</span><span class="p">})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">economics</span><span class="p">(</span><span class="n">costs</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">oee</span><span class="p">({</span><span class="s2">"Oven"</span><span class="p">:</span> <span class="mi">24</span><span class="p">}))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">little_law</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">value_stream</span><span class="p">())</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Cost input</th>
+<th>Default calculation in USD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Capital</td>
+<td>10,000 purchase plus 1,000 installation per machine, depreciated over 20,000 hours</td>
+</tr>
+<tr>
+<td>Revenue and material</td>
+<td>25 per sink completion and 5 per source unit released</td>
+</tr>
+<tr>
+<td>Labor and handling</td>
+<td>25 per worker per elapsed hour, 8 per vehicle motion hour</td>
+</tr>
+<tr>
+<td>Inventory</td>
+<td>0.05 per WIP unit-hour</td>
+</tr>
+<tr>
+<td>Quality</td>
+<td>3 per scrap, 2 per counted rework</td>
+</tr>
+<tr>
+<td>Energy</td>
+<td>0.12 per kWh. Slot power in kW is 4 processing, 2 setup, 0.1 down, 0 off shift and 0.4 otherwise. A supplied state map replaces the default map. Unspecified states use idle power.</td>
+</tr>
+<tr>
+<td>Downtime</td>
+<td>30 per down slot-hour plus optional lost output cost (default 0). Avoid counting lost sales twice.</td>
+</tr>
+</tbody>
+</table>
+<p>The observation window includes drain time and excludes warm-up. Cost per shipped unit divides expenses including depreciation by shipments. Profit subtracts expenses from revenue. Annual ROI is annualized profit divided by capital, as a fraction. Annualization assumes 2,000 similar hours per year. Simple payback divides capital by annualized profit plus annual depreciation. Missing denominators and nonpositive cash flow for payback return <code>None</code>. These are scenario-level estimates. For example, two shipments at 10 each with 2 material per release and zero other costs yield 16 profit.</p>
+<p>OEE multiplies three fractions. Planned slot-seconds exclude recorded off-shift time. Availability removes downtime and setup from planned time. Performance divides ideal seconds per cycle times completed cycles by available seconds, capped at one. Without an ideal time, recorded processing seconds proxy for ideal work. Quality counts units without an inspection defect at that machine divided by units processed there. Other routing scrap is reported separately. A batch counts as one cycle. In a 40 s window with two 4 s cycles, 5 s down and no rejects, OEE is (35/40) × (8/35) × 1 = 20%.</p>
+<h2 id="grade-a-challenge">Grade a challenge<a class="headerlink" href="#grade-a-challenge" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">targets</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">Target</span><span class="p">(</span><span class="s2">"units_produced"</span><span class="p">,</span> <span class="s2">"&gt;="</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">points</span><span class="o">=</span><span class="mi">6</span><span class="p">),</span>
+    <span class="n">Target</span><span class="p">(</span><span class="s2">"cost_per_unit"</span><span class="p">,</span> <span class="s2">"&lt;="</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">points</span><span class="o">=</span><span class="mi">4</span><span class="p">),</span>
+    <span class="n">Target</span><span class="p">(</span><span class="s2">"vehicles"</span><span class="p">,</span> <span class="s2">"&lt;="</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">points</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+    <span class="n">Target</span><span class="p">(</span><span class="s2">"unfinished"</span><span class="p">,</span> <span class="s2">"=="</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">points</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+<span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">assess</span><span class="p">(</span><span class="n">targets</span><span class="p">,</span> <span class="n">costs</span><span class="p">))</span>
+<span class="n">result</span><span class="o">.</span><span class="n">export_report</span><span class="p">(</span><span class="s2">"outputs/animations/assessment.html"</span><span class="p">,</span> <span class="n">costs</span><span class="o">=</span><span class="n">costs</span><span class="p">,</span>
+                     <span class="n">ideal_cycles</span><span class="o">=</span><span class="p">{</span><span class="s2">"Oven"</span><span class="p">:</span> <span class="mi">24</span><span class="p">},</span> <span class="n">targets</span><span class="o">=</span><span class="n">targets</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Targets accept replication metrics, economics keys, scrap rate, machine, worker and vehicle counts (<code>machines</code>, <code>workers</code>, <code>vehicles</code>) and <code>unfinished</code>. Points default to one. A failed required constraint sets the score to zero. Undefined values fail. The report lists the evidence and threshold for each criterion.</p>
+<p>The Little’s Law check compares integrated WIP with entity count per second times mean residence clipped to the observation window. It includes scrap, consumed parts and unfinished entities. This checks finite-window accounting without assuming steady state. The report maps the first recorded part of each product and aggregates activity times across parts. Waiting, movement, inventory, rework and scrap are waste indicators. Use recorded traces for value-stream details.</p>
+<nav class="paging" aria-label="Previous and next pages">
+<a href="examples.html"><small>← Previous</small>Example gallery</a>
+<a href="plant-drafts.html"><small>Next →</small>Review a plant draft</a>
+</nav></article>
+<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">
+<a href="#read-a-replay">Read a replay</a>
+
+<a href="#configure-a-plant">Configure a plant</a>
+
+<a href="#compare-designs">Compare designs</a>
+
+<a href="#economics-and-effectiveness">Economics and effectiveness</a>
+
+<a href="#grade-a-challenge">Grade a challenge</a>
+</nav></aside>
+</div>
+
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a><span>Open source · MIT license</span><a href="https://github.com/SHAFNehal/manufacturing_sim_s">GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a><a href="https://github.com/SHAFNehal/manufacturing_sim_s/issues">Report an issue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>

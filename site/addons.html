@@ -1,0 +1,138 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local add-ons · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Build a factory in Python, replay material flows and compare production decisions with 23 hands-on labs.">
+<link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/addons.html">
+<link rel="icon" type="image/png" href="assets/library_logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body data-index="search/index.js" data-home="index.html">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
+<nav aria-label="Main" id="primary">
+
+<a href="assistant.html" aria-current="true">Documentation</a>
+
+<a href="examples.html">Examples</a>
+
+<a href="labs.html">Course labs</a>
+
+<a href="api-reference.html">API reference</a>
+
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+<a href="https://github.com/SHAFNehal/manufacturing_sim_s" aria-label="GitHub repository" title="GitHub repository"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+</svg></a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+</div>
+</div></header>
+<main id="main">
+
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+
+<p>Documentation</p>
+<a href="assistant.html">Desktop and AI</a><a href="ai-projects.html">AI projects in Python</a><a href="addons.html" aria-current="page">Local add-ons</a><a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a>
+
+<p>Examples</p>
+<a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
+
+<p>Course labs</p>
+<a href="labs.html">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<p>Reference</p><a href="api-reference.html">API reference</a>
+
+</nav></details></aside>
+<article><h1 id="create-and-reuse-local-add-ons">Create and reuse local add-ons<a class="headerlink" href="#create-and-reuse-local-add-ons" title="Permanent link">&para;</a></h1>
+<p>A mill may need a cleaning pause every fifth cycle. Try this rule on the <a href="assistant.html#try-a-guided-example">guided example</a> before applying it to another project.</p>
+<h2 id="review-a-cleaning-rule">Review a cleaning rule<a class="headerlink" href="#review-a-cleaning-rule" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Complete the prepared answers. Open <strong>Add-ons</strong> and select <strong>Try furnace cleaning</strong>.</li>
+<li>Read the target, settings, source and tests. Cleaning takes 900 seconds every fifth completed slot cycle. With ten cycles, two services add 1,800 seconds of downtime.</li>
+<li>If you accept the rule, check the trust box and select <strong>Test and enable</strong>. Run the reviewed model. Compare the report against a run with the rule disabled.</li>
+<li>Open the rule and choose <strong>Save to personal library</strong>. In another project, copy the rule and review it again. The target ID must refer to the intended equipment in that project.</li>
+</ol>
+<p>An AI profile can propose a rule from a description. Include the trigger, timing, worker requirements and expected results for at least two inputs. Request a new name for a revised rule. For a task outside the supported hooks, describe the required behavior to the library maintainer.</p>
+<h2 id="extension-api-1">Extension API 1<a class="headerlink" href="#extension-api-1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Hook</th>
+<th>Return value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>processing</td>
+<td>Seconds for the slot before worker adjustment</td>
+</tr>
+<tr>
+<td>maintenance</td>
+<td>Service seconds after a completed slot cycle, optionally reserving a worker</td>
+</tr>
+<tr>
+<td>queue</td>
+<td>Numeric rank with the lowest value served first</td>
+</tr>
+<tr>
+<td>routing</td>
+<td>Zero-based choice among a source's configured product routes</td>
+</tr>
+<tr>
+<td>metric, report</td>
+<td>Numeric measure from first-run units, elapsed time, lead time, WIP or travel</td>
+</tr>
+</tbody>
+</table>
+<p>Add-ons use numeric Python expressions with arithmetic, comparisons and conditional expressions. The runtime interprets a restricted syntax tree. It does not import a generated module, install packages or allow arbitrary Python calls. The displayed Python function is a readable rendering of the manifest. For developer-written processing hooks see <a href="plant-drafts.html#processing-time-extensions">processing-time extensions</a>.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s.ai</span><span class="w"> </span><span class="kn">import</span> <span class="n">Project</span><span class="p">,</span> <span class="n">addons</span>
+
+<span class="n">p</span> <span class="o">=</span> <span class="n">Project</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"my_project"</span><span class="p">)</span>
+<span class="n">spec</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"cleaning"</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="s2">"mill"</span><span class="p">,</span> <span class="n">hook</span><span class="o">=</span><span class="s2">"maintenance"</span><span class="p">,</span>
+            <span class="n">description</span><span class="o">=</span><span class="s2">"Clean every fifth cycle"</span><span class="p">,</span> <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"interval"</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span>
+            <span class="n">expression</span><span class="o">=</span><span class="s2">"900 if cycles </span><span class="si">% i</span><span class="s2">nterval == 0 else 0"</span><span class="p">,</span>
+            <span class="n">tests</span><span class="o">=</span><span class="p">[{</span><span class="s2">"inputs"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"cycles"</span><span class="p">:</span> <span class="mi">4</span><span class="p">},</span> <span class="s2">"expected"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+                   <span class="p">{</span><span class="s2">"inputs"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"cycles"</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span> <span class="s2">"expected"</span><span class="p">:</span> <span class="mi">900</span><span class="p">}])</span>
+<span class="n">info</span> <span class="o">=</span> <span class="n">addons</span><span class="o">.</span><span class="n">manage</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"create"</span><span class="p">,</span> <span class="n">spec</span><span class="o">=</span><span class="n">spec</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">info</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Review the exact source before enabling the rule. Local approval pins its content hash. A changed or missing rule blocks execution. To remove one, disable it first. An exported ZIP carries the manifest and source without transferring trust. The personal library stays separate from the simulator package. Nothing is published upstream.</p>
+<nav class="paging" aria-label="Previous and next pages">
+<a href="ai-projects.html"><small>← Previous</small>AI projects in Python</a>
+<a href="getting-started.html"><small>Next →</small>Getting started</a>
+</nav></article>
+<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">
+<a href="#review-a-cleaning-rule">Review a cleaning rule</a>
+
+<a href="#extension-api-1">Extension API 1</a>
+</nav></aside>
+</div>
+
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a><span>Open source · MIT license</span><a href="https://github.com/SHAFNehal/manufacturing_sim_s">GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a><a href="https://github.com/SHAFNehal/manufacturing_sim_s/issues">Report an issue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>

@@ -1,0 +1,229 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desktop and AI · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Build a factory in Python, replay material flows and compare production decisions with 23 hands-on labs.">
+<link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/assistant.html">
+<link rel="icon" type="image/png" href="assets/library_logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body data-index="search/index.js" data-home="index.html">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
+<nav aria-label="Main" id="primary">
+
+<a href="assistant.html" aria-current="true">Documentation</a>
+
+<a href="examples.html">Examples</a>
+
+<a href="labs.html">Course labs</a>
+
+<a href="api-reference.html">API reference</a>
+
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+<a href="https://github.com/SHAFNehal/manufacturing_sim_s" aria-label="GitHub repository" title="GitHub repository"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+</svg></a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+</div>
+</div></header>
+<main id="main">
+
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+
+<p>Documentation</p>
+<a href="assistant.html" aria-current="page">Desktop and AI</a><a href="ai-projects.html">AI projects in Python</a><a href="addons.html">Local add-ons</a><a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a>
+
+<p>Examples</p>
+<a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
+
+<p>Course labs</p>
+<a href="labs.html">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<p>Reference</p><a href="api-reference.html">API reference</a>
+
+</nav></details></aside>
+<article><h1 id="simulate-a-plant-from-a-drawing">Simulate a plant from a drawing<a class="headerlink" href="#simulate-a-plant-from-a-drawing" title="Permanent link">&para;</a></h1>
+<p>Start with a prepared machining line or bring a sketch of your own. The desktop app and the Python and MCP interfaces use the same local project files.</p>
+<h2 id="download-the-application">Download the application<a class="headerlink" href="#download-the-application" title="Permanent link">&para;</a></h2>
+<p>Check <a href="https://github.com/SHAFNehal/manufacturing_sim_s/releases">GitHub Releases</a> for a desktop build. The macOS development bundle has passed a local worker check. Windows installation and live provider tests remain pending. Installers appear there after a maintainer publishes a desktop release.</p>
+<ul>
+<li><strong>Windows</strong> — Run SimulatorSetup.exe and open Manufacturing Simulator from the Start menu.</li>
+<li><strong>macOS</strong> — Open Simulator.dmg, copy Manufacturing Simulator into Applications and open it.</li>
+<li><strong>Linux or development checkout</strong> — Run the following commands from the repository.</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span>desktop
+uv<span class="w"> </span>run<span class="w"> </span>--no-sync<span class="w"> </span>manufacturing-sim-s<span class="w"> </span>app
+</code></pre></div>
+
+<p>The desktop launcher opens a local browser tab. Use <strong>Open browser</strong> to reopen it, <strong>Project folder</strong> to find saved results and <strong>Quit</strong> to stop the service. In a terminal use Ctrl+C to stop it.</p>
+<h2 id="try-a-guided-example">Try a guided example<a class="headerlink" href="#try-a-guided-example" title="Permanent link">&para;</a></h2>
+<p>Select <strong>Try an example</strong>. The drawing and the initial interpretation are prepared. The simulator runs on your computer, including when disconnected from the internet.</p>
+<p><img alt="Machining facility sketch with material flow and an unknown milling cycle" src="assets/sketch.svg" /></p>
+<ol>
+<li>Review the mill location against the <a href="assets/sketch.svg">sample sketch</a>. The rectangle begins 11 m from the left wall and 4 m from the bottom. Check that Output sits higher than the mill, at (24, 8) m.</li>
+<li>Choose <strong>Use prepared answers</strong> for a single mill slot and a 0.75 minute processing time.</li>
+<li>Switch between <strong>Original</strong> and <strong>Reconstructed</strong>. The preview shows distances in feet. The plant is 30 m wide, about 98.43 ft.</li>
+<li>Set the shift length to 0.25 hours. Review the defaults, check the approval box and run.</li>
+<li>Expect 15 shipments. Watch the replay and open the report. The simulator completes outstanding work after arrivals stop.</li>
+</ol>
+<h2 id="connect-a-model">Connect a model<a class="headerlink" href="#connect-a-model" title="Permanent link">&para;</a></h2>
+<p>Open <strong>AI settings</strong>. Select the provider and enter the exact model ID available on your computer or account. <strong>Test and connect</strong> sends small capability checks for JSON responses and tool calls. With image support enabled, a synthetic color image also checks vision. These requests may incur provider charges. The profile is saved on success.</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Setup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ollama</td>
+<td>Start your local service. Choose <strong>Find local Ollama models</strong> and select a model in the Model ID field.</td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td>Choose openai and enter your API key.</td>
+</tr>
+<tr>
+<td>Anthropic</td>
+<td>Choose anthropic and enter a Claude model ID and API key.</td>
+</tr>
+<tr>
+<td>Google</td>
+<td>Choose gemini and enter the model name without a models/ prefix.</td>
+</tr>
+<tr>
+<td>LM Studio, llama.cpp or private endpoint</td>
+<td>Choose openai_compatible and supply the base URL including the API prefix such as http://127.0.0.1:1234/v1.</td>
+</tr>
+</tbody>
+</table>
+<p>Enable remote transmission only when you intend to share project data with that provider. Keys use the operating system credential manager. The standard commercial endpoints can also read OPENAI_API_KEY, ANTHROPIC_API_KEY and GEMINI_API_KEY. Remote connections require HTTPS. The local profile only accepts loopback addresses. Verify the privacy configuration of the model service itself.</p>
+<p>For a text-only model, clear the image capability checkbox and select <strong>Describe a plant</strong>. When using a vision model, upload PNG, JPEG or WebP under 12 MiB and 24 megapixels. Convert CAD or PDF drawings to a top-down image first. Include a scale, labels, route arrows, processing times and the equipment used to move parts.</p>
+<p>Try this prompt.</p>
+<blockquote>
+<p>Receiving, milling and shipping share one AGV. Parts arrive every minute. The mill takes 45 seconds per part. Use the annotated building dimensions. Ask me about anything unclear.</p>
+</blockquote>
+<p>Inspect the model's interpretation. When scale is missing, supply the width or height of the building. With one dimension the app preserves the floor rectangle's aspect ratio. Perspective photos and approximate sketches can distort travel distances. Check the reconstructed footprints, speeds and route assignments before relying on results.</p>
+<h2 id="set-the-operating-window">Set the operating window<a class="headerlink" href="#set-the-operating-window" title="Permanent link">&para;</a></h2>
+<p><strong>Shift length</strong> times <strong>Shifts</strong> sets the arrival window. Under <strong>Working hours and flow limits</strong>, daily machine availability sets a repeating on-shift window starting at midnight. Set 24 hours for continuous operation. The work-in-process limit controls how many parts enter the system at once.</p>
+<p>The optional production target assesses shipments. Under <strong>Advanced settings</strong>, set a seed, warm-up in seconds and timeout. Keep <strong>Record replay</strong> checked to watch the run. For repeated runs, compare the replication means and intervals with the first-run report.</p>
+<h2 id="interpret-the-results">Interpret the results<a class="headerlink" href="#interpret-the-results" title="Permanent link">&para;</a></h2>
+<p>Connect a model under <strong>AI settings</strong>. A text-only model works for this step. In <strong>Approve and run</strong>, select <strong>Generate AI analysis after simulation</strong>, then approve the run. The checkbox resets after each run. Leave it unchecked to run without requesting an interpretation. <strong>Show bottleneck evidence</strong> works without a connected model.</p>
+<p>The selected provider receives recorded metrics, equipment names, illustrative costs, custom metrics and any shipment target. This step excludes drawings, layout files and conversation history. A remote provider may charge for the request. Choose a local model for confidential results.</p>
+<p><strong>Latest results</strong> and <strong>View report</strong> show an executive summary, possible causes, recommended improvements, financial implications and suggested experiments. <strong>Download results</strong> includes the interpretation and its evidence under <code>ai_analysis</code>. The project archive includes these files.</p>
+<p>Each section cites simulator values. A citation confirms that a metric exists. It cannot establish that the model's explanation is correct. For example, a long queue at the mill may reflect a busy machine or a pickup delay. Compare queue time with transporter utilization, then test a capacity change against the same arrival stream. Verify cost assumptions before making a purchase.</p>
+<p>With replications, the summary cites a replication mean. Machine and cost tables describe the first run. The simulator saves measured results before requesting analysis. If the model fails, the run remains available. Cancelling during interpretation stops the analysis and keeps the completed simulation.</p>
+<h2 id="compare-designs">Compare designs<a class="headerlink" href="#compare-designs" title="Permanent link">&para;</a></h2>
+<p>Run a baseline. Use <strong>Copy as new design</strong> to preserve the original and change a single operating assumption. For example, under <strong>Manual fields</strong>, enter <code>components.mill.capacity</code> with a value of 2. Review the design and approve the paired comparison. The app repeats both designs with matched seeds and reports a 95% interval for their difference. Download the synchronized replay for the first matched pair.</p>
+<p>Use <strong>Explore design options</strong> for a bounded experiment. Inspect the objective, constraints, settings and maximum number of runs. The simulator evaluates all listed combinations and repeats the best feasible choice with fresh seeds. The ranking applies to the tested choices. Economic results use illustrative library cost assumptions. Deterministic scenarios can produce zero-width intervals.</p>
+<h2 id="connect-an-ai-assistant">Connect an AI assistant<a class="headerlink" href="#connect-an-ai-assistant" title="Permanent link">&para;</a></h2>
+<p>From the repository, run <code>uv sync --extra ai</code>. Configure your MCP client to launch the local console script in stdio mode. Replace the example path with the absolute executable path. Windows users should use the executable under .venv/Scripts.</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"manufacturing"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/absolute/path/to/.venv/bin/manufacturing-sim-s"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"mcp"</span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Ask the client to use get_plant_schema, create_draft, review_draft and preview_layout. Confirm the revision and settings before run_simulation. Your external assistant controls which data reaches its model. For a saved interpretation, explicitly authorize the client to set <code>analyst_profile</code> on <code>run_simulation</code> to the name of a configured profile. This sends the metrics to that separate provider. The server can access projects in its local workspace. Use a separate MFG_HOME directory for confidential projects.</p>
+<p>For direct terminal access, run <code>manufacturing-sim-s ai configure</code>, then <code>manufacturing-sim-s ai chat</code> or <code>manufacturing-sim-s ai build layout.png</code>. Select a saved profile with <code>--profile</code>.</p>
+<p>To check a live profile from a checkout, run <code>uv run --extra ai python tools/check_ai_provider.py default</code>. This optional diagnostic sends a classroom example to the chosen profile and saves a draft and preview locally. Run <code>uv run --extra ai manufacturing-sim-s ai open PROJECT_ID</code> with the printed project ID to inspect the draft. The automated suite uses prepared provider replies.</p>
+<h2 id="terminal-and-tool-reference">Terminal and tool reference<a class="headerlink" href="#terminal-and-tool-reference" title="Permanent link">&para;</a></h2>
+<p>After configuring a profile, launch <code>uv run --extra ai manufacturing-sim-s ai chat</code>. The <code>run</code> command asks separately whether to send the metrics to the model. Enter changes in plain language or use <code>preview</code>, <code>run</code>, <code>ask</code>, <code>scenario</code>, <code>addon</code>, <code>optimize</code> and <code>quit</code>. The terminal run command requests approval for an eight-hour run with seed 42. The <a href="ai-projects.html">Python project walkthrough</a> shows how to change run settings.</p>
+<table>
+<thead>
+<tr>
+<th>MCP task</th>
+<th>Tools</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Discover supported inputs</td>
+<td><code>get_capabilities</code>, <code>get_plant_schema</code></td>
+</tr>
+<tr>
+<td>Draft and check a layout</td>
+<td><code>create_draft</code>, <code>update_draft</code>, <code>review_draft</code>, <code>validate_plant</code>, <code>preview_layout</code></td>
+</tr>
+<tr>
+<td>Run and find outputs</td>
+<td><code>run_simulation</code>, <code>get_results</code>, <code>export_artifacts</code></td>
+</tr>
+<tr>
+<td>Inspect local rules</td>
+<td><code>list_addons</code>, <code>create_addon_draft</code>, <code>review_addon</code></td>
+</tr>
+<tr>
+<td>Compare and optimize</td>
+<td><code>create_scenario</code>, <code>compare_scenarios</code>, <code>review_experiment</code>, <code>run_experiment</code></td>
+</tr>
+</tbody>
+</table>
+<p>MCP can propose an add-on. Enable it only after reviewing it in the local interface. Confirm the exact experiment budget and design revision before asking a client to run them.</p>
+<h2 id="save-and-troubleshoot">Save and troubleshoot<a class="headerlink" href="#save-and-troubleshoot" title="Permanent link">&para;</a></h2>
+<p>Projects live under <code>~/.manufacturing_sim_s/projects</code> by default. <strong>Export project</strong> includes structured plant data, run records and add-on specifications. The original drawing and conversation are optional. Import restores an editable draft. Keep the ZIP for past results or reopen the original local project to browse its saved runs. Inspect exported files before sharing. A draft or report can still reveal private equipment details.</p>
+<ul>
+<li><strong>Cannot connect</strong> — Check the model ID, service availability, credential manager and local or remote selection. No automatic cloud fallback occurs.</li>
+<li><strong>Drawing rejected</strong> — Check image size, crop the plan and verify that the selected model accepts images. Try text entry if needed.</li>
+<li><strong>Review blocked</strong> — Check the indicated field, handling resource and physical clearance. The <a href="plant-drafts.html">draft guide</a> explains supported components and units.</li>
+<li><strong>Interrupted run</strong> — Reopen the saved project. The previous completed run remains available. Shorten the duration or adjust the timeout before retrying.</li>
+<li><strong>Missing custom behavior</strong> — Review <a href="addons.html">local add-ons</a> before creating a new rule.</li>
+</ul>
+<nav class="paging" aria-label="Previous and next pages">
+<a href="index.html"><small>← Previous</small>Home</a>
+<a href="ai-projects.html"><small>Next →</small>AI projects in Python</a>
+</nav></article>
+<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">
+<a href="#download-the-application">Download the application</a>
+
+<a href="#try-a-guided-example">Try a guided example</a>
+
+<a href="#connect-a-model">Connect a model</a>
+
+<a href="#set-the-operating-window">Set the operating window</a>
+
+<a href="#interpret-the-results">Interpret the results</a>
+
+<a href="#compare-designs">Compare designs</a>
+
+<a href="#connect-an-ai-assistant">Connect an AI assistant</a>
+
+<a href="#terminal-and-tool-reference">Terminal and tool reference</a>
+
+<a href="#save-and-troubleshoot">Save and troubleshoot</a>
+</nav></aside>
+</div>
+
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a><span>Open source · MIT license</span><a href="https://github.com/SHAFNehal/manufacturing_sim_s">GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a><a href="https://github.com/SHAFNehal/manufacturing_sim_s/issues">Report an issue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>

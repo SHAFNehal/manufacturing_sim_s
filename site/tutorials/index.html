@@ -1,0 +1,147 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout tutorials · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Build a factory in Python, replay material flows and compare production decisions with 23 hands-on labs.">
+<link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/tutorials/index.html">
+<link rel="icon" type="image/png" href="../assets/library_logo.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body data-index="../search/index.js" data-home="../index.html">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="../index.html"><img src="../assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
+<nav aria-label="Main" id="primary">
+
+<a href="../assistant.html" aria-current="true">Documentation</a>
+
+<a href="../examples.html">Examples</a>
+
+<a href="../labs.html">Course labs</a>
+
+<a href="../api-reference.html">API reference</a>
+
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+<a href="https://github.com/SHAFNehal/manufacturing_sim_s" aria-label="GitHub repository" title="GitHub repository"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+</svg></a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+</div>
+</div></header>
+<main id="main">
+
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+
+<p>Documentation</p>
+<a href="../assistant.html">Desktop and AI</a><a href="../ai-projects.html">AI projects in Python</a><a href="../addons.html">Local add-ons</a><a href="../getting-started.html">Getting started</a><a href="index.html" aria-current="page">Layout tutorials</a><a href="first-layout.html">Build an assembly line</a><a href="layout-planning.html">Plan coordinates and clearance</a><a href="routing-and-transport.html">Assign material handling</a><a href="run-analyze-redesign.html">Compare redesigns</a><a href="../advanced-features.html">Advanced features</a>
+
+<p>Examples</p>
+<a href="../examples.html">Example gallery</a><a href="../operations-study.html">Operations study</a><a href="../plant-drafts.html">Review a plant draft</a>
+
+<p>Course labs</p>
+<a href="../labs.html">All 23 labs</a><a href="../student-guide.html">Student guide</a><a href="../instructor-guide.html">Instructor guide</a>
+<p>Reference</p><a href="../api-reference.html">API reference</a>
+
+</nav></details></aside>
+<article><h1 id="layout-building-tutorials">Layout-Building Tutorials<a class="headerlink" href="#layout-building-tutorials" title="Permanent link">&para;</a></h1>
+<p>These tutorials take one custom assembly line from a blank floor plan to a tested redesign. Complete them in order for a guided introduction, or open the page that matches your current task.</p>
+<h2 id="tutorial-path">Tutorial path<a class="headerlink" href="#tutorial-path" title="Permanent link">&para;</a></h2>
+<ol>
+<li><a href="first-layout.html">Create a Complete Layout</a> — build and run a Source → Machine → Buffer → Machine → Sink system.</li>
+<li><a href="layout-planning.html">Plan Coordinates and Clearance</a> — translate a floor plan into valid bottom-left coordinates and footprints.</li>
+<li><a href="routing-and-transport.html">Routes and Material Handling</a> — connect every route segment with a Worker, Forklift, or AGV and extend the model to multiple products.</li>
+<li><a href="run-analyze-redesign.html">Run, Analyze, and Redesign</a> — inspect KPIs and plots, copy a baseline, move equipment, compare scenarios, and save the configuration.</li>
+</ol>
+<h2 id="before-writing-code">Before writing code<a class="headerlink" href="#before-writing-code" title="Permanent link">&para;</a></h2>
+<p>Prepare this information for your facility:</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plant boundary</td>
+<td>100 ft × 64 ft</td>
+</tr>
+<tr>
+<td>Component footprints</td>
+<td>Cutting: 12 ft × 10 ft</td>
+</tr>
+<tr>
+<td>Bottom-left coordinates</td>
+<td>Cutting: <code>(44, 44)</code></td>
+</tr>
+<tr>
+<td>Product process sequence</td>
+<td>Receiving → Cutting → Buffer → Assembly → Shipping</td>
+</tr>
+<tr>
+<td>Arrival and process times</td>
+<td>75 seconds between parts; 55 seconds at Cutting</td>
+</tr>
+<tr>
+<td>Handling method by segment</td>
+<td>AGV for all four moves</td>
+</tr>
+<tr>
+<td>Experiment duration</td>
+<td>3,600 seconds of scheduled arrivals</td>
+</tr>
+</tbody>
+</table>
+<p>Use one unit system consistently: feet, seconds, and feet per second. Name components by their real function, keep names unique within a Plant, and validate before running.</p>
+<h2 id="finished-model-checklist">Finished-model checklist<a class="headerlink" href="#finished-model-checklist" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every footprint is inside the plant boundary.</li>
+<li>Every pair of stationary footprints has the required clearance.</li>
+<li>Every Product starts at a Source and eventually reaches a Sink.</li>
+<li>Every consecutive route pair has one directed <code>plant.connect(...)</code> assignment.</li>
+<li>Every manual handler has the <code>"transport"</code> skill.</li>
+<li>Every Forklift has a driver; every AGV is connected without a Worker.</li>
+<li><code>plant.validate()</code> passes before simulation.</li>
+<li>Baseline and redesign use the same duration and seed.</li>
+</ul>
+<p>The complete runnable file is <a href="../examples/custom_layout.py"><code>examples/custom_layout.py</code></a>.</p>
+<nav class="paging" aria-label="Previous and next pages">
+<a href="../getting-started.html"><small>← Previous</small>Getting started</a>
+<a href="first-layout.html"><small>Next →</small>Build an assembly line</a>
+</nav></article>
+<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">
+<a href="#tutorial-path">Tutorial path</a>
+
+<a href="#before-writing-code">Before writing code</a>
+
+<a href="#finished-model-checklist">Finished-model checklist</a>
+</nav></aside>
+</div>
+
+</main>
+<footer><div class="wrap"><a class="brand" href="../index.html"><img src="../assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a><span>Open source · MIT license</span><a href="https://github.com/SHAFNehal/manufacturing_sim_s">GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a><a href="https://github.com/SHAFNehal/manufacturing_sim_s/issues">Report an issue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>

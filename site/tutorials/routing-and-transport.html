@@ -1,0 +1,213 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assign material handling · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Build a factory in Python, replay material flows and compare production decisions with 23 hands-on labs.">
+<link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/tutorials/routing-and-transport.html">
+<link rel="icon" type="image/png" href="../assets/library_logo.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body data-index="../search/index.js" data-home="../index.html">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="../index.html"><img src="../assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
+<nav aria-label="Main" id="primary">
+
+<a href="../assistant.html" aria-current="true">Documentation</a>
+
+<a href="../examples.html">Examples</a>
+
+<a href="../labs.html">Course labs</a>
+
+<a href="../api-reference.html">API reference</a>
+
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+<a href="https://github.com/SHAFNehal/manufacturing_sim_s" aria-label="GitHub repository" title="GitHub repository"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+</svg></a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+</div>
+</div></header>
+<main id="main">
+
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+
+<p>Documentation</p>
+<a href="../assistant.html">Desktop and AI</a><a href="../ai-projects.html">AI projects in Python</a><a href="../addons.html">Local add-ons</a><a href="../getting-started.html">Getting started</a><a href="index.html">Layout tutorials</a><a href="first-layout.html">Build an assembly line</a><a href="layout-planning.html">Plan coordinates and clearance</a><a href="routing-and-transport.html" aria-current="page">Assign material handling</a><a href="run-analyze-redesign.html">Compare redesigns</a><a href="../advanced-features.html">Advanced features</a>
+
+<p>Examples</p>
+<a href="../examples.html">Example gallery</a><a href="../operations-study.html">Operations study</a><a href="../plant-drafts.html">Review a plant draft</a>
+
+<p>Course labs</p>
+<a href="../labs.html">All 23 labs</a><a href="../student-guide.html">Student guide</a><a href="../instructor-guide.html">Instructor guide</a>
+<p>Reference</p><a href="../api-reference.html">API reference</a>
+
+</nav></details></aside>
+<article><h1 id="routes-and-material-handling">Routes and Material Handling<a class="headerlink" href="#routes-and-material-handling" title="Permanent link">&para;</a></h1>
+<p>Each Product route is an ordered process definition. Each consecutive pair requires a directed movement connection. If a Product travels <code>Source → Machine → Sink</code>, configuring only <code>Source → Machine</code> is incomplete.</p>
+<h2 id="define-a-linear-route">Define a linear route<a class="headerlink" href="#define-a-linear-route" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">bracket</span> <span class="o">=</span> <span class="n">Product</span><span class="p">(</span>
+    <span class="s2">"Bracket"</span><span class="p">,</span>
+    <span class="p">[</span><span class="n">receiving</span><span class="p">,</span> <span class="n">cutting</span><span class="p">,</span> <span class="n">wip</span><span class="p">,</span> <span class="n">assembly</span><span class="p">,</span> <span class="n">shipping</span><span class="p">],</span>
+<span class="p">)</span>
+<span class="n">plant</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">bracket</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The same physical connection can serve more than one Product. Add it once, then include the corresponding locations in each Product route.</p>
+<h2 id="select-a-handling-method">Select a handling method<a class="headerlink" href="#select-a-handling-method" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Required objects</th>
+<th>Connection pattern</th>
+<th>Best for teaching</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Manual carry</td>
+<td>Worker with <code>"transport"</code> skill</td>
+<td><code>worker=handler</code></td>
+<td>Labor travel and contention</td>
+</tr>
+<tr>
+<td>Forklift</td>
+<td>Forklift and qualified driver</td>
+<td><code>worker=driver, transporter=lift</code></td>
+<td>Coupled labor/equipment availability</td>
+</tr>
+<tr>
+<td>AGV</td>
+<td>AGV only</td>
+<td><code>transporter=agv</code></td>
+<td>Autonomous shared transport</td>
+</tr>
+</tbody>
+</table>
+<p>Manual carrying:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">Worker</span>
+
+<span class="n">handler</span> <span class="o">=</span> <span class="n">Worker</span><span class="p">(</span><span class="s2">"Material Handler"</span><span class="p">,</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">31</span><span class="p">),</span> <span class="n">speed</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">skills</span><span class="o">=</span><span class="p">[</span><span class="s2">"transport"</span><span class="p">])</span>
+<span class="n">plant</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">handler</span><span class="p">)</span>
+<span class="n">plant</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">receiving</span><span class="p">,</span> <span class="n">cutting</span><span class="p">,</span> <span class="n">worker</span><span class="o">=</span><span class="n">handler</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Forklift movement:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">Forklift</span><span class="p">,</span> <span class="n">Worker</span>
+
+<span class="n">driver</span> <span class="o">=</span> <span class="n">Worker</span><span class="p">(</span><span class="s2">"Forklift Driver"</span><span class="p">,</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">31</span><span class="p">),</span> <span class="n">skills</span><span class="o">=</span><span class="p">[</span><span class="s2">"transport"</span><span class="p">])</span>
+<span class="n">lift</span> <span class="o">=</span> <span class="n">Forklift</span><span class="p">(</span><span class="s2">"Forklift 1"</span><span class="p">,</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">speed</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">plant</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">driver</span><span class="p">,</span> <span class="n">lift</span><span class="p">)</span>
+<span class="n">plant</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">receiving</span><span class="p">,</span> <span class="n">cutting</span><span class="p">,</span> <span class="n">worker</span><span class="o">=</span><span class="n">driver</span><span class="p">,</span> <span class="n">transporter</span><span class="o">=</span><span class="n">lift</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Autonomous AGV movement:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">agv</span> <span class="o">=</span> <span class="n">AGV</span><span class="p">(</span><span class="s2">"AGV 1"</span><span class="p">,</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">31</span><span class="p">),</span> <span class="n">speed</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+<span class="n">plant</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">agv</span><span class="p">)</span>
+<span class="n">plant</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">receiving</span><span class="p">,</span> <span class="n">cutting</span><span class="p">,</span> <span class="n">transporter</span><span class="o">=</span><span class="n">agv</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Do not assign a Worker to an AGV connection. A Forklift always requires a Worker. A manually transporting Worker must have the <code>"transport"</code> skill.</p>
+<h3 id="interpret-vehicle-delays">Interpret vehicle delays<a class="headerlink" href="#interpret-vehicle-delays" title="Permanent link">&para;</a></h3>
+<p>AGVs and forklifts reserve intersecting paths by default. AGVs also top up their batteries when a trip would reduce the projected reserve below 10%. These rules apply to older layouts too. In <code>result.transporter_metrics</code>, compare <code>traffic_wait</code>, <code>charge_wait</code> and <code>charging_time</code> separately from <code>travel_time</code>. <a href="../student-guide.html#operations-labs">Lab 14</a> tests a second charging plug while holding vehicle speeds fixed.</p>
+<h2 id="assign-a-machine-operator">Assign a Machine operator<a class="headerlink" href="#assign-a-machine-operator" title="Permanent link">&para;</a></h2>
+<p>Transport and machine operation are separate assignments:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">operator</span> <span class="o">=</span> <span class="n">Worker</span><span class="p">(</span><span class="s2">"Cutter Operator"</span><span class="p">,</span> <span class="p">(</span><span class="mi">28</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="n">skills</span><span class="o">=</span><span class="p">[</span><span class="s2">"cutting"</span><span class="p">])</span>
+<span class="n">cutting</span> <span class="o">=</span> <span class="n">Machine</span><span class="p">(</span>
+    <span class="s2">"Cutting"</span><span class="p">,</span>
+    <span class="p">(</span><span class="mi">44</span><span class="p">,</span> <span class="mi">44</span><span class="p">),</span>
+    <span class="mi">12</span><span class="p">,</span>
+    <span class="mi">10</span><span class="p">,</span>
+    <span class="n">processing_time</span><span class="o">=</span><span class="mi">55</span><span class="p">,</span>
+    <span class="n">worker</span><span class="o">=</span><span class="n">operator</span><span class="p">,</span>
+    <span class="n">required_skill</span><span class="o">=</span><span class="s2">"cutting"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">plant</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">cutting</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The operator is occupied for the full operation. If the same Worker also handles material, machine work and transport compete for that person.</p>
+<h2 id="add-products-with-different-processing-times">Add products with different processing times<a class="headerlink" href="#add-products-with-different-processing-times" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">multi_plant</span> <span class="o">=</span> <span class="n">Plant</span><span class="p">(</span><span class="s2">"Mixed Product Line"</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">64</span><span class="p">)</span>
+<span class="n">multi_receiving</span> <span class="o">=</span> <span class="n">Source</span><span class="p">(</span><span class="s2">"Receiving"</span><span class="p">,</span> <span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">44</span><span class="p">),</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">arrivals</span><span class="o">=</span><span class="mi">75</span><span class="p">)</span>
+<span class="n">multi_cutting</span> <span class="o">=</span> <span class="n">Machine</span><span class="p">(</span>
+    <span class="s2">"Cutting"</span><span class="p">,</span>
+    <span class="p">(</span><span class="mi">44</span><span class="p">,</span> <span class="mi">44</span><span class="p">),</span>
+    <span class="mi">12</span><span class="p">,</span>
+    <span class="mi">10</span><span class="p">,</span>
+    <span class="n">processing_times</span><span class="o">=</span><span class="p">{</span><span class="s2">"Bracket"</span><span class="p">:</span> <span class="mi">55</span><span class="p">,</span> <span class="s2">"Plate"</span><span class="p">:</span> <span class="mi">85</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">multi_assembly</span> <span class="o">=</span> <span class="n">Machine</span><span class="p">(</span><span class="s2">"Assembly"</span><span class="p">,</span> <span class="p">(</span><span class="mi">44</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">processing_time</span><span class="o">=</span><span class="mi">80</span><span class="p">)</span>
+<span class="n">multi_shipping</span> <span class="o">=</span> <span class="n">Sink</span><span class="p">(</span><span class="s2">"Shipping"</span><span class="p">,</span> <span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+<span class="n">multi_agv</span> <span class="o">=</span> <span class="n">AGV</span><span class="p">(</span><span class="s2">"AGV 1"</span><span class="p">,</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">31</span><span class="p">))</span>
+
+<span class="n">bracket</span> <span class="o">=</span> <span class="n">Product</span><span class="p">(</span>
+    <span class="s2">"Bracket"</span><span class="p">,</span>
+    <span class="p">[</span><span class="n">multi_receiving</span><span class="p">,</span> <span class="n">multi_cutting</span><span class="p">,</span> <span class="n">multi_assembly</span><span class="p">,</span> <span class="n">multi_shipping</span><span class="p">],</span>
+<span class="p">)</span>
+<span class="n">plate</span> <span class="o">=</span> <span class="n">Product</span><span class="p">(</span><span class="s2">"Plate"</span><span class="p">,</span> <span class="p">[</span><span class="n">multi_receiving</span><span class="p">,</span> <span class="n">multi_cutting</span><span class="p">,</span> <span class="n">multi_shipping</span><span class="p">])</span>
+<span class="n">multi_receiving</span><span class="o">.</span><span class="n">product_mix</span> <span class="o">=</span> <span class="p">{</span><span class="n">bracket</span><span class="p">:</span> <span class="mf">0.7</span><span class="p">,</span> <span class="n">plate</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">}</span>
+
+<span class="n">multi_plant</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+    <span class="n">multi_receiving</span><span class="p">,</span> <span class="n">multi_cutting</span><span class="p">,</span> <span class="n">multi_assembly</span><span class="p">,</span> <span class="n">multi_shipping</span><span class="p">,</span>
+    <span class="n">multi_agv</span><span class="p">,</span> <span class="n">bracket</span><span class="p">,</span> <span class="n">plate</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">required_edges</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="p">(</span><span class="n">origin</span><span class="p">,</span> <span class="n">destination</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">product</span> <span class="ow">in</span> <span class="p">(</span><span class="n">bracket</span><span class="p">,</span> <span class="n">plate</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">origin</span><span class="p">,</span> <span class="n">destination</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">product</span><span class="o">.</span><span class="n">route</span><span class="p">,</span> <span class="n">product</span><span class="o">.</span><span class="n">route</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">origin</span><span class="p">,</span> <span class="n">destination</span> <span class="ow">in</span> <span class="n">required_edges</span><span class="p">:</span>
+    <span class="n">multi_plant</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">origin</span><span class="p">,</span> <span class="n">destination</span><span class="p">,</span> <span class="n">transporter</span><span class="o">=</span><span class="n">multi_agv</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">multi_plant</span><span class="o">.</span><span class="n">validate</span><span class="p">())</span>
+</code></pre></div>
+
+<p>Every Product that visits a Machine with <code>processing_times</code> needs a matching entry. The edge set avoids adding the shared Receiving-to-Cutting connection twice.</p>
+<h2 id="use-buffers-deliberately">Use Buffers deliberately<a class="headerlink" href="#use-buffers-deliberately" title="Permanent link">&para;</a></h2>
+<p>A <code>Buffer(capacity=8)</code> provides intentional storage. When full, upstream flow blocks until space opens. Machine input queues are automatic and are not a substitute for a modeled floor-storage location. Add a Buffer to a route only when that storage and its capacity matter to the experiment.</p>
+<p>Use <a href="../advanced-features.html">Advanced Features</a> for conditional, probabilistic, rework, and scrap routes. Then continue to <a href="run-analyze-redesign.html">Run, Analyze, and Redesign</a>.</p>
+<nav class="paging" aria-label="Previous and next pages">
+<a href="layout-planning.html"><small>← Previous</small>Plan coordinates and clearance</a>
+<a href="run-analyze-redesign.html"><small>Next →</small>Compare redesigns</a>
+</nav></article>
+<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">
+<a href="#define-a-linear-route">Define a linear route</a>
+
+<a href="#select-a-handling-method">Select a handling method</a>
+
+<a href="#assign-a-machine-operator">Assign a Machine operator</a>
+
+<a href="#add-products-with-different-processing-times">Add products with different processing times</a>
+
+<a href="#use-buffers-deliberately">Use Buffers deliberately</a>
+</nav></aside>
+</div>
+
+</main>
+<footer><div class="wrap"><a class="brand" href="../index.html"><img src="../assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a><span>Open source · MIT license</span><a href="https://github.com/SHAFNehal/manufacturing_sim_s">GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a><a href="https://github.com/SHAFNehal/manufacturing_sim_s/issues">Report an issue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>

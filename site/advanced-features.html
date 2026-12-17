@@ -1,0 +1,163 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advanced features · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Build a factory in Python, replay material flows and compare production decisions with 23 hands-on labs.">
+<link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/advanced-features.html">
+<link rel="icon" type="image/png" href="assets/library_logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body data-index="search/index.js" data-home="index.html">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
+<nav aria-label="Main" id="primary">
+
+<a href="assistant.html" aria-current="true">Documentation</a>
+
+<a href="examples.html">Examples</a>
+
+<a href="labs.html">Course labs</a>
+
+<a href="api-reference.html">API reference</a>
+
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+<a href="https://github.com/SHAFNehal/manufacturing_sim_s" aria-label="GitHub repository" title="GitHub repository"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+</svg></a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+</div>
+</div></header>
+<main id="main">
+
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+
+<p>Documentation</p>
+<a href="assistant.html">Desktop and AI</a><a href="ai-projects.html">AI projects in Python</a><a href="addons.html">Local add-ons</a><a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html" aria-current="page">Advanced features</a>
+
+<p>Examples</p>
+<a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
+
+<p>Course labs</p>
+<a href="labs.html">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<p>Reference</p><a href="api-reference.html">API reference</a>
+
+</nav></details></aside>
+<article><h1 id="advanced-features">Advanced Features<a class="headerlink" href="#advanced-features" title="Permanent link">&para;</a></h1>
+<h2 id="structured-routing">Structured routing<a class="headerlink" href="#structured-routing" title="Permanent link">&para;</a></h2>
+<p><code>ConditionalRoute</code> chooses from a declarative Product/Part attribute. <code>ProbabilisticRoute</code> uses explicit probabilities. Optional <code>continuations</code> map each selected branch to its next component. <code>ReworkRoute</code> bounds loops with <code>max_reworks</code>; <code>ScrapRoute</code> terminates a Part and records its reason. These objects avoid arbitrary callback functions in normal configuration.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">grade_decision</span> <span class="o">=</span> <span class="n">ConditionalRoute</span><span class="p">(</span>
+    <span class="s2">"grade"</span><span class="p">,</span>
+    <span class="p">{</span><span class="s2">"premium"</span><span class="p">:</span> <span class="n">premium_machine</span><span class="p">},</span>
+    <span class="n">default</span><span class="o">=</span><span class="n">standard_machine</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">product</span> <span class="o">=</span> <span class="n">Product</span><span class="p">(</span>
+    <span class="s2">"Priority Part"</span><span class="p">,</span>
+    <span class="p">[</span><span class="n">source</span><span class="p">,</span> <span class="n">grade_decision</span><span class="p">,</span> <span class="n">premium_machine</span><span class="p">,</span> <span class="n">standard_machine</span><span class="p">,</span> <span class="n">sink</span><span class="p">],</span>
+    <span class="n">attributes</span><span class="o">=</span><span class="p">{</span><span class="s2">"grade"</span><span class="p">:</span> <span class="s2">"premium"</span><span class="p">},</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<p>For a simple linear route, either list components or connect explicit edges:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">product</span> <span class="o">=</span> <span class="n">Product</span><span class="p">(</span><span class="s2">"A"</span><span class="p">,</span> <span class="p">[</span><span class="n">Route</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">machine</span><span class="p">),</span> <span class="n">Route</span><span class="p">(</span><span class="n">machine</span><span class="p">,</span> <span class="n">sink</span><span class="p">)])</span>
+</code></pre></div>
+
+<h2 id="json-configurations">JSON configurations<a class="headerlink" href="#json-configurations" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">plant</span><span class="o">.</span><span class="n">save_config</span><span class="p">(</span><span class="s2">"outputs/configs/layout_a.json"</span><span class="p">)</span>
+<span class="n">restored</span> <span class="o">=</span> <span class="n">Plant</span><span class="o">.</span><span class="n">load_config</span><span class="p">(</span><span class="s2">"outputs/configs/layout_a.json"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The schema retains component dimensions, distributions, assignments, Products, structured route decisions, and movement connections. Loaded plants are validated automatically.</p>
+<h2 id="event-and-part-histories">Event and Part histories<a class="headerlink" href="#event-and-part-histories" title="Permanent link">&para;</a></h2>
+<p>Use <code>plant.run(event_log=True)</code> to expose <code>result.event_log</code>. Event fields include timestamps, Part/Product IDs, event type, resource, locations, duration, and distance when relevant. Event logging is optional because large runs produce large tables. Per-Part history is always retained:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">result</span><span class="o">.</span><span class="n">part_history</span><span class="p">(</span><span class="s2">"Part-000042"</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="multiple-sources-and-sinks">Multiple Sources and Sinks<a class="headerlink" href="#multiple-sources-and-sinks" title="Permanent link">&para;</a></h2>
+<p>Products are inferred for a Source when their routes begin there. Assign <code>Source.products</code> or <code>Source.product_mix</code> explicitly for controlled mixes. Units Produced are available overall, by Product, and by Sink.</p>
+<h2 id="distance-a-pathfinding-and-fleet-dispatch">Distance, A* pathfinding, and fleet dispatch<a class="headerlink" href="#distance-a-pathfinding-and-fleet-dispatch" title="Permanent link">&para;</a></h2>
+<p>Set <code>distance_method="euclidean"</code> for straight-line travel or <code>distance_method="astar"</code> for obstacle-avoiding A* routing around stationary footprints (Manhattan remains the default). Use <code>plant.add_aisle(...)</code> to register explicit travel corridors and waypoints.</p>
+<p>Group multiple vehicles or workers into a <code>ResourcePool(name, resources, dispatch_rule="nearest_idle" | "round_robin" | "least_utilized" | Policy)</code> and attach it to a connection via <code>plant.connect(origin, dest, pool=fleet)</code>. Multi-load AGVs support <code>capacity &gt; 1</code> with <code>dwell_time</code>, and mobile resources can return to idle zones via <code>home_position</code> and <code>return_to_home_after</code>.</p>
+<h2 id="industrial-des-operations-v10">Industrial DES operations (v1.0)<a class="headerlink" href="#industrial-des-operations-v10" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Breakdowns</strong>: Attach a <code>FailureProfile(mtbf=..., mttr=..., mode="busy_time" | "calendar_time", repair_worker=...)</code> to any <code>Machine</code>.</li>
+<li><strong>Sequence-dependent changeovers</strong>: Pass <code>setup_times={("Product A", "Product B"): 120.0}</code> and an optional <code>setup_worker</code> to <code>Machine</code>.</li>
+<li><strong>Shift calendars &amp; warm-up</strong>: Attach a <code>ShiftSchedule(windows=[(0, 14_400), (16_200, 28_800)])</code> to a <code>Plant</code> or <code>Machine</code>, and pass <code>warm_up=3600.0</code> to <code>plant.run(...)</code> or <code>plant.run_replications(...)</code> to exclude transient start-up bias. Diagnose warm-up length with <code>replications.welch_plot()</code>.</li>
+<li><strong>Conveyors, Combiners, and Separators</strong>: Model fixed-speed accumulating/non-accumulating <code>Conveyor</code> segments, kitting/assembly <code>Combiner</code> stations, and disassembly/batch-splitting <code>Separator</code> stations, as well as <code>plant.connect(..., direct=True)</code> handoffs.</li>
+<li><strong>Queue disciplines &amp; pull control</strong>: Set <code>Machine(queue_discipline="FIFO" | "LIFO" | "SPT" | "EDD" | "PRIORITY")</code>, cap plant-wide WIP with <code>Plant(..., conwip_limit=N)</code>, or add token-based <code>KanbanLoop</code> control via <code>plant.add_kanban(...)</code>.</li>
+</ul>
+<h2 id="experimentation-optimization-and-interactive-viewer">Experimentation, optimization, and interactive viewer<a class="headerlink" href="#experimentation-optimization-and-interactive-viewer" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Parallel sweeps &amp; optimization</strong>: Use <code>Experiment(plant, factors, sampling="grid" | "lhs", replications=5, duration=3600, seed=42)</code> for factorial or Latin Hypercube sweeps, and <code>Optimizer(plant, parameters=[IntParam(...), FloatParam(...), ChoiceParam(...)], objective="throughput_scheduled")</code> for derivative-free simulation optimization. Compare paired CRN replications with <code>compare_replications(rep_a, rep_b)</code>.</li>
+<li><strong>Gantt &amp; HTML5 Canvas viewer</strong>: Inspect per-slot machine states with <code>result.plot_gantt()</code> or export an offline interactive 2D playback viewer (with a light default theme, dark and system options, scrubbing, pan/zoom, A* polylines, live KPIs, and inspector drawer) via <code>result.export_html("outputs/animations/run.html")</code> or <code>result.view()</code>.</li>
+</ul>
+<h2 id="ml-ai-rl-research-layer">ML / AI / RL research layer<a class="headerlink" href="#ml-ai-rl-research-layer" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Custom policies &amp; dynamic routing</strong>: Use <code>DynamicRoute(candidates=[m1, m2], policy=...)</code> or a custom <code>Policy</code> callable on <code>ResourcePool</code> to control routing and dispatch at runtime.</li>
+<li><strong>Gymnasium-compatible <code>PlantEnv</code></strong>: Wrap any <code>Plant</code> in <code>PlantEnv(plant, mode="event" | "interval", obs_mode="vector" | "graph", reward_fn=RewardFunction(...), record_traces=True)</code> with <code>info["action_mask"]</code>, offline transition export (<code>env.export_transitions("trajectories.npz")</code>), and interactive rollout playback (<code>env.render_html("rollout.html")</code>). Install the optional extra with <code>uv sync --extra rl</code>.</li>
+</ul>
+<h2 id="orders-fleet-constraints-and-reports">Orders, fleet constraints and reports<a class="headerlink" href="#orders-fleet-constraints-and-reports" title="Permanent link">&para;</a></h2>
+<p>Assign an <code>Operations</code> object to <code>plant.operations</code>. The <a href="operations-study.html">operations study</a> covers named production orders, replenishment, machine batches, service intervals, probabilistic inspection and the interactions with pull control. A strict batch minimum can strand the final group. Inspect <code>result.stalls</code> before accepting a throughput comparison.</p>
+<p><strong>Traffic and AGV batteries default to enabled</strong>, including in existing plants. Intersecting vehicle legs reserve a full path. A fixed charging station adds empty travel. Check <code>result.transporter_metrics</code> for traffic wait, charge time and plug wait. For a sensitivity run, copy the plant and disable one constraint at a time.</p>
+<p>Use <code>record_traces=True</code> when constructing <code>PlantEnv</code> for HTML playback. For a normal run, expand <strong>Explore run</strong> in the viewer to filter products, follow a part, inspect queues and seek on the state strip. The heatmap measures distance. The bottleneck outline uses the entire observation window.</p>
+<p>Use <code>export_comparison([group_a, group_b])</code> for synchronized replays and scenario intervals. Use <code>compare_replications(group_a, group_b)</code> for paired differences with matching seeds in identical order. Generate a printable report with <code>result.export_report(costs=Costs(), targets=[Target("unfinished", "==", 0)])</code>.</p>
+<h2 id="underlying-simpy-objects">Underlying SimPy objects<a class="headerlink" href="#underlying-simpy-objects" title="Permanent link">&para;</a></h2>
+<p>Advanced users can inspect the completed <code>result.simpy_environment</code> and the categorized <code>result.simpy_resources</code> mapping. Normal student models should continue to use <code>Plant</code>, components, and result tables instead of manipulating these objects directly.</p>
+<h2 id="framework-defaults">Framework defaults<a class="headerlink" href="#framework-defaults" title="Permanent link">&para;</a></h2>
+<p>Worker speed defaults to 4 ft/s, Forklift speed to 8 ft/s, and AGV speed to 6 ft/s. Forklifts and AGVs carry one unit per trip by default; all values can be overridden explicitly.</p>
+<nav class="paging" aria-label="Previous and next pages">
+<a href="tutorials/run-analyze-redesign.html"><small>← Previous</small>Compare redesigns</a>
+<a href="examples.html"><small>Next →</small>Example gallery</a>
+</nav></article>
+<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">
+<a href="#structured-routing">Structured routing</a>
+
+<a href="#json-configurations">JSON configurations</a>
+
+<a href="#event-and-part-histories">Event and Part histories</a>
+
+<a href="#multiple-sources-and-sinks">Multiple Sources and Sinks</a>
+
+<a href="#distance-a-pathfinding-and-fleet-dispatch">Distance, A* pathfinding, and fleet dispatch</a>
+
+<a href="#industrial-des-operations-v10">Industrial DES operations (v1.0)</a>
+
+<a href="#experimentation-optimization-and-interactive-viewer">Experimentation, optimization, and interactive viewer</a>
+
+<a href="#ml-ai-rl-research-layer">ML / AI / RL research layer</a>
+
+<a href="#orders-fleet-constraints-and-reports">Orders, fleet constraints and reports</a>
+
+<a href="#underlying-simpy-objects">Underlying SimPy objects</a>
+
+<a href="#framework-defaults">Framework defaults</a>
+</nav></aside>
+</div>
+
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a><span>Open source · MIT license</span><a href="https://github.com/SHAFNehal/manufacturing_sim_s">GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a><a href="https://github.com/SHAFNehal/manufacturing_sim_s/issues">Report an issue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>

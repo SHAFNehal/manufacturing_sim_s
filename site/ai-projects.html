@@ -1,0 +1,205 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI projects in Python · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Build a factory in Python, replay material flows and compare production decisions with 23 hands-on labs.">
+<link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/ai-projects.html">
+<link rel="icon" type="image/png" href="assets/library_logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body data-index="search/index.js" data-home="index.html">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
+<nav aria-label="Main" id="primary">
+
+<a href="assistant.html" aria-current="true">Documentation</a>
+
+<a href="examples.html">Examples</a>
+
+<a href="labs.html">Course labs</a>
+
+<a href="api-reference.html">API reference</a>
+
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+<a href="https://github.com/SHAFNehal/manufacturing_sim_s" aria-label="GitHub repository" title="GitHub repository"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+</svg></a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+</div>
+</div></header>
+<main id="main">
+
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+
+<p>Documentation</p>
+<a href="assistant.html">Desktop and AI</a><a href="ai-projects.html" aria-current="page">AI projects in Python</a><a href="addons.html">Local add-ons</a><a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a>
+
+<p>Examples</p>
+<a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
+
+<p>Course labs</p>
+<a href="labs.html">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<p>Reference</p><a href="api-reference.html">API reference</a>
+
+</nav></details></aside>
+<article><h1 id="work-with-ai-projects-in-python">Work with AI projects in Python<a class="headerlink" href="#work-with-ai-projects-in-python" title="Permanent link">&para;</a></h1>
+<p>Use a project to keep the draft, review history, saved runs and add-ons together. This walkthrough uses the prepared machining line. It needs no model, API key or network connection after setup.</p>
+<p>From the project root, run <code>uv sync --locked --extra ai</code> and start <code>uv run --no-sync python</code>. Run the Python blocks in order in one session.</p>
+<h2 id="review-a-draft">Review a draft<a class="headerlink" href="#review-a-draft" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s.ai</span><span class="w"> </span><span class="kn">import</span> <span class="n">Project</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s.ai.sample</span><span class="w"> </span><span class="kn">import</span> <span class="n">machining_draft</span>
+
+<span class="n">baseline</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="n">machining_draft</span><span class="p">())</span><span class="o">.</span><span class="n">save</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">baseline</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">baseline</span><span class="o">.</span><span class="n">clarify</span><span class="p">())</span>
+
+<span class="n">baseline</span><span class="o">.</span><span class="n">edit</span><span class="p">({</span>
+    <span class="s2">"components.mill.processing_time"</span><span class="p">:</span> <span class="mf">0.75</span><span class="p">,</span>
+    <span class="s2">"components.mill.capacity"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="s2">"components.mill.position"</span><span class="p">:</span> <span class="p">[</span><span class="mi">11</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+<span class="p">})</span>
+<span class="n">review</span> <span class="o">=</span> <span class="n">baseline</span><span class="o">.</span><span class="n">inspect</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">review</span><span class="p">[</span><span class="s2">"issues"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">baseline</span><span class="o">.</span><span class="n">preview</span><span class="p">())</span>
+</code></pre></div>
+
+<p>Open the printed PNG. The example uses meters and minutes for input. The preview shows feet and the simulator reports seconds. The mill takes 45 seconds per part. The ID <code>mill</code> stays the same when you rename the machine.</p>
+<p><code>clarify()</code> returns up to four questions. <code>inspect()</code> includes the full issue list. A ready draft can still contain estimates. Check those values, the travel assumptions and the assigned AGV before approving.</p>
+<h2 id="approve-and-run">Approve and run<a class="headerlink" href="#approve-and-run" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">baseline</span><span class="o">.</span><span class="n">approve</span><span class="p">(</span><span class="n">review</span><span class="p">[</span><span class="s2">"revision"</span><span class="p">])</span>
+<span class="n">run</span> <span class="o">=</span> <span class="n">baseline</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">units_produced</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">baseline</span><span class="o">.</span><span class="n">ask</span><span class="p">(</span><span class="s2">"Where is the likely bottleneck?"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">baseline</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="s2">"runs"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Expect <strong>10 shipments</strong>. The target grades the result and does not stop arrivals. The simulator drains work released before 600 seconds. Without an assistant, <code>ask()</code> returns the built-in bottleneck explanation and recorded evidence. A high relative score alone cannot establish that another machine is worth buying.</p>
+<p>Each run has a separate directory with a summary, report and CSV files. Set <code>record_traces=False</code> to omit the replay. Pass <code>replications=3</code> to receive a replication group. Its report and replay use the first run, while <code>replications.csv</code> summarizes all runs.</p>
+<h2 id="interpret-a-run-with-a-model">Interpret a run with a model<a class="headerlink" href="#interpret-a-run-with-a-model" title="Permanent link">&para;</a></h2>
+<p>This step is optional. Install the <code>ai</code> extra and save a profile named <code>default</code> in <a href="assistant.html#connect-a-model">AI settings</a>. The selected provider receives metrics, equipment names, costs and any shipment target. To analyze the result from the preceding example without rerunning the plant, export a separate report.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">run</span><span class="o">.</span><span class="n">export_report</span><span class="p">(</span><span class="s2">"outputs/interpreted.html"</span><span class="p">,</span> <span class="n">analyst</span><span class="o">=</span><span class="s2">"default"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>For automatic analysis on a new project run, pass a saved profile name or an <code>Assistant</code> instance. The example uses a separate project to preserve the baseline for the following comparison.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">review</span> <span class="o">=</span> <span class="n">baseline</span><span class="o">.</span><span class="n">scenario</span><span class="p">()</span>
+<span class="n">review</span><span class="o">.</span><span class="n">approve</span><span class="p">()</span>
+<span class="n">group</span> <span class="o">=</span> <span class="n">review</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">analyst</span><span class="o">=</span><span class="s2">"default"</span><span class="p">)</span>
+<span class="n">analysis</span> <span class="o">=</span> <span class="n">group</span><span class="o">.</span><span class="n">ai_analysis</span>
+<span class="k">if</span> <span class="s2">"error"</span> <span class="ow">in</span> <span class="n">analysis</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">analysis</span><span class="p">[</span><span class="s2">"error"</span><span class="p">])</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">analysis</span><span class="p">[</span><span class="s2">"scope"</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="n">analysis</span><span class="p">[</span><span class="s2">"sections"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">section</span><span class="p">[</span><span class="s2">"title"</span><span class="p">],</span> <span class="n">section</span><span class="p">[</span><span class="s2">"text"</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">ref</span> <span class="ow">in</span> <span class="n">section</span><span class="p">[</span><span class="s2">"evidence"</span><span class="p">]:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">ref</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span> <span class="n">ref</span><span class="p">[</span><span class="s2">"value"</span><span class="p">])</span>
+</code></pre></div>
+
+<p>The automatically saved report and run summary include the interpretation. Review <a href="assistant.html#interpret-the-results">how to read the evidence</a> before acting on a recommendation.</p>
+<h2 id="compare-a-change">Compare a change<a class="headerlink" href="#compare-a-change" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s.ai</span><span class="w"> </span><span class="kn">import</span> <span class="n">studies</span>
+
+<span class="n">alternative</span> <span class="o">=</span> <span class="n">baseline</span><span class="o">.</span><span class="n">scenario</span><span class="p">({</span><span class="s2">"components.mill.capacity"</span><span class="p">:</span> <span class="mi">2</span><span class="p">})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">alternative</span><span class="o">.</span><span class="n">preview</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">alternative</span><span class="o">.</span><span class="n">inspect</span><span class="p">()[</span><span class="s2">"issues"</span><span class="p">])</span>
+</code></pre></div>
+
+<p>After reviewing the second design, run both designs with the saved baseline settings and three matched seeds.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">alternative</span><span class="o">.</span><span class="n">approve</span><span class="p">()</span>
+<span class="n">comparison</span> <span class="o">=</span> <span class="n">studies</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span>
+    <span class="n">alternative</span><span class="p">,</span> <span class="n">baseline</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">baseline</span><span class="o">.</span><span class="n">revision</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">3</span>
+<span class="p">)</span>
+<span class="n">lead</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">row</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">comparison</span><span class="p">[</span><span class="s2">"paired"</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"metric"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"average_lead_time"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">lead</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">alternative</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="s2">"comparisons"</span> <span class="o">/</span> <span class="n">comparison</span><span class="p">[</span><span class="s2">"id"</span><span class="p">])</span>
+</code></pre></div>
+
+<p>The paired difference is the alternative minus the baseline. A negative lead-time difference favors the alternative. If the interval includes zero, the runs do not establish a clear improvement. The original baseline results remain intact.</p>
+<h2 id="review-an-experiment-budget">Review an experiment budget<a class="headerlink" href="#review-an-experiment-budget" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s.ai</span><span class="w"> </span><span class="kn">import</span> <span class="n">optimize</span>
+
+<span class="n">plan</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"objective"</span><span class="p">:</span> <span class="s2">"average_lead_time"</span><span class="p">,</span>
+    <span class="s2">"direction"</span><span class="p">:</span> <span class="s2">"minimize"</span><span class="p">,</span>
+    <span class="s2">"constraints"</span><span class="p">:</span> <span class="p">[[</span><span class="s2">"units_produced"</span><span class="p">,</span> <span class="s2">"&gt;="</span><span class="p">,</span> <span class="mi">10</span><span class="p">]],</span>
+    <span class="s2">"factors"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"components.mill.processing_time"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.50</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">]},</span>
+    <span class="s2">"replications"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
+    <span class="s2">"budget"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">proposal</span> <span class="o">=</span> <span class="n">optimize</span><span class="o">.</span><span class="n">review</span><span class="p">(</span><span class="n">baseline</span><span class="p">,</span> <span class="n">plan</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">proposal</span><span class="p">[</span><span class="s2">"designs"</span><span class="p">],</span> <span class="n">proposal</span><span class="p">[</span><span class="s2">"max_runs"</span><span class="p">])</span>
+</code></pre></div>
+
+<p>The budget counts designs. Two choices with three runs each require six simulations. Verification adds three more if a feasible choice exists. Review the proposed settings before running.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">study</span> <span class="o">=</span> <span class="n">optimize</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">baseline</span><span class="p">,</span> <span class="n">proposal</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">study</span><span class="p">[</span><span class="s2">"best"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">study</span><span class="p">[</span><span class="s2">"verification"</span><span class="p">])</span>
+</code></pre></div>
+
+<p>For this line, the half-minute cycle reduces lead time. The best result refers to the combinations evaluated. A proposal that fails its fresh-seed check returns no verified winner. The search accepts up to five factors, 50 combinations and 2–10 replications per combination.</p>
+<h2 id="use-a-connected-model">Use a connected model<a class="headerlink" href="#use-a-connected-model" title="Permanent link">&para;</a></h2>
+<p>Configure a <a href="assistant.html#connect-a-model">provider profile</a> first. The optional example below uses the saved profile named <code>default</code>. A remote profile sends the given description or drawing to the selected provider and may incur charges.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s.ai</span><span class="w"> </span><span class="kn">import</span> <span class="n">Assistant</span><span class="p">,</span> <span class="n">Profile</span><span class="p">,</span> <span class="n">Provider</span>
+
+<span class="n">ai</span> <span class="o">=</span> <span class="n">Assistant</span><span class="p">(</span><span class="n">adapter</span><span class="o">=</span><span class="n">Provider</span><span class="p">(</span><span class="n">Profile</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"default"</span><span class="p">)))</span>
+<span class="n">project</span> <span class="o">=</span> <span class="n">ai</span><span class="o">.</span><span class="n">from_text</span><span class="p">(</span><span class="s2">"A receiving area feeds one mill and shipping. Ask for dimensions."</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">clarify</span><span class="p">())</span>
+<span class="n">ai</span><span class="o">.</span><span class="n">revise</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="s2">"The floor is 80 by 40 feet. The mill processes one part in 45 seconds."</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">inspect</span><span class="p">()[</span><span class="s2">"issues"</span><span class="p">])</span>
+</code></pre></div>
+
+<p>For a vision model, use <code>ai.from_image("layout.png")</code> instead of <code>from_text</code>. To ask about completed results, pass the assistant to <code>baseline.ask("Which delays matter most?", ai)</code>. The provider receives the question and recorded metrics. Check the evidence against the report.</p>
+<h2 id="reopen-or-share-a-project">Reopen or share a project<a class="headerlink" href="#reopen-or-share-a-project" title="Permanent link">&para;</a></h2>
+<p>Save the project ID printed by the first block. <code>Project.open(project_id)</code> restores the local draft and conversation. Review and approve again before running. A material edit or a change to enabled rules invalidates the reviewed revision.</p>
+<p>In the browser, <strong>Export project</strong> creates a ZIP with structured inputs, run artifacts and <a href="addons.html">local add-on</a> specifications. The original image and conversation are optional. The ZIP includes a <code>simulate.py</code> entry point for each completed run. Inspect scripts before running them and only use trusted sources.</p>
+<p><strong>Open a project</strong> imports a ZIP as a fresh draft. Review any included add-ons and reestablish local trust. Historical reports and comparisons remain in the ZIP. To continue with existing results on the same computer, select the original entry under <strong>Saved projects</strong>.</p>
+<nav class="paging" aria-label="Previous and next pages">
+<a href="assistant.html"><small>← Previous</small>Desktop and AI</a>
+<a href="addons.html"><small>Next →</small>Local add-ons</a>
+</nav></article>
+<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">
+<a href="#review-a-draft">Review a draft</a>
+
+<a href="#approve-and-run">Approve and run</a>
+
+<a href="#interpret-a-run-with-a-model">Interpret a run with a model</a>
+
+<a href="#compare-a-change">Compare a change</a>
+
+<a href="#review-an-experiment-budget">Review an experiment budget</a>
+
+<a href="#use-a-connected-model">Use a connected model</a>
+
+<a href="#reopen-or-share-a-project">Reopen or share a project</a>
+</nav></aside>
+</div>
+
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a><span>Open source · MIT license</span><a href="https://github.com/SHAFNehal/manufacturing_sim_s">GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a><a href="https://github.com/SHAFNehal/manufacturing_sim_s/issues">Report an issue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>

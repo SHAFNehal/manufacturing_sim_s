@@ -1,0 +1,161 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Example gallery · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Try three interactive replays in your browser or download Python models for material handling, quality control and scenario comparison.">
+<link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/examples.html">
+<link rel="icon" type="image/png" href="assets/library_logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body data-index="search/index.js" data-home="index.html">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
+<nav aria-label="Main" id="primary">
+
+<a href="assistant.html">Documentation</a>
+
+<a href="examples.html" aria-current="true">Examples</a>
+
+<a href="labs.html">Course labs</a>
+
+<a href="api-reference.html">API reference</a>
+
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+<a href="https://github.com/SHAFNehal/manufacturing_sim_s" aria-label="GitHub repository" title="GitHub repository"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+</svg></a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+</div>
+</div></header>
+<main id="main">
+
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+
+<p>Documentation</p>
+<a href="assistant.html">Desktop and AI</a><a href="ai-projects.html">AI projects in Python</a><a href="addons.html">Local add-ons</a><a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a>
+
+<p>Examples</p>
+<a href="examples.html" aria-current="page">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
+
+<p>Course labs</p>
+<a href="labs.html">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<p>Reference</p><a href="api-reference.html">API reference</a>
+
+</nav></details></aside>
+<article><h1 id="example-gallery">Example gallery<a class="headerlink" href="#example-gallery" title="Permanent link">&para;</a></h1>
+<p>Start with a question. The replays open in your browser, and each script below downloads a complete Python model.</p>
+<h2 id="watch-a-production-line">Watch a production line<a class="headerlink" href="#watch-a-production-line" title="Permanent link">&para;</a></h2>
+<p><a href="demo/assembly.html">Open the assembly replay</a>. One vehicle carries brackets around a U, from Receiving at the upper left to Shipping at the lower left. Pause the run, select a bracket under <strong>Explore run</strong>, and press <strong>Next</strong>. Does the bracket spend more time traveling or waiting? <a href="tutorials/first-layout.html">Build this model step by step</a>.</p>
+<h2 id="follow-two-products-through-parallel-cells">Follow two products through parallel cells<a class="headerlink" href="#follow-two-products-through-parallel-cells" title="Permanent link">&para;</a></h2>
+<p><a href="demo/factory.html">Open the smart factory replay</a>. Brackets and housings share Cutting and a buffer. Follow each product from the buffer to its own assembly cell and back to a shared shipping dock. Two vehicles share the floor. The dashed aisles give the A* planner extra waypoints. Vehicles can also use clear floor space.</p>
+<h2 id="compare-two-batch-sizes">Compare two batch sizes<a class="headerlink" href="#compare-two-batch-sizes" title="Permanent link">&para;</a></h2>
+<p><a href="demo/batches.html">Open the synchronized comparison</a>. Two designs process the same 16-unit order book in batches of two or four. Drag the shared clock to 120 seconds, the rush order deadline. Compare the number of shipments, then scroll down to check mean lead time over five replications.</p>
+<p>Read the <a href="operations-study.html">operations study</a> for the batch rules, quality checks, charging model and cost calculations.</p>
+<h2 id="download-a-model">Download a model<a class="headerlink" href="#download-a-model" title="Permanent link">&para;</a></h2>
+<p>Run a downloaded file from your <a href="getting-started.html#set-up-python">configured Python environment</a>. In a cloned repository, the same scripts are in <code>examples/</code>.</p>
+<div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>examples/custom_layout.py
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Python script</th>
+<th>Question to investigate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="examples/single_machine.py">Single machine</a></td>
+<td>What happens when parts arrive faster than a machine can process them?</td>
+</tr>
+<tr>
+<td><a href="examples/custom_layout.py">Assembly line</a></td>
+<td>How do station positions affect material travel?</td>
+</tr>
+<tr>
+<td><a href="examples/manual_worker_transport.py">Manual transport</a></td>
+<td>How much time does an operator spend carrying parts?</td>
+</tr>
+<tr>
+<td><a href="examples/forklift.py">Forklift</a></td>
+<td>Why can a forklift wait even when the equipment is free?</td>
+</tr>
+<tr>
+<td><a href="examples/agv.py">AGV</a></td>
+<td>How far does an automated vehicle travel empty?</td>
+</tr>
+<tr>
+<td><a href="examples/rework.py">Rework</a></td>
+<td>How do repeat operations increase demand on a machine?</td>
+</tr>
+<tr>
+<td><a href="examples/scrap.py">Scrap</a></td>
+<td>How much processing time goes into units that never ship?</td>
+</tr>
+<tr>
+<td><a href="examples/stochastic_arrivals.py">Variable arrivals</a></td>
+<td>How much does output vary over ten replications?</td>
+</tr>
+<tr>
+<td><a href="examples/multiple_products.py">Two products</a></td>
+<td>Which product spends longer at the shared mill?</td>
+</tr>
+<tr>
+<td><a href="examples/smart_factory_v1.py">Smart factory</a></td>
+<td>Where do changeovers, breakdowns and fleet dispatch affect flow?</td>
+</tr>
+<tr>
+<td><a href="examples/operations_study.py">Operations study</a></td>
+<td>Which batch size balances order deadlines, unit cost and work in progress?</td>
+</tr>
+<tr>
+<td><a href="examples/plant_draft.py">Review a plant draft</a></td>
+<td>How do measurement units, missing details and tool wear affect the run?</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="plant-drafts.html">draft walkthrough</a> uses prepared answers and runs entirely offline after installation.</p>
+<p>Use <code>plant.copy()</code> to keep a baseline before changing a layout or policy. Compare the same duration and seed first, then <a href="operations-study.html#compare-designs">run matched replications</a> for a more reliable estimate.</p>
+<nav class="paging" aria-label="Previous and next pages">
+<a href="advanced-features.html"><small>← Previous</small>Advanced features</a>
+<a href="operations-study.html"><small>Next →</small>Operations study</a>
+</nav></article>
+<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">
+<a href="#watch-a-production-line">Watch a production line</a>
+
+<a href="#follow-two-products-through-parallel-cells">Follow two products through parallel cells</a>
+
+<a href="#compare-two-batch-sizes">Compare two batch sizes</a>
+
+<a href="#download-a-model">Download a model</a>
+</nav></aside>
+</div>
+
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a><span>Open source · MIT license</span><a href="https://github.com/SHAFNehal/manufacturing_sim_s">GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a><a href="https://github.com/SHAFNehal/manufacturing_sim_s/issues">Report an issue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>

@@ -1,0 +1,168 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student guide · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Build a factory in Python, replay material flows and compare production decisions with 23 hands-on labs.">
+<link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/student-guide.html">
+<link rel="icon" type="image/png" href="assets/library_logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body data-index="search/index.js" data-home="index.html">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
+<nav aria-label="Main" id="primary">
+
+<a href="assistant.html">Documentation</a>
+
+<a href="examples.html">Examples</a>
+
+<a href="labs.html" aria-current="true">Course labs</a>
+
+<a href="api-reference.html">API reference</a>
+
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+<a href="https://github.com/SHAFNehal/manufacturing_sim_s" aria-label="GitHub repository" title="GitHub repository"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+</svg></a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+</div>
+</div></header>
+<main id="main">
+
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+
+<p>Documentation</p>
+<a href="assistant.html">Desktop and AI</a><a href="ai-projects.html">AI projects in Python</a><a href="addons.html">Local add-ons</a><a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a>
+
+<p>Examples</p>
+<a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
+
+<p>Course labs</p>
+<a href="labs.html">All 23 labs</a><a href="student-guide.html" aria-current="page">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<p>Reference</p><a href="api-reference.html">API reference</a>
+
+</nav></details></aside>
+<article><h1 id="student-guide">Student Guide<a class="headerlink" href="#student-guide" title="Permanent link">&para;</a></h1>
+<h2 id="build-a-valid-plant">Build a valid plant<a class="headerlink" href="#build-a-valid-plant" title="Permanent link">&para;</a></h2>
+<p>Positions are the bottom-left corners of footprints. Keep every stationary Source, Machine, Buffer, and Sink within the plant and at least six feet from the next footprint. <code>plant.validate()</code> reports missing connections, invalid assignments, insufficient skills, and layout problems before simulation.</p>
+<p>Workers remain where their last task ended. Manual transport is:</p>
+<ol>
+<li>wait for the Worker;</li>
+<li>Worker travels empty to pickup;</li>
+<li>Worker carries the Part to its destination;</li>
+<li>Worker remains there.</li>
+</ol>
+<p>A Machine's assigned Worker is occupied for the full operation. Multiple assigned operators divide base processing time perfectly. Forklifts require both equipment and an assigned Worker; AGVs are autonomous.</p>
+<p>For a step-by-step build, see the <a href="tutorials/index.html">layout tutorials</a>. They explain coordinate planning, route connections, material-handling choices, reusable configuration, and redesign experiments.</p>
+<h2 id="interpret-output">Interpret output<a class="headerlink" href="#interpret-output" title="Permanent link">&para;</a></h2>
+<p><code>result.headline_metrics</code> contains the primary KPIs. Scheduled throughput uses the configured arrival window; elapsed throughput includes WIP drain time. Lead time includes waiting, movement, processing, blocking, and resource delays. Average WIP and queue/Buffer occupancy are time-weighted.</p>
+<p>Use resource tables directly:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">result</span><span class="o">.</span><span class="n">machine_metrics</span>
+<span class="n">result</span><span class="o">.</span><span class="n">worker_metrics</span>
+<span class="n">result</span><span class="o">.</span><span class="n">transporter_metrics</span>
+<span class="n">result</span><span class="o">.</span><span class="n">buffer_metrics</span>
+<span class="n">result</span><span class="o">.</span><span class="n">product_metrics</span>
+<span class="n">result</span><span class="o">.</span><span class="n">from_to_matrix</span>
+</code></pre></div>
+
+<p>Product metrics include scheduled and elapsed throughput, lead and waiting
+times, exact time-weighted WIP, maximum WIP, travel, and scrap system time.
+Good-unit lead time and creation-to-scrap system time are reported separately.</p>
+<p>Form a bottleneck hypothesis from the console report before enabling the viewer’s bottleneck outline. Use utilization, queue accumulation, waiting, blocking, and travel evidence to form an engineering conclusion.</p>
+<h2 id="experiments">Experiments<a class="headerlink" href="#experiments" title="Permanent link">&para;</a></h2>
+<p>Copy before changing a scenario:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">redesign</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">redesign</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"Redesign 1"</span>
+<span class="n">redesign</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="n">machine</span><span class="p">,</span> <span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">20</span><span class="p">))</span>
+<span class="n">redesign_result</span> <span class="o">=</span> <span class="n">redesign</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">comparison</span> <span class="o">=</span> <span class="n">compare</span><span class="p">(</span><span class="n">baseline_result</span><span class="p">,</span> <span class="n">redesign_result</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Use fixed seeds for graded stochastic work. Export CSV results, inspect runs interactively with <code>result.export_html(...)</code>, and write a conclusion that connects hypothesis, evidence, and engineering implications. For Labs 10–12, see <a href="advanced-features.html">Advanced Features</a> for breakdowns, setups, shifts, warm-up, A* routing, <code>ResourcePool</code>, <code>Experiment</code>, <code>Optimizer</code>, and <code>PlantEnv</code>.</p>
+<h2 id="operations-labs">Operations labs<a class="headerlink" href="#operations-labs" title="Permanent link">&para;</a></h2>
+<p>Run each notebook from the top using the repository environment. The model is included in each notebook. The standalone <a href="operations-study.html">operations study</a> uses seed 42. Course runs use <strong>4380</strong> so your reference values may differ from that example. Leave the reference run intact and record your change in the experiment cell.</p>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Decision</th>
+<th>Evidence to submit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>13 · Orders and batches</td>
+<td>Choose an oven batch size for 16 plates, including four rush units.</td>
+<td>Reconcile shipped, scrapped and unfinished parts. List on-time units by order, the first stockout and a traced rush part.</td>
+</tr>
+<tr>
+<td>14 · Traffic and charging</td>
+<td>Decide whether a second charging plug is worthwhile.</td>
+<td>Compare plug wait, traffic wait, empty distance and lead time. Explain one interaction with the replay.</td>
+</tr>
+<tr>
+<td>15 · Economics and assessment</td>
+<td>Recommend a batch size across five matched seeds.</td>
+<td>Include the paired lead-time interval, mean unit costs, score distribution, OEE calculation, holding-cost sensitivity and original HTML report.</td>
+</tr>
+</tbody>
+</table>
+<p>Find the HTML files in <code>outputs/animations/</code>. Open them locally in a browser. In <strong>Explore run</strong>, choose a product and part, press <strong>Next</strong> to pause at the next event, and click the machine state strip to seek. The heatmap shows vehicle distance over the recorded run. Use the transport table to quantify delays.</p>
+<p>Check <code>result.stalls</code> before drawing conclusions. A strict minimum batch can leave units waiting after arrivals stop. Compare <code>result.little_law()["expected_wip"]</code> with measured average WIP. The calculation includes unfinished residence up to the end of observation. A successful check alone cannot establish that every order shipped.</p>
+<h2 id="ai-and-local-extensions">AI and local extensions<a class="headerlink" href="#ai-and-local-extensions" title="Permanent link">&para;</a></h2>
+<p>Use a fresh local kernel from <code>uv sync --extra ai</code>. Start with the <a href="assistant.html">desktop guide</a>. The examples use prepared responses and temporary projects. No API key is required. Submit the baseline, one controlled change and a conclusion supported by the measured difference.</p>
+<ul>
+<li><a href="labs/student/Lab_16_Guided_Simulation.ipynb">16 Guided Simulation</a></li>
+<li><a href="labs/student/Lab_17_Sketch_Review.ipynb">17 Sketch Review</a></li>
+<li><a href="labs/student/Lab_18_Model_Providers.ipynb">18 Model Providers</a></li>
+<li><a href="labs/student/Lab_19_Evidence.ipynb">19 Evidence</a></li>
+<li><a href="labs/student/Lab_20_Optimization.ipynb">20 Optimization</a></li>
+<li><a href="labs/student/Lab_21_Extension.ipynb">21 Extension</a></li>
+<li><a href="labs/student/Lab_22_Equipment_Rule.ipynb">22 Equipment Rule</a></li>
+<li><a href="labs/student/Lab_23_Reusable_Addons.ipynb">23 Reusable Addons</a></li>
+</ul>
+<nav class="paging" aria-label="Previous and next pages">
+<a href="labs.html"><small>← Previous</small>All 23 labs</a>
+<a href="instructor-guide.html"><small>Next →</small>Instructor guide</a>
+</nav></article>
+<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">
+<a href="#build-a-valid-plant">Build a valid plant</a>
+
+<a href="#interpret-output">Interpret output</a>
+
+<a href="#experiments">Experiments</a>
+
+<a href="#operations-labs">Operations labs</a>
+
+<a href="#ai-and-local-extensions">AI and local extensions</a>
+</nav></aside>
+</div>
+
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a><span>Open source · MIT license</span><a href="https://github.com/SHAFNehal/manufacturing_sim_s">GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a><a href="https://github.com/SHAFNehal/manufacturing_sim_s/issues">Report an issue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>

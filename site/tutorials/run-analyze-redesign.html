@@ -1,0 +1,181 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare redesigns · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Build a factory in Python, replay material flows and compare production decisions with 23 hands-on labs.">
+<link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/tutorials/run-analyze-redesign.html">
+<link rel="icon" type="image/png" href="../assets/library_logo.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body data-index="../search/index.js" data-home="../index.html">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="../index.html"><img src="../assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
+<nav aria-label="Main" id="primary">
+
+<a href="../assistant.html" aria-current="true">Documentation</a>
+
+<a href="../examples.html">Examples</a>
+
+<a href="../labs.html">Course labs</a>
+
+<a href="../api-reference.html">API reference</a>
+
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+<a href="https://github.com/SHAFNehal/manufacturing_sim_s" aria-label="GitHub repository" title="GitHub repository"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+</svg></a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+</div>
+</div></header>
+<main id="main">
+
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+
+<p>Documentation</p>
+<a href="../assistant.html">Desktop and AI</a><a href="../ai-projects.html">AI projects in Python</a><a href="../addons.html">Local add-ons</a><a href="../getting-started.html">Getting started</a><a href="index.html">Layout tutorials</a><a href="first-layout.html">Build an assembly line</a><a href="layout-planning.html">Plan coordinates and clearance</a><a href="routing-and-transport.html">Assign material handling</a><a href="run-analyze-redesign.html" aria-current="page">Compare redesigns</a><a href="../advanced-features.html">Advanced features</a>
+
+<p>Examples</p>
+<a href="../examples.html">Example gallery</a><a href="../operations-study.html">Operations study</a><a href="../plant-drafts.html">Review a plant draft</a>
+
+<p>Course labs</p>
+<a href="../labs.html">All 23 labs</a><a href="../student-guide.html">Student guide</a><a href="../instructor-guide.html">Instructor guide</a>
+<p>Reference</p><a href="../api-reference.html">API reference</a>
+
+</nav></details></aside>
+<article><h1 id="run-analyze-and-redesign">Run, Analyze, and Redesign<a class="headerlink" href="#run-analyze-and-redesign" title="Permanent link">&para;</a></h1>
+<p>Treat each simulation as a controlled experiment. Validate first, use a fixed seed when comparing alternatives, and change only the factors in your hypothesis.</p>
+<h2 id="establish-a-baseline">Establish a baseline<a class="headerlink" href="#establish-a-baseline" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">plant</span><span class="o">.</span><span class="n">validate</span><span class="p">())</span>
+<span class="n">baseline</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">3_600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">baseline</span><span class="o">.</span><span class="n">report</span><span class="p">()</span>
+</code></pre></div>
+
+<p>Inspect the evidence behind the headline values:</p>
+<div class="codehilite"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">baseline</span><span class="o">.</span><span class="n">machine_metrics</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">baseline</span><span class="o">.</span><span class="n">buffer_metrics</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">baseline</span><span class="o">.</span><span class="n">transporter_metrics</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">baseline</span><span class="o">.</span><span class="n">from_to_matrix</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Useful plots include:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">baseline</span><span class="o">.</span><span class="n">plot_wip</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"outputs/plots/baseline_wip.png"</span><span class="p">)</span>
+<span class="n">baseline</span><span class="o">.</span><span class="n">plot_queue_lengths</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"outputs/plots/baseline_queues.png"</span><span class="p">)</span>
+<span class="n">baseline</span><span class="o">.</span><span class="n">plot_utilization</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"outputs/plots/baseline_utilization.png"</span><span class="p">)</span>
+<span class="n">baseline</span><span class="o">.</span><span class="n">plot_travel</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"outputs/plots/baseline_travel.png"</span><span class="p">)</span>
+<span class="n">baseline</span><span class="o">.</span><span class="n">spaghetti_diagram</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"outputs/plots/baseline_flow.png"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Legends are centered above the axes in a single row so they do not cover the plotted data. Lead time includes waiting, movement, processing, blocking, and resource delays. Average WIP and occupancy are time-weighted rather than simple observation averages.</p>
+<h2 id="create-an-independent-redesign">Create an independent redesign<a class="headerlink" href="#create-an-independent-redesign" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">redesign</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">redesign</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"Compact Assembly Line"</span>
+
+<span class="n">redesign</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="n">cutting</span><span class="p">,</span> <span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">44</span><span class="p">))</span>
+<span class="n">redesign</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="n">wip</span><span class="p">,</span> <span class="p">(</span><span class="mi">55</span><span class="p">,</span> <span class="mi">25</span><span class="p">))</span>
+<span class="n">redesign</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="n">assembly</span><span class="p">,</span> <span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">redesign</span><span class="o">.</span><span class="n">validate</span><span class="p">())</span>
+<span class="n">redesign</span><span class="o">.</span><span class="n">visualize</span><span class="p">(</span><span class="n">product</span><span class="o">=</span><span class="s2">"Bracket"</span><span class="p">)</span>
+<span class="n">redesign_result</span> <span class="o">=</span> <span class="n">redesign</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">3_600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Move all related components before validation. The baseline remains unchanged because <code>copy()</code> creates independent components, Products, and connections.</p>
+<h2 id="compare-like-with-like">Compare like with like<a class="headerlink" href="#compare-like-with-like" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">compare</span>
+
+<span class="n">comparison</span> <span class="o">=</span> <span class="n">compare</span><span class="p">(</span><span class="n">baseline</span><span class="p">,</span> <span class="n">redesign_result</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">comparison</span><span class="o">.</span><span class="n">dataframe</span><span class="p">)</span>
+<span class="n">comparison</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">metric</span><span class="o">=</span><span class="s2">"total_material_travel_distance"</span><span class="p">,</span>
+    <span class="n">path</span><span class="o">=</span><span class="s2">"outputs/plots/layout_comparison.png"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">comparison</span><span class="o">.</span><span class="n">export_csv</span><span class="p">(</span><span class="s2">"outputs/csv/layout_comparison.csv"</span><span class="p">)</span>
+<span class="n">comparison</span><span class="o">.</span><span class="n">export_html</span><span class="p">(</span><span class="s2">"outputs/animations/layout_comparison.html"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">redesign_result</span><span class="o">.</span><span class="n">stalls</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">redesign_result</span><span class="o">.</span><span class="n">little_law</span><span class="p">())</span>
+</code></pre></div>
+
+<p>Keep the duration, seed, arrivals, processing times, and handling assignments constant when layout is the only experimental factor. Explain both the KPI change and its engineering cause; shorter geometric distance may still perform poorly if a shared transporter is heavily utilized.</p>
+<p>Open the HTML file to replay both layouts at the same simulation time. Investigate any unfinished parts before comparing costs. The WIP check includes parts still present when the event queue drains. See the <a href="../operations-study.html">operations study</a> for the accounting window and a paired design experiment.</p>
+<h2 id="reproduce-the-homepage-experiment">Reproduce the homepage experiment<a class="headerlink" href="#reproduce-the-homepage-experiment" title="Permanent link">&para;</a></h2>
+<p>The <a href="../index.html">homepage slider</a> uses the five stations in this tutorial. Hold the positions, vehicle speed and arrival rate constant. Give assembly a 65-second cycle instead of 80 seconds.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">Constant</span>
+
+<span class="n">faster</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">faster</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"Faster assembly"</span>
+<span class="n">station</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">faster</span><span class="o">.</span><span class="n">components</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"Assembly"</span><span class="p">)</span>
+<span class="n">station</span><span class="o">.</span><span class="n">processing_time</span> <span class="o">=</span> <span class="n">Constant</span><span class="p">(</span><span class="mi">65</span><span class="p">)</span>
+<span class="n">trial</span> <span class="o">=</span> <span class="n">faster</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">3_600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">trial</span><span class="o">.</span><span class="n">units_produced</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">trial</span><span class="o">.</span><span class="n">average_lead_time</span> <span class="o">/</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">compare</span><span class="p">(</span><span class="n">baseline</span><span class="p">,</span> <span class="n">trial</span><span class="p">)</span><span class="o">.</span><span class="n">export_html</span><span class="p">(</span><span class="s2">"outputs/animations/cycle_times.html"</span><span class="p">))</span>
+</code></pre></div>
+
+<p>Both designs ship 48 brackets. Mean lead time falls from 22.9 to 15.6 minutes. This comparison measures one deterministic change. If timing varies, compare multiple runs before committing to a redesign.</p>
+<h2 id="account-for-randomness">Account for randomness<a class="headerlink" href="#account-for-randomness" title="Permanent link">&para;</a></h2>
+<p>For stochastic arrivals or processing times, use replications rather than one lucky seed:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">replications</span> <span class="o">=</span> <span class="n">redesign</span><span class="o">.</span><span class="n">run_replications</span><span class="p">(</span>
+    <span class="n">replications</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+    <span class="n">duration</span><span class="o">=</span><span class="mi">3_600</span><span class="p">,</span>
+    <span class="n">seed</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">replications</span><span class="o">.</span><span class="n">summary</span><span class="p">)</span>
+<span class="n">replications</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">metric</span><span class="o">=</span><span class="s2">"units_produced"</span><span class="p">)</span>
+<span class="n">replications</span><span class="o">.</span><span class="n">export_csv</span><span class="p">(</span><span class="s2">"outputs/csv/redesign_replications.csv"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The summary reports the mean, sample standard deviation, and 95% confidence interval for standard KPIs.</p>
+<h2 id="save-and-restore-the-layout">Save and restore the layout<a class="headerlink" href="#save-and-restore-the-layout" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">redesign</span><span class="o">.</span><span class="n">save_config</span><span class="p">(</span><span class="s2">"outputs/configs/compact_layout.json"</span><span class="p">)</span>
+<span class="n">restored</span> <span class="o">=</span> <span class="n">Plant</span><span class="o">.</span><span class="n">load_config</span><span class="p">(</span><span class="s2">"outputs/configs/compact_layout.json"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">restored</span><span class="o">.</span><span class="n">validate</span><span class="p">())</span>
+</code></pre></div>
+
+<p>JSON preserves component dimensions, distributions, Products, routes, resource assignments, and movement connections. Generated plots, animations, CSVs, and configurations belong under <code>outputs/</code>.</p>
+<p>At this point you can replace the tutorial's measurements, process sequence, timing, and material-handling resources with data from your own facility. Re-run the <a href="index.html#finished-model-checklist">finished-model checklist</a> after each structural change.</p>
+<nav class="paging" aria-label="Previous and next pages">
+<a href="routing-and-transport.html"><small>← Previous</small>Assign material handling</a>
+<a href="../advanced-features.html"><small>Next →</small>Advanced features</a>
+</nav></article>
+<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">
+<a href="#establish-a-baseline">Establish a baseline</a>
+
+<a href="#create-an-independent-redesign">Create an independent redesign</a>
+
+<a href="#compare-like-with-like">Compare like with like</a>
+
+<a href="#reproduce-the-homepage-experiment">Reproduce the homepage experiment</a>
+
+<a href="#account-for-randomness">Account for randomness</a>
+
+<a href="#save-and-restore-the-layout">Save and restore the layout</a>
+</nav></aside>
+</div>
+
+</main>
+<footer><div class="wrap"><a class="brand" href="../index.html"><img src="../assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a><span>Open source · MIT license</span><a href="https://github.com/SHAFNehal/manufacturing_sim_s">GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a><a href="https://github.com/SHAFNehal/manufacturing_sim_s/issues">Report an issue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>
