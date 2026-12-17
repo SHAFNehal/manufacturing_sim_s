@@ -206,16 +206,20 @@ form button { color:var(--teal);font-size:14px }
 .course .scroll { border:1px solid var(--edge);border-radius:10px;margin:16px 0 22px }
 .course td:first-child { font-weight:600;color:var(--ink);width:24% }
 .course tr:last-child td { border-bottom:0 }
+.catalog article > p:nth-of-type(2) { display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;font-weight:600 }
+.catalog article > p:nth-of-type(2) a { text-underline-offset:4px }
 .catalog article ul { list-style:none;margin:0;padding:0;border-top:1px solid var(--edge) }
-.catalog article li { position:relative;display:grid;grid-template-columns:40% 1fr;align-items:center;
- gap:18px;margin:0;border-bottom:1px solid var(--edge);padding:15px 36px 15px 6px;font-size:15px;line-height:1.5 }
-.catalog li a { display:flex;align-items:center;gap:12px;font-weight:600;text-decoration:none;color:var(--ink) }
-.catalog li a strong { border-radius:7px;line-height:34px;min-width:34px;text-align:center;
+.catalog article li { margin:0;border-bottom:1px solid var(--edge) }
+.catalog li a { display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;
+ gap:3px 16px;padding:14px 8px;text-decoration:none;font-weight:600;color:var(--ink);line-height:1.4 }
+.catalog li strong { grid-area:1/1/3/2;line-height:38px;border-radius:8px;text-align:center;
  background:var(--wash);color:var(--deep);font-size:14px;font-variant-numeric:tabular-nums }
-.catalog li a::before { content:"";position:absolute;inset:0 }
-.catalog li a::after { content:"↓";position:absolute;right:10px;color:var(--teal);font-size:20px }
-.catalog li:is(:hover,:focus-within) { background:var(--paper) }
-.catalog li:is(:hover,:focus-within) strong { color:white;background:var(--teal) }
+.catalog li em { grid-area:2/2;line-height:1.45;font-style:normal;font-weight:400;font-size:15px;
+ color:var(--body);text-wrap:pretty }
+.catalog li a::after { content:"Download";grid-area:1/3/3/4;color:var(--deep);font-size:13px;
+ background:url("download.svg") no-repeat right center;padding:4px 23px 4px 0 }
+.catalog li a:is(:hover,:focus-visible) { background:var(--paper) }
+.catalog li a:is(:hover,:focus-visible) strong { color:white;background:var(--teal) }
 @media(max-width:940px){
  .reading.course { grid-template-columns:minmax(0,1fr);padding-top:26px }
  .course .contents { display:none }
@@ -227,8 +231,11 @@ form button { color:var(--teal);font-size:14px }
  .course-nav a { font-size:13px;line-height:1.35;align-content:center }
  .course h2 { font-size:21px }
  .course h1 + p { font-size:16px }
- .catalog article li { grid-template-columns:1fr;gap:4px;padding:15px 26px 15px 46px }
- .catalog li a strong { position:absolute;left:0;top:15px }
+ .catalog li a { grid-template-columns:34px minmax(0,1fr) 18px;gap:4px 10px;padding-inline:0 }
+ .catalog li strong { align-self:start;line-height:34px }
+ .catalog li a::after { content:"";height:24px;padding:0 }
+ .catalog li em { font-size:14px }
+ .catalog article > p:nth-of-type(2) { gap:6px 14px }
  .course :is(table,tbody,tr,td) { display:block }
  .course thead { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%) }
  .course td,.course td:first-child { width:auto;padding:5px 14px;border:0 }
