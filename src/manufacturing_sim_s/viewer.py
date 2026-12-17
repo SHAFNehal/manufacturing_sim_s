@@ -204,6 +204,28 @@ def render_viewer(result, *, embedded=False):
     if not result._metrics.record_traces:
         raise ValueError("Replay requires record_traces=True.")
     payload = build_viewer_payload(result)
+    return _render_payload(payload, embedded)
+
+
+def refresh_replay(path: Path) -> str:
+    """Open a saved desktop replay with current styling and its original run data."""
+    html = path.read_text(encoding="utf-8")
+    marker = "\nconst DATA = "
+    start = html.find(marker)
+    if start < 0:
+        return html
+    try:
+        payload, _ = json.JSONDecoder().raw_decode(html, start + len(marker))
+    except ValueError:
+        return html
+    # Preserve older standalone formats that lack the current replay data.
+    required = {"name", "stationary", "mobile", "parts", "summary", "completed_timeline", "aisles"}
+    if not isinstance(payload, dict) or not required.issubset(payload):
+        return html
+    return _render_payload(payload, embedded=False)
+
+
+def _render_payload(payload, embedded):
     payload["embedded"] = embedded
     json_blob = json.dumps(payload, separators=(",", ":")).replace("</", "<\\/")
     return (_HTML_TEMPLATE.replace("__LOGO__", "" if embedded else logo_html())
@@ -732,6 +754,11 @@ function mobileStateAt(m, t) {
   return { x, y, ang, loaded, combined };
 }
 
+function dockAt(st) {
+  // Recorded waypoints are rounded to hundredths of a foot on each axis.
+  return DATA.stationary.find(c => Math.hypot(c.cx-st.x, c.cy-st.y) <= 0.008);
+}
+
 function partPosAt(p, t) {
   let x = p.x0, y = p.y0, moving = false;
   for (const mv of p.moves) {
@@ -1076,7 +1103,7 @@ function draw() {
     if (m.kind === "Worker" && st.combined) continue;
     let [sx, sy] = worldToScreen(st.x, st.y);
     // Docked resources appear above the footprint to keep state and part labels legible.
-    const dock = DATA.stationary.find(c=>Math.hypot(c.cx-st.x,c.cy-st.y)<0.001);
+    const dock = dockAt(st);
     if (dock) sy -= dock.h*cam.scale/2 + 15;
     const r = Math.max(5.5, Math.min(10, cam.scale * 0.85));
     const fill = m.kind === "Worker"
@@ -1242,7 +1269,7 @@ window.addEventListener("mouseup", (e) => {
     if (!selectedName) {
       for (const m of DATA.mobile) {
         const st = mobileStateAt(m, simTime);
-        const dock = DATA.stationary.find(c=>Math.hypot(c.cx-st.x,c.cy-st.y)<0.001);
+        const dock = dockAt(st);
         const y = st.y + (dock ? dock.h/2 + 15/cam.scale : 0);
         if (Math.hypot(wx - st.x, wy - y) <= Math.max(3,10/cam.scale)) { selectedName = m.name; break; }
       }

@@ -61,7 +61,11 @@ def export_project(project, drawing=False, conversation=False):
             archive.writestr(str(folder.relative_to(project.root).as_posix()) + "/simulate.py", SCRIPT)
             for file in folder.rglob("*"):
                 if file.is_file() and not file.is_symlink() and file.suffix in {".html", ".json", ".csv", ".lock"}:
-                    archive.write(file, file.relative_to(project.root))
+                    if file.name == "viewer.html":
+                        from ..viewer import refresh_replay
+                        archive.writestr(file.relative_to(project.root).as_posix(), refresh_replay(file))
+                    else:
+                        archive.write(file, file.relative_to(project.root))
     return buf.getvalue()
 
 

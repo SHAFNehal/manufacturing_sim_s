@@ -162,7 +162,11 @@ def make_app(token, origin):
             if name not in {"report.html", "viewer.html", "summary.json", "plant.json"}:
                 raise ValueError("Unknown artifact.")
             run = identifier(describe(p)["latest"]["run"])
-            return FileResponse(p.root / "runs" / run / name)
+            path = p.root / "runs" / run / name
+            if name == "viewer.html":
+                from ..viewer import refresh_replay
+                return Response(refresh_replay(path), media_type="text/html")
+            return FileResponse(path)
         if action == "export":
             raw = export_project(p, data.get("drawing", False), data.get("conversation", False))
             return Response(raw, media_type="application/zip")
