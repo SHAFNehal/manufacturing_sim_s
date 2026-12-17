@@ -829,7 +829,9 @@ class SimulationEngine:
                 if isinstance(destination, Buffer):
                     buffer_reserved = yield from self._reserve_buffer(part, destination)
                 elif (isinstance(current, Buffer) and isinstance(destination, Machine)
+                      and not isinstance(destination, Combiner)
                       and destination.name not in self.rules.batches):
+                    # Assembly and batch slots belong to complete groups, never individual inputs.
                     yield from self._reserve_machine_from_buffer(part, current, destination)
             destination, destination_index = pending
             if destination is None:

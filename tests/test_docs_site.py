@@ -16,10 +16,13 @@ class PageLinks(HTMLParser):
         super().__init__()
         self.links = []
         self.ids = set()
+        self.navigation = set()
         self.feed(path.read_text(encoding="utf-8"))
 
     def handle_starttag(self, tag, attrs):
         data = dict(attrs)
+        if tag == "nav":
+            self.navigation.add(data.get("aria-label"))
         if "id" in data:
             self.ids.add(data["id"])
         for key in ("href", "src"):
@@ -31,6 +34,8 @@ def test_offline_site(tmp_path):
     config = load_config(config_file=str(ROOT / "mkdocs.yml"), site_dir=str(tmp_path), strict=True)
     build(config)
     pages = {p: PageLinks(p) for p in tmp_path.rglob("*.html")}
+    for name in ("labs.html", "student-guide.html", "instructor-guide.html"):
+        assert pages[tmp_path / name].navigation == pages[tmp_path / "getting-started.html"].navigation
     logo = "assets/library_logo.png"
     assert (tmp_path / logo).read_bytes() == (ROOT / "logo/library_logo.png").read_bytes()
     assert pages[tmp_path / "index.html"].links.count(logo) == 3  # Header, footer and favicon
