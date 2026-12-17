@@ -35,6 +35,10 @@ def on_files(files, config):
         comparison = export_comparison(groups, Path(tmp) / "batches.html",
                                        costs=Costs(price=18, purchase=12000, wage=28))
         files.append(File.generated(config, "demo/batches.html", content=comparison.read_bytes()))
+        rollers = run_path(str(ROOT / "examples/roller_factory.py"))
+        shifts = [rollers["simulate"](point)[0] for point in rollers["POLICIES"].values()]
+        comparison = export_comparison(shifts, Path(tmp) / "rollers.html", costs=rollers["COSTS"])
+        files.append(File.generated(config, "demo/rollers.html", content=comparison.read_bytes()))
     return files
 
 
