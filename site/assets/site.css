@@ -190,26 +190,11 @@ form button { color:var(--teal);font-size:14px }
  .experiment label { align-items:start }
 }
 
-/* Course catalog and teaching guides share a wider reading column. */
-.course-nav,.reading.course { max-width:1090px }
-.course-nav { display:flex;gap:28px;border-bottom:1px solid var(--edge);margin-top:18px }
-.course-nav a { padding:12px 0;color:var(--body);text-decoration:none;font-size:15px;font-weight:600 }
-.course-nav a:hover,.course-nav [aria-current] { color:var(--deep);box-shadow:inset 0 -3px var(--teal) }
-.reading.course { width:89%;grid-template-columns:minmax(0,1fr) 210px;gap:6%;padding-top:38px }
-.course .contents { display:block }
-.course h1 { margin-bottom:14px }
-.course h1 + p { font-size:18px;max-width:68ch }
-.course h2 { margin:36px 0 14px;border:0;padding:0;font-size:24px }
-.course article li { margin:10px 0 }
-.course article li::marker { color:var(--teal);font-weight:bold }
-.course article :is(ol,ul) { padding-left:22px }
-.course .scroll { border:1px solid var(--edge);border-radius:10px;margin:16px 0 22px }
-.course td:first-child { font-weight:600;color:var(--ink);width:24% }
-.course tr:last-child td { border-bottom:0 }
-.catalog article > p:nth-of-type(2) { display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;font-weight:600 }
-.catalog article > p:nth-of-type(2) a { text-underline-offset:4px }
-.catalog article ul { list-style:none;margin:0;padding:0;border-top:1px solid var(--edge) }
-.catalog article li { margin:0;border-bottom:1px solid var(--edge) }
+/* Notebook downloads and narrow-screen teaching tables. */
+article.catalog > p:nth-of-type(2) { display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;font-weight:600 }
+article.catalog > p:nth-of-type(2) a { text-underline-offset:4px }
+article.catalog ul { list-style:none;margin:0;padding:0;border-top:1px solid var(--edge) }
+article.catalog li { margin:0;border-bottom:1px solid var(--edge) }
 .catalog li a { display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;
  gap:3px 16px;padding:14px 8px;text-decoration:none;font-weight:600;color:var(--ink);line-height:1.4 }
 .catalog li strong { grid-area:1/1/3/2;line-height:38px;border-radius:8px;text-align:center;
@@ -220,26 +205,16 @@ form button { color:var(--teal);font-size:14px }
  background:url("download.svg") no-repeat right center;padding:4px 23px 4px 0 }
 .catalog li a:is(:hover,:focus-visible) { background:var(--paper) }
 .catalog li a:is(:hover,:focus-visible) strong { color:white;background:var(--teal) }
-@media(max-width:940px){
- .reading.course { grid-template-columns:minmax(0,1fr);padding-top:26px }
- .course .contents { display:none }
- .course-nav { gap:18px;margin-top:8px }
- .course-nav a { font-size:14px }
-}
 @media(max-width:660px){
- .course-nav { justify-content:space-between;gap:10px;text-align:center }
- .course-nav a { font-size:13px;line-height:1.35;align-content:center }
- .course h2 { font-size:21px }
- .course h1 + p { font-size:16px }
  .catalog li a { grid-template-columns:34px minmax(0,1fr) 18px;gap:4px 10px;padding-inline:0 }
  .catalog li strong { align-self:start;line-height:34px }
  .catalog li a::after { content:"";height:24px;padding:0 }
  .catalog li em { font-size:14px }
- .catalog article > p:nth-of-type(2) { gap:6px 14px }
- .course :is(table,tbody,tr,td) { display:block }
- .course thead { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%) }
- .course td,.course td:first-child { width:auto;padding:5px 14px;border:0 }
- .course td:first-child { background:var(--wash);padding-block:10px;margin-bottom:6px }
- .course td:last-child { padding-bottom:14px }
- .course td[data-label]::before { content:attr(data-label);display:block;font-size:13px;font-weight:600;color:var(--deep) }
+ article.catalog > p:nth-of-type(2) { gap:6px 14px }
+ .course-guide :is(table,tbody,tr,td) { display:block }
+ .course-guide thead { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%) }
+ .course-guide td,.course-guide td:first-child { width:auto;padding:5px 14px;border:0 }
+ .course-guide td:first-child { background:var(--wash);padding-block:10px;margin-bottom:6px }
+ .course-guide td:last-child { padding-bottom:14px }
+ .course-guide td[data-label]::before { content:attr(data-label);display:block;font-size:13px;font-weight:600;color:var(--deep) }
 }
