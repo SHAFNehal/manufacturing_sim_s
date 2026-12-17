@@ -115,7 +115,7 @@ def documentation(obj: object) -> str:
         "SimulationResult.little_law": "Check time-weighted WIP against clipped entity residence over the observation window.",
         "SimulationResult.oee": "Return availability, performance, quality and OEE by machine. Map machine names to ideal seconds per cycle.",
         "SimulationResult.value_stream": "Return recorded processing, waiting and transport steps by part. Requires recorded traces.",
-        "SimulationResult.export_report": "Write a printable HTML report. Optional keywords are costs, ideal_cycles and targets.",
+        "SimulationResult.export_report": "Write a printable HTML report. Optional keywords are costs, ideal_cycles, targets and analyst. With the ai extra installed, pass a saved profile name or an Assistant as analyst to send metrics for interpretation.",
         "ScenarioComparison.export_html": "Write a synchronized comparison of the selected scenarios and metrics.",
     }
     text = notes.get(getattr(obj, "__qualname__", "")) or inspect.getdoc(obj) or "No public description is available."
@@ -185,6 +185,9 @@ def example_block(code: str) -> list[str]:
 def main() -> None:
     lines = [
         "# API Reference",
+        "",
+        "For the optional `manufacturing_sim_s.ai` package, see [AI projects in Python](ai-projects.md), "
+        "[draft fields](plant-drafts.md#draft-format) and [extension rules](addons.md).",
         "",
         "See the [operations study](operations-study.md) for complete examples, fleet defaults, cost assumptions and assessment formulas.",
         "",

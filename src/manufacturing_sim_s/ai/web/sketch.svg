@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="#d6e2e5" fill="none"/></pattern>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3 0 6" fill="none" stroke="#24476c"/></marker></defs>
+<rect width="720" height="360" fill="#fdfbf4"/><rect width="720" height="360" fill="url(#grid)"/>
+<g transform="rotate(-1 360 180)" stroke="#24476c" fill="none" stroke-linecap="round" stroke-width="2.5">
+<path d="M57 55L661 60 657 300 59 295 60 52M80 178L124 179 121 220 78 218ZM281 175L340 177 343 221 279 219ZM541 98L580 100 582 139 538 140Z"/>
+<path d="M140 199Q190 195 262 199M360 198Q450 177 523 124" marker-end="url(#arrow)"/>
+<path d="M78 252h23v30H78zM275 184l-1 46h70M55 49L659 55" opacity=".6"/>
+<g font-family="Segoe Print,Bradley Hand,cursive" font-size="21" stroke="none" fill="#24476c">
+<text x="291" y="40">30 m</text><text transform="translate(41 199) rotate(-90)">12 m</text>
+<text x="78" y="152">Input</text><text x="71" y="110">1 / min</text>
+<text x="282" y="150">Mill</text><text x="257" y="105">cycle time?</text>
+<text x="525" y="175">Output</text><text x="117" y="278">AGV · 90 m/min</text>
+<text x="349" y="248">3 × 2 m</text></g></g></svg>

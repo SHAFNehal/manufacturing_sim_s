@@ -157,7 +157,20 @@ def assess(run, targets, costs=None):
     return dict(score=score, possible=possible, eligible=allowed, criteria=rows)
 
 
-def export_report(run, path, *, costs=None, ideal_cycles=None, targets=()):
+def _analysis_html(analysis):
+    blocks = ["<h2>AI interpretation</h2>"]
+    if "error" in analysis:
+        return blocks[0] + f"<p>{escape(analysis['error'])}</p>"
+    blocks.append(f"<p>{escape(analysis['scope'])}</p>")
+    for section in analysis["sections"]:
+        refs = " · ".join(escape(f"{ref['label']} = {ref['value']}") for ref in section["evidence"])
+        blocks.append(f"<div style='break-inside:avoid;overflow-wrap:anywhere'>"
+                      f"<h3>{escape(section['title'])}</h3><p>{escape(section['text'])}</p>"
+                      f"<small>Simulation evidence · {refs}</small></div>")
+    return "".join(blocks)
+
+
+def export_report(run, path, *, costs=None, ideal_cycles=None, targets=(), analyst=None):
     """Write a printable, dependency-free report with evidence for each grade."""
     from .dashboard import write_page
     targets = list(targets)
@@ -173,6 +186,12 @@ def export_report(run, path, *, costs=None, ideal_cycles=None, targets=()):
         blocks.append(f"<h2>Assessment · {grade['score']:g} / {grade['possible']:g}</h2>")
         if not grade["eligible"]:
             blocks.append("<p>A required constraint failed.</p>")
+    analysis = getattr(run, "ai_analysis", None) if costs is None else None
+    if analyst is not None:
+        from .ai.analyst import interpret, metrics
+        analysis = interpret(metrics(run, costs=costs), analyst)
+    if analysis:
+        blocks.append(_analysis_html(analysis))
     stream = value_stream(run)
     if not stream.empty:
         routes = []
@@ -207,4 +226,6 @@ def export_report(run, path, *, costs=None, ideal_cycles=None, targets=()):
         if not frame.empty:
             blocks.append(f"<h2>{name}</h2><div class='scroll'>" + frame.to_html(
                 index=False, border=0, na_rep="—", float_format=lambda v: f"{v:,.4g}") + "</div>")
+    for label, value in getattr(run, "custom_metrics", {}).items():
+        blocks.append(f"<h2>{escape(label)}</h2><p>{value:,.5g}</p>")
     return write_page(path, run.scenario_name, "".join(blocks))

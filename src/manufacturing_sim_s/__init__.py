@@ -59,7 +59,7 @@ from .routing import (
 )
 from .spatial import NavGraph
 
-__version__ = "1.0.0"
+__version__ = "2.1.0"
 
 __all__ = [
     "Costs", "Target", "export_comparison",

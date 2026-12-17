@@ -4,18 +4,21 @@ from __future__ import annotations
 
 from dataclasses import asdict
 from .operations import Operations
-from .policies import KanbanLoop
+from .policies import KanbanLoop, ShiftSchedule
 from typing import Any, Mapping
 
 from .components import AGV, Buffer, Forklift, Machine, Product, Sink, Source, Worker
 from .distributions import Distribution, distribution_from_config
 from .exceptions import PlantConfigurationError
+from .extensions import ToolWear
 from .plant import Plant
 from .routing import ConditionalRoute, ProbabilisticRoute, ReworkRoute, RouteDecision, ScrapRoute
 
 
 def plant_to_config(plant: Plant) -> dict[str, Any]:
     """Convert a Plant to a JSON-compatible dictionary."""
+    if getattr(plant, "extension_hooks", None):
+        raise PlantConfigurationError("Export the complete project to retain its local add-ons.")
     components = [_component_config(item) for item in plant.components]
     products = [
         {
@@ -38,7 +41,7 @@ def plant_to_config(plant: Plant) -> dict[str, Any]:
         for item in plant.connections
     ]
     return {
-        "schema_version": 2,
+        "schema_version": 3 if plant.shift_schedule or any("processing_rule" in c for c in components) else 2,
         "operations": asdict(plant.operations),
         "kanban": [[k.upstream.name, k.downstream.name, k.cards, k.name] for k in plant.kanban_loops],
         "plant": {
@@ -49,6 +52,7 @@ def plant_to_config(plant: Plant) -> dict[str, Any]:
             "clearance": plant.clearance,
             "conwip_limit": plant.conwip_limit,
             "output_dir": str(plant.output_dir),
+            **({"shift_schedule": asdict(plant.shift_schedule)} if plant.shift_schedule else {}),
         },
         "components": components,
         "products": products,
@@ -58,9 +62,12 @@ def plant_to_config(plant: Plant) -> dict[str, Any]:
 
 def plant_from_config(data: Mapping[str, Any]) -> Plant:
     """Recreate a Plant from :func:`plant_to_config` data."""
-    if data.get("schema_version") not in (1, 2):
+    if data.get("schema_version") not in (1, 2, 3):
         raise PlantConfigurationError("Unsupported or missing JSON configuration schema_version.")
-    plant = Plant(**dict(data["plant"]))
+    settings = dict(data["plant"])
+    if "shift_schedule" in settings:
+        settings["shift_schedule"] = ShiftSchedule(**settings["shift_schedule"])
+    plant = Plant(**settings)
     records = list(data.get("components", []))
     by_name: dict[str, Any] = {}
     deferred: list[tuple[Any, dict[str, Any]]] = []
@@ -140,6 +147,10 @@ def _component_config(component: Any) -> dict[str, Any]:
             or None,
         )
     elif isinstance(component, Machine):
+        if component.processing_rule is not None:
+            if type(component.processing_rule) is not ToolWear:
+                raise PlantConfigurationError(f"Cannot serialize custom processing rule on {component.name}.")
+            data["processing_rule"] = {"type": "ToolWear", "rate": component.processing_rule.rate}
         data.update(
             processing_time=component.processing_time.to_config()
             if isinstance(component.processing_time, Distribution)
@@ -174,6 +185,11 @@ def _component_from_config(record: Mapping[str, Any]) -> tuple[Any, dict[str, An
         data["arrivals"] = distribution_from_config(data["arrivals"])
         return Source(**data), references
     if kind == "Machine":
+        if "processing_rule" in data:
+            rule = data["processing_rule"]
+            if not isinstance(rule, dict) or set(rule) != {"type", "rate"} or rule["type"] != "ToolWear":
+                raise PlantConfigurationError("Unknown or malformed processing rule.")
+            data["processing_rule"] = ToolWear(rule["rate"])
         references["workers"] = data.pop("workers", [])
         if data.get("processing_time"):
             data["processing_time"] = distribution_from_config(data["processing_time"])

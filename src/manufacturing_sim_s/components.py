@@ -9,6 +9,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 from .distributions import Constant, Distribution, as_distribution
 from .exceptions import PlantConfigurationError
+from .extensions import ProcessingTimeRule
 from .policies import VALID_QUEUE_DISCIPLINES, FailureProfile, ShiftSchedule
 
 
@@ -189,6 +190,7 @@ class Machine(PhysicalComponent):
     failure_profile: FailureProfile | None = None
     shift_schedule: ShiftSchedule | None = None
     queue_discipline: str = "FIFO"
+    processing_rule: ProcessingTimeRule | None = field(default=None, kw_only=True)
 
     def __post_init__(self) -> None:
         super().__post_init__()

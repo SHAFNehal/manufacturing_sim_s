@@ -232,7 +232,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>__TITLE__ — Manufacturing Simulator v1.0 Viewer</title>
+<title>__TITLE__ — Manufacturing Simulator v2.1 Viewer</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -995,7 +995,7 @@ function draw() {
 
     ctx.fillStyle = style.bg;
     ctx.strokeStyle = (selectedName === c.name) ? T.text : style.bd;
-    ctx.lineWidth = (selectedName === c.name) ? 2.5 : 1.5;
+    ctx.lineWidth = 1.5;
     ctx.fillRect(sx, sy, sw, sh);
     ctx.strokeRect(sx, sy, sw, sh);
 
@@ -1004,10 +1004,6 @@ function draw() {
       ctx.lineWidth = 3;
       ctx.strokeRect(sx-5, sy-5, sw+10, sh+10);
     }
-    // Top flat accent bar
-    ctx.fillStyle = style.bd;
-    ctx.fillRect(sx, sy, sw, Math.max(3, Math.min(5, sh * 0.12)));
-
     // Label
     ctx.fillStyle = T.text;
     ctx.font = `600 ${Math.max(10, Math.min(14, cam.scale * 1.8))}px sans-serif`;

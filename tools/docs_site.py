@@ -20,9 +20,14 @@ def on_files(files, config):
             files.append(File.generated(config, source.relative_to(ROOT).as_posix(),
                                         abs_src_path=str(source)))
 
+    files.append(File.generated(config, "assets/sketch.svg",
+                                abs_src_path=str(ROOT / "src/manufacturing_sim_s/ai/web/sketch.svg")))
     build_line = run_path(str(ROOT / "examples/custom_layout.py"))["build"]
     line = build_line().run(duration=3600, seed=42)
     files.append(File.generated(config, "demo/assembly.html", content=render_viewer(line)))
+    build_factory = run_path(str(ROOT / "examples/smart_factory_v1.py"))["build"]
+    factory = build_factory().run(duration=3600, warm_up=300, seed=42)
+    files.append(File.generated(config, "demo/factory.html", content=render_viewer(factory)))
     build_study = run_path(str(ROOT / "examples/operations_study.py"))["build"]
     groups = [build_study(f"{n} per cycle", n).run_replications(5, duration=600, seed=42)
               for n in (2, 4)]

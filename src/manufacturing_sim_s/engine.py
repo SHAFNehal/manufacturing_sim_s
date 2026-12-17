@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Generator, Mapping
+from copy import deepcopy
 from typing import Any
 
 import numpy as np
@@ -29,6 +30,7 @@ from .components import (
 from .distributions import Constant, Distribution, Exponential, Normal, Triangular, Uniform
 from .operations import Fleet
 from .exceptions import RoutingError, SimulationError
+from .extensions import Cycle, ProcessingTimeRule, apply_rule
 from .metrics import (
     BufferMetrics,
     MachineMetrics,
@@ -106,6 +108,8 @@ class SimulationEngine:
         self.transporter_resources: dict[AGV | Forklift, simpy.Resource] = {}
         self.machine_resources: dict[Machine, simpy.PriorityResource] = {}
         self.machine_free_slots: dict[Machine, list[int]] = {}
+        self.processing_rules: dict[tuple[Machine, int], ProcessingTimeRule] = {}
+        self.completed_cycles: dict[tuple[Machine, int], int] = {}
         self.machine_last_product: dict[Machine, list[str | None]] = {}
         self.machine_busy_ttf: dict[Machine, float] = {}
         self.machine_down: dict[Machine, bool] = {}
@@ -135,6 +139,8 @@ class SimulationEngine:
         self.rules = plant.operations
         self.fleet = Fleet(self.env, self.rules, self.metrics)
         self.rng_quality = np.random.default_rng(seed_seq.spawn(1)[0])
+        self.extensions = getattr(plant, "extension_hooks", {})
+        self.rng_extensions = np.random.default_rng(seed_seq.spawn(1)[0])
         self.batch_queues = {}
         self.held_cards = {}
         self.next_service = {}
@@ -166,6 +172,10 @@ class SimulationEngine:
                     self.env, capacity=component.capacity
                 )
                 self.machine_free_slots[component] = list(range(component.capacity))
+                if component.processing_rule is not None:
+                    for slot in range(component.capacity):
+                        self.processing_rules[component, slot] = deepcopy(component.processing_rule)
+                        self.completed_cycles[component, slot] = 0
                 self.machine_last_product[component] = [None] * component.capacity
                 self.machine_down[component] = False
                 self.machine_repaired_event[component] = self.env.event()
@@ -504,6 +514,10 @@ class SimulationEngine:
         self._queue_seq += 1
         seq = self._queue_seq
         rule = machine.queue_discipline
+        priority = self.extensions.get(("queue", machine))
+        if priority:
+            return priority(priority=part.priority, arrival=part.created_time, now=self.env.now,
+                            duration=_expected_time(machine.time_for(part.product.name))), seq
         if rule == "FIFO":
             return (0.0, seq)
         if rule == "LIFO":
@@ -651,7 +665,11 @@ class SimulationEngine:
                     if not line[1]:
                         orders.remove(line)
                 else:
-                    product = products[int(self.rng_arrivals.choice(len(products), p=probabilities))]
+                    routing = self.extensions.get(("routing", source))
+                    selection = (routing(released=source_metrics.units_released, routes=len(products),
+                                         now=self.env.now, random=self.rng_extensions.random())
+                                 if routing else self.rng_arrivals.choice(len(products), p=probabilities))
+                    product = products[int(selection)]
                 source_metrics.units_released += 1
                 source_metrics.product_mix[product.name] = (
                     source_metrics.product_mix.get(product.name, 0) + 1
@@ -1246,6 +1264,17 @@ class SimulationEngine:
             values.waiting_for_worker_time += self.env.now - worker_wait_start
 
         base_time = machine.time_for(part.product.name).sample(self.rng_processing)
+        rule = self.processing_rules.get((machine, slot_index))
+        if rule is not None:
+            cycle = Cycle(machine.name, part.product.name, slot_index,
+                          self.completed_cycles[machine, slot_index], base_time, self.env.now)
+            base_time = apply_rule(rule, cycle)
+        processing = self.extensions.get(("processing", machine))
+        changed = int(prev_product is not None and prev_product != part.product.name)
+        if processing:
+            base_time = processing(base=base_time, cycles=self.completed_cycles.get(key, 0),
+                                   now=self.env.now, slot=slot_index, changed=changed,
+                                   random=self.rng_extensions.random())
         processing_time = base_time / max(1, len(workers))
         self._set_slot_state(values, slot_index, "PROCESSING")
         start = self.env.now
@@ -1274,6 +1303,7 @@ class SimulationEngine:
         )
 
         values.cycles += 1
+        self.completed_cycles[key] = self.completed_cycles.get(key, 0) + 1
         values.processed += len(members)
         for member in members[1:]:
             member.processing_time += processing_time
@@ -1298,6 +1328,27 @@ class SimulationEngine:
             for w in workers:
                 self._schedule_home_return(w)
 
+        maintenance = self.extensions.get(("maintenance", machine))
+        if maintenance:
+            delay = maintenance(cycles=self.completed_cycles[key], now=self.env.now,
+                                slot=slot_index, changed=changed, random=self.rng_extensions.random())
+            if delay:
+                start_service = self.env.now
+                self._set_slot_state(values, slot_index, "DOWN")
+                technician = self.extensions.get(("technician", machine))
+                if technician:
+                    acquired = yield from self._acquire_resources([self.worker_resources[technician]])
+                    yield from self._move_worker_raw(technician, machine.center, loaded=False)
+                self.metrics.log(self.env.now, "maintenance", resource=machine.name, duration=delay)
+                yield self.env.timeout(delay)
+                if technician:
+                    stats = self.metrics.workers[technician.name]
+                    stats.operating_time += delay
+                    stats.active_time += delay
+                    self._release_resources(acquired)
+                values.services += 1
+                values.down_time += self.env.now - start_service
+                self._add_wait(part, "maintenance", self.env.now - start_service, machine.name)
         pending = self._inspect(part, machine)
         if pending is None:
             pending = yield from self._resolve_next_gen(part)
