@@ -1,0 +1,17 @@
+metric,value,unit
+Units Produced,48.0,units
+Scheduled Throughput,48.0,units/hour
+Elapsed Throughput,29.36195519809694,units/hour
+Average Lead Time,1374.5937499999989,seconds
+Average Waiting Time,1209.2604166666658,seconds
+Average Processing Time,135.0,seconds
+Average Transport Time,30.33333333333327,seconds
+Total Material Travel Distance,8736.0,feet
+Travel Distance per Unit,182.0,feet/unit
+Average WIP,11.211322250856679,parts
+Maximum WIP,21.0,parts
+Units Scrapped,0.0,units
+Scrap Rate,0.0,fraction
+Average Scrap System Time,0.0,seconds
+Scheduled Duration,3600.0,seconds
+Elapsed Simulation Time,5885.166666666661,seconds

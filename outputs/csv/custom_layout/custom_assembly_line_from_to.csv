@@ -1,0 +1,5 @@
+From,To,Product,Trips,Distance per Trip,Total Distance
+Receiving,Cutting,Bracket,48,38.0,1824.0
+Cutting,WIP Buffer,Bracket,48,53.0,2544.0
+WIP Buffer,Assembly,Bracket,48,53.0,2544.0
+Assembly,Shipping,Bracket,48,38.0,1824.0

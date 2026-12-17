@@ -1,0 +1,2 @@
+product,units_produced,throughput_scheduled,throughput_elapsed,average_lead_time,average_waiting_time,average_processing_time,average_transport_time,total_travel_distance,travel_distance_per_unit,average_wip,maximum_wip,units_scrapped,average_scrap_system_time
+Bracket,48,48.0,29.36195519809694,1374.5937499999989,1209.2604166666658,135.0,30.33333333333327,8736.0,182.0,11.211322250856675,21,0,0.0

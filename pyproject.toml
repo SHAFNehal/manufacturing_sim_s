@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "manufacturing-sim-s"
-version = "1.0.0"
+version = "2.1.0"
 description = "An educational manufacturing and material-handling simulation framework"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -27,6 +27,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+ai = ["jsonschema>=4.18", "httpx>=0.27,<1", "keyring>=25", "mcp>=1.12,<2"]
+desktop = ["manufacturing-sim-s[ai]", "fastapi>=0.115", "uvicorn>=0.30", "pyinstaller>=6.11"]
 rl = ["gymnasium>=1.0"]
 
 [project.urls]
@@ -35,8 +37,14 @@ Documentation = "https://SHAFNehal.github.io/manufacturing_sim_s/"
 Source = "https://github.com/SHAFNehal/manufacturing_sim_s"
 Issues = "https://github.com/SHAFNehal/manufacturing_sim_s/issues"
 
+[project.scripts]
+manufacturing-sim-s = "manufacturing_sim_s.ai.cli:main"
+
 [dependency-groups]
 dev = [
+  "manufacturing-sim-s[ai]",
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
   "pytest>=8.0",
   "mkdocs>=1.6",
   "nbclient>=0.10",

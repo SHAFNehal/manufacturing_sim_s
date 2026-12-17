@@ -1,5 +1,5 @@
 site_name: Manufacturing Simulator (Small)
-site_description: Build a factory in Python, replay material flows and compare production decisions with 15 hands-on labs.
+site_description: Build a factory in Python, replay material flows and compare production decisions with 23 hands-on labs.
 site_url: https://SHAFNehal.github.io/manufacturing_sim_s/
 repo_url: https://github.com/SHAFNehal/manufacturing_sim_s
 use_directory_urls: false
@@ -11,6 +11,9 @@ theme:
 nav:
   - Home: index.md
   - Documentation:
+      - Desktop and AI: assistant.md
+      - AI projects in Python: ai-projects.md
+      - Local add-ons: addons.md
       - Getting started: getting-started.md
       - Layout tutorials: tutorials/index.md
       - Build an assembly line: tutorials/first-layout.md
@@ -21,8 +24,9 @@ nav:
   - Examples:
       - Example gallery: examples.md
       - Operations study: operations-study.md
+      - Review a plant draft: plant-drafts.md
   - Course labs:
-      - All 15 labs: labs.md
+      - All 23 labs: labs.md
       - Student guide: student-guide.md
       - Instructor guide: instructor-guide.md
   - API reference: api-reference.md

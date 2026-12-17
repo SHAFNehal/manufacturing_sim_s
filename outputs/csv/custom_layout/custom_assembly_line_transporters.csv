@@ -1,0 +1,2 @@
+transporter,traffic_wait,battery_fraction,charges,charging_time,charge_wait,empty_travel_distance,loaded_travel_distance,total_travel_distance,travel_time,active_motion_utilization,reserved_utilization
+AGV 1,0.0,0.6090000000000036,0,0.0,0.0,10814.0,8736.0,19550.0,3258.333333333338,0.5536518365381906,0.553651836538189

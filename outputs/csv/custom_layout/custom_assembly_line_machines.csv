@@ -1,0 +1,3 @@
+machine,capacity,processing_time,setup_time,down_time,off_shift_time,blocked_time,starved_time,waiting_for_worker_time,idle_time,scheduled_utilization,elapsed_utilization,average_queue_length,maximum_queue_length,average_queue_waiting_time
+Cutting,1,2639.9999999999995,0.0,0.0,0.0,1880.1666666666645,378.3333333333334,0.0,986.6666666666633,0.7333333333333332,0.44858542663759204,3.0508623375152255,11,374.05902777777766
+Assembly,1,3840.0,0.0,0.0,0.0,0.0,1356.5,0.0,688.6666666666606,1.0666666666666667,0.6524878932910432,0.0,0,0.0
