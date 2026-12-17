@@ -4,6 +4,8 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- Desktop replays and project exports use the current viewer for saved runs. The original replay files stay intact. Docked vehicles now clear station labels even when coordinates are rounded.
+
 - Added the [roller factory example](examples/roller_factory.py) with three feeder lines, manual tasks, shared material handling and an inventory policy comparison.
 - Fixed a deadlock when an input leaving a buffer reserved a combiner before the full recipe arrived.
 
