@@ -27,7 +27,7 @@ Manual carrying:
 ```python
 from manufacturing_sim_s import Worker
 
-handler = Worker("Material Handler", (5, 5), speed=4, skills=["transport"])
+handler = Worker("Material Handler", (10, 31), speed=4, skills=["transport"])
 plant.add(handler)
 plant.connect(receiving, cutting, worker=handler)
 ```
@@ -37,7 +37,7 @@ Forklift movement:
 ```python
 from manufacturing_sim_s import Forklift, Worker
 
-driver = Worker("Forklift Driver", (5, 5), skills=["transport"])
+driver = Worker("Forklift Driver", (10, 31), skills=["transport"])
 lift = Forklift("Forklift 1", (10, 5), speed=8)
 plant.add(driver, lift)
 plant.connect(receiving, cutting, worker=driver, transporter=lift)
@@ -46,7 +46,7 @@ plant.connect(receiving, cutting, worker=driver, transporter=lift)
 Autonomous AGV movement:
 
 ```python
-agv = AGV("AGV 1", (5, 5), speed=6)
+agv = AGV("AGV 1", (10, 31), speed=6)
 plant.add(agv)
 plant.connect(receiving, cutting, transporter=agv)
 ```
@@ -65,7 +65,7 @@ Transport and machine operation are separate assignments:
 operator = Worker("Cutter Operator", (28, 20), skills=["cutting"])
 cutting = Machine(
     "Cutting",
-    (30, 25),
+    (44, 44),
     12,
     10,
     processing_time=55,
@@ -80,18 +80,18 @@ The operator is occupied for the full operation. If the same Worker also handles
 ## Add products with different processing times
 
 ```python
-multi_plant = Plant("Mixed Product Line", 145, 60)
-multi_receiving = Source("Receiving", (5, 25), 10, 10, arrivals=75)
+multi_plant = Plant("Mixed Product Line", 100, 64)
+multi_receiving = Source("Receiving", (7, 44), 10, 10, arrivals=75)
 multi_cutting = Machine(
     "Cutting",
-    (30, 25),
+    (44, 44),
     12,
     10,
     processing_times={"Bracket": 55, "Plate": 85},
 )
-multi_assembly = Machine("Assembly", (84, 25), 12, 10, processing_time=80)
-multi_shipping = Sink("Shipping", (120, 25), 10, 10)
-multi_agv = AGV("AGV 1", (5, 5))
+multi_assembly = Machine("Assembly", (44, 10), 12, 10, processing_time=80)
+multi_shipping = Sink("Shipping", (7, 10), 10, 10)
+multi_agv = AGV("AGV 1", (10, 31))
 
 bracket = Product(
     "Bracket",

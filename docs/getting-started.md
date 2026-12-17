@@ -4,6 +4,8 @@ description: Run a 20-part manufacturing model, export a browser replay and see 
 
 # Getting started
 
+Prefer a browser walkthrough? [Try the guided example](assistant.md#try-a-guided-example) with a prepared sketch. For a connected assistant, see [MCP setup](assistant.md#connect-an-ai-assistant). The following exercise uses the Python library directly.
+
 A bracket arrives every 30 seconds. Cutting takes 45 seconds. When will the last bracket reach shipping? Run the model below, then change one number to see when the queue starts to shrink.
 
 To see a larger line first, [open the assembly replay](demo/assembly.html) in your browser. For a guided notebook, [download Lab 1](labs/student/Lab_01_Introduction_to_SimPy.ipynb).
@@ -24,6 +26,8 @@ If you already have a uv project, add the library there with this command.
 ```sh
 uv add "manufacturing-sim-s @ git+https://github.com/SHAFNehal/manufacturing_sim_s.git"
 ```
+
+For the [AI project workflow](ai-projects.md), install the `ai` extra with `uv sync --extra ai`. The `desktop` extra includes `ai`.
 
 ## Build a three-station line
 

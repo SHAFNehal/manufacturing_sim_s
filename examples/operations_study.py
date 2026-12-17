@@ -19,7 +19,7 @@ def build(name, batch_size):
     source = Source("Stores", (5, 18), 12, 10)
     oven = Machine("Oven", (44, 16), 15, 14, processing_time=Uniform(24, 32),
                    queue_discipline="PRIORITY")
-    sink = Sink("Dispatch", (88, 18), 14, 10)
+    sink = Sink("Dispatch", (74, 32), 14, 10)
     inbound = AGV("Feed", (6, 5), speed=12)
     outbound = AGV("Ship", (44, 5), speed=12)
     plant.add(source, oven, sink, inbound, outbound, Product("Plate", [source, oven, sink]),

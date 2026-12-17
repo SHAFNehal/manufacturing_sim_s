@@ -1,5 +1,7 @@
 # API Reference
 
+For the optional `manufacturing_sim_s.ai` package, see [AI projects in Python](ai-projects.md), [draft fields](plant-drafts.md#draft-format) and [extension rules](addons.md).
+
 See the [operations study](operations-study.md) for complete examples, fleet defaults, cost assumptions and assessment formulas.
 
 All names below are importable directly from `manufacturing_sim_s`. Times are seconds, distances are feet, and speeds are feet per second.
@@ -235,7 +237,7 @@ value = choiceParam.sample()
 ## `Combiner`
 
 ```python
-Combiner(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', processing_time: 'Distribution | float | None' = None, processing_times: 'Mapping[str, Distribution | float] | None' = None, worker: 'Worker | Sequence[Worker] | ResourcePool | None' = None, required_skill: 'str | None' = None, capacity: 'int' = 1, setup_times: 'Mapping[tuple[str, str], Distribution | float] | None' = None, setup_worker: 'Worker | None' = None, failure_profile: 'FailureProfile | None' = None, shift_schedule: 'ShiftSchedule | None' = None, queue_discipline: 'str' = 'FIFO', recipe: 'Mapping[Any, int]' = <factory>, output_product: 'Any' = None) -> None
+Combiner(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', processing_time: 'Distribution | float | None' = None, processing_times: 'Mapping[str, Distribution | float] | None' = None, worker: 'Worker | Sequence[Worker] | ResourcePool | None' = None, required_skill: 'str | None' = None, capacity: 'int' = 1, setup_times: 'Mapping[tuple[str, str], Distribution | float] | None' = None, setup_worker: 'Worker | None' = None, failure_profile: 'FailureProfile | None' = None, shift_schedule: 'ShiftSchedule | None' = None, queue_discipline: 'str' = 'FIFO', recipe: 'Mapping[Any, int]' = <factory>, output_product: 'Any' = None, *, processing_rule: 'ProcessingTimeRule | None' = None) -> None
 ```
 
 An assembly/kitting station that combines required input Parts into one output Product.
@@ -755,7 +757,7 @@ except LayoutError as error:
 ## `Machine`
 
 ```python
-Machine(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', processing_time: 'Distribution | float | None' = None, processing_times: 'Mapping[str, Distribution | float] | None' = None, worker: 'Worker | Sequence[Worker] | ResourcePool | None' = None, required_skill: 'str | None' = None, capacity: 'int' = 1, setup_times: 'Mapping[tuple[str, str], Distribution | float] | None' = None, setup_worker: 'Worker | None' = None, failure_profile: 'FailureProfile | None' = None, shift_schedule: 'ShiftSchedule | None' = None, queue_discipline: 'str' = 'FIFO') -> None
+Machine(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', processing_time: 'Distribution | float | None' = None, processing_times: 'Mapping[str, Distribution | float] | None' = None, worker: 'Worker | Sequence[Worker] | ResourcePool | None' = None, required_skill: 'str | None' = None, capacity: 'int' = 1, setup_times: 'Mapping[tuple[str, str], Distribution | float] | None' = None, setup_worker: 'Worker | None' = None, failure_profile: 'FailureProfile | None' = None, shift_schedule: 'ShiftSchedule | None' = None, queue_discipline: 'str' = 'FIFO', *, processing_rule: 'ProcessingTimeRule | None' = None) -> None
 ```
 
 A processing resource with an automatically managed input queue.
@@ -1646,7 +1648,7 @@ value = decision.destinations()
 ## `Separator`
 
 ```python
-Separator(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', processing_time: 'Distribution | float | None' = None, processing_times: 'Mapping[str, Distribution | float] | None' = None, worker: 'Worker | Sequence[Worker] | ResourcePool | None' = None, required_skill: 'str | None' = None, capacity: 'int' = 1, setup_times: 'Mapping[tuple[str, str], Distribution | float] | None' = None, setup_worker: 'Worker | None' = None, failure_profile: 'FailureProfile | None' = None, shift_schedule: 'ShiftSchedule | None' = None, queue_discipline: 'str' = 'FIFO', outputs: 'Sequence[Any] | int' = 2) -> None
+Separator(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', processing_time: 'Distribution | float | None' = None, processing_times: 'Mapping[str, Distribution | float] | None' = None, worker: 'Worker | Sequence[Worker] | ResourcePool | None' = None, required_skill: 'str | None' = None, capacity: 'int' = 1, setup_times: 'Mapping[tuple[str, str], Distribution | float] | None' = None, setup_worker: 'Worker | None' = None, failure_profile: 'FailureProfile | None' = None, shift_schedule: 'ShiftSchedule | None' = None, queue_discipline: 'str' = 'FIFO', outputs: 'Sequence[Any] | int' = 2, *, processing_rule: 'ProcessingTimeRule | None' = None) -> None
 ```
 
 An unpacking/splitting station that splits one incoming Part into multiple outgoing Parts.
@@ -1945,7 +1947,7 @@ result.export_instructor_results("expected.json")
 
 ### `SimulationResult.export_report(self, path='outputs/report.html', **kwargs)`
 
-*Method.* Write a printable HTML report. Optional keywords are costs, ideal_cycles and targets.
+*Method.* Write a printable HTML report. Optional keywords are costs, ideal_cycles, targets and analyst. With the ai extra installed, pass a saved profile name or an Assistant as analyst to send metrics for interpretation.
 
 **Example**
 

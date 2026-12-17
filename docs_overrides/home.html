@@ -1,9 +1,9 @@
 <div class="wrap hero">
 <div class="intro">
-<div class="eyebrow"><i></i> Open-source Python library</div>
+<div class="eyebrow"><i></i> Manufacturing Simulator (Small) · v2.1</div>
 {{ page.content|replace("factory floor.", "<em>factory floor.</em>") }}
 <div class="actions">
-<a class="primary" href="{{ 'getting-started.html'|url }}">Get started {{ icon('arrow',18) }}</a>
+<a class="primary" href="{{ 'assistant.html'|url }}">Try the app {{ icon('arrow',18) }}</a>
 <a class="secondary" href="{{ 'demo/assembly.html'|url }}">{{ icon('play',19) }} Watch replay</a>
 </div>
 </div>
@@ -11,9 +11,9 @@
 </div>
 <div class="paths"><div class="wrap">
 {% for symbol,title,description,href in [
-('layout','Build a layout','Place machines, plan clearances and connect stations with an AGV.','tutorials/first-layout.html'),
-('chart','Compare designs','Replay two batch sizes side by side and compare results across five runs.','demo/batches.html'),
-('learn','Explore 15 labs','Download Python notebooks for self-study or classroom experiments.','labs.html')] %}
+('layout','Download the application','Open a local workspace and try a prepared factory sketch.','assistant.html#download-the-application'),
+('chart','Connect an AI assistant','Build a model through conversation using the MCP server.','assistant.html#connect-an-ai-assistant'),
+('learn','Install the Python library','Create layouts and explore 23 manufacturing labs.','getting-started.html')] %}
 <a class="path" href="{{ href|url }}"><div class="glyph">{{ icon(symbol,24) }}</div>
 <div><h2>{{ title }} {{ icon('arrow',18) }}</h2><p>{{ description }}</p></div></a>
 {% endfor %}
@@ -21,7 +21,7 @@
 <section class="wrap study">
 <div><div class="eyebrow">Try an experiment</div>
 <h2>What if assembly ran faster?</h2>
-<p>A bracket arrives every 75 seconds. Change the assembly time and see how long parts spend in the plant, including travel and waiting.</p>
+<p>A bracket enters the U-shaped line every 75 seconds. Change the assembly time and see how long parts spend in the plant, including travel and waiting.</p>
 <p>The line accepts work for one hour, then finishes the remaining parts. All 48 ship in each run. Look at lead time to see the difference.</p>
 <a class="link" href="{{ 'tutorials/run-analyze-redesign.html'|url }}">Learn how to compare runs {{ icon('arrow',16) }}</a>
 </div>

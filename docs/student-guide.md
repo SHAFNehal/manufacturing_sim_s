@@ -63,3 +63,16 @@ Run each notebook from the top using the repository environment. The model is in
 Find the HTML files in `outputs/animations/`. Open them locally in a browser. In **Explore run**, choose a product and part, press **Next** to pause at the next event, and click the machine state strip to seek. The heatmap shows vehicle distance over the recorded run. Use the transport table to quantify delays.
 
 Check `result.stalls` before drawing conclusions. A strict minimum batch can leave units waiting after arrivals stop. Compare `result.little_law()["expected_wip"]` with measured average WIP. The calculation includes unfinished residence up to the end of observation. A successful check alone cannot establish that every order shipped.
+
+## AI and local extensions
+
+Use a fresh local kernel from `uv sync --extra ai`. Start with the [desktop guide](assistant.md). The examples use prepared responses and temporary projects. No API key is required. Submit the baseline, one controlled change and a conclusion supported by the measured difference.
+
+- [16 Guided Simulation](labs/student/Lab_16_Guided_Simulation.ipynb)
+- [17 Sketch Review](labs/student/Lab_17_Sketch_Review.ipynb)
+- [18 Model Providers](labs/student/Lab_18_Model_Providers.ipynb)
+- [19 Evidence](labs/student/Lab_19_Evidence.ipynb)
+- [20 Optimization](labs/student/Lab_20_Optimization.ipynb)
+- [21 Extension](labs/student/Lab_21_Extension.ipynb)
+- [22 Equipment Rule](labs/student/Lab_22_Equipment_Rule.ipynb)
+- [23 Reusable Addons](labs/student/Lab_23_Reusable_Addons.ipynb)

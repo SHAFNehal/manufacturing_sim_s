@@ -1,12 +1,12 @@
 ---
-description: Download 15 standalone Jupyter notebooks for production planning, simulation and manufacturing systems.
+description: Download 23 standalone Jupyter notebooks for production planning, simulation and manufacturing systems.
 ---
 
 # Course labs
 
 Start with a single machine or jump to a production decision. Each title downloads a student notebook with a runnable model, an experiment and a question to answer.
 
-Open the file in Jupyter or upload it to [Google Colab](https://colab.research.google.com/). Run the cells in order. The first cell checks for the simulator and installs it if needed. For local setup, follow [Getting started](getting-started.md).
+Open the file in Jupyter or upload it to [Google Colab](https://colab.research.google.com/). Run the cells in order. Labs 1–15 check for the simulator at startup. Labs 16–23 use a local kernel with the AI extra installed. For local setup, follow [Getting started](getting-started.md).
 
 
 ## Foundations
@@ -52,3 +52,16 @@ Open the file in Jupyter or upload it to [Google Colab](https://colab.research.g
 ## Teaching with the labs
 
 The [student guide](student-guide.md) describes what to submit. The [instructor guide](instructor-guide.md) covers reference results, grading and notebook regeneration. Labs 13–15 use the [operations study](operations-study.md) with a shared starting seed of 4380.
+
+## AI and local extensions
+
+Use a fresh local kernel from `uv sync --extra ai`. Start with the [desktop guide](assistant.md). The examples use prepared responses and temporary projects. No API key is required. Submit the baseline, one controlled change and a conclusion supported by the measured difference.
+
+- [16 Guided Simulation](labs/student/Lab_16_Guided_Simulation.ipynb)
+- [17 Sketch Review](labs/student/Lab_17_Sketch_Review.ipynb)
+- [18 Model Providers](labs/student/Lab_18_Model_Providers.ipynb)
+- [19 Evidence](labs/student/Lab_19_Evidence.ipynb)
+- [20 Optimization](labs/student/Lab_20_Optimization.ipynb)
+- [21 Extension](labs/student/Lab_21_Extension.ipynb)
+- [22 Equipment Rule](labs/student/Lab_22_Equipment_Rule.ipynb)
+- [23 Reusable Addons](labs/student/Lab_23_Reusable_Addons.ipynb)

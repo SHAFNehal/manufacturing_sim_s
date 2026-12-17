@@ -15,9 +15,9 @@ Prepare this information for your facility:
 
 | Input | Example |
 |---|---|
-| Plant boundary | 145 ft × 60 ft |
+| Plant boundary | 100 ft × 64 ft |
 | Component footprints | Cutting: 12 ft × 10 ft |
-| Bottom-left coordinates | Cutting: `(30, 25)` |
+| Bottom-left coordinates | Cutting: `(44, 44)` |
 | Product process sequence | Receiving → Cutting → Buffer → Assembly → Shipping |
 | Arrival and process times | 75 seconds between parts; 55 seconds at Cutting |
 | Handling method by segment | AGV for all four moves |

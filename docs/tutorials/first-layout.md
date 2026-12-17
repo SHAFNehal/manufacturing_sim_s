@@ -1,6 +1,6 @@
 # Create a Complete Layout
 
-This tutorial builds a small assembly line from a blank Python file. The line receives brackets, cuts them, holds finite WIP, assembles them, and sends completed units to Shipping.
+This tutorial builds a U-shaped assembly line from a blank Python file. The line receives brackets, cuts them, holds finite WIP, assembles them, and sends completed units to Shipping.
 
 ## 1. Create the plant and footprints
 
@@ -9,17 +9,17 @@ from manufacturing_sim_s import AGV, Buffer, Machine, Plant, Product, Sink, Sour
 
 plant = Plant(
     "Custom Assembly Line",
-    width=145,
-    height=60,
+    width=100,
+    height=64,
     distance_method="manhattan",
     clearance=6,
 )
 
-receiving = Source("Receiving", (5, 25), 10, 10, arrivals=75)
-cutting = Machine("Cutting", (30, 25), 12, 10, processing_time=55)
-wip = Buffer("WIP Buffer", (58, 23), 10, 14, capacity=8)
-assembly = Machine("Assembly", (84, 25), 12, 10, processing_time=80)
-shipping = Sink("Shipping", (120, 25), 10, 10)
+receiving = Source("Receiving", (7, 44), 10, 10, arrivals=75)
+cutting = Machine("Cutting", (44, 44), 12, 10, processing_time=55)
+wip = Buffer("WIP Buffer", (81, 25), 10, 14, capacity=8)
+assembly = Machine("Assembly", (44, 10), 12, 10, processing_time=80)
+shipping = Sink("Shipping", (7, 10), 10, 10)
 ```
 
 Every tuple is the component's bottom-left `(x, y)` coordinate. The next two numbers are width and depth. `arrivals=75` means one Part is scheduled every 75 seconds; Machine processing times are also seconds.
@@ -27,7 +27,7 @@ Every tuple is the component's bottom-left `(x, y)` coordinate. The next two num
 ## 2. Define the process and movement
 
 ```python
-agv = AGV("AGV 1", (5, 5), speed=6)
+agv = AGV("AGV 1", (10, 31), speed=6)
 
 bracket = Product(
     "Bracket",
@@ -68,7 +68,7 @@ print(result.transporter_metrics)
 
 The 3,600-second duration is the arrival window. Sources stop releasing Parts at that point, then the model drains remaining WIP. A unit counts as produced only when it reaches Shipping.
 
-The reference run ships 48 brackets with a mean lead time of 17.1 minutes. [Watch the recorded run](../demo/assembly.html) or [download the complete model](../examples/custom_layout.py). To run the same file from the repository root, use the following command.
+The reference run ships 48 brackets with a mean lead time of 22.9 minutes. [Watch the recorded run](../demo/assembly.html) or [download the complete model](../examples/custom_layout.py). To run the same file from the repository root, use the following command.
 
 ```powershell
 uv run python examples/custom_layout.py

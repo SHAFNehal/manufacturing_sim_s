@@ -37,10 +37,9 @@ Legends are centered above the axes in a single row so they do not cover the plo
 redesign = plant.copy()
 redesign.name = "Compact Assembly Line"
 
-redesign.move(cutting, (21, 25))
-redesign.move(wip, (39, 23))
-redesign.move(assembly, (55, 25))
-redesign.move(shipping, (73, 25))
+redesign.move(cutting, (30, 44))
+redesign.move(wip, (55, 25))
+redesign.move(assembly, (30, 10))
 
 print(redesign.validate())
 redesign.visualize(product="Bracket")
@@ -86,7 +85,7 @@ print(trial.units_produced, round(trial.average_lead_time / 60, 1))
 print(compare(baseline, trial).export_html("outputs/animations/cycle_times.html"))
 ```
 
-Both designs ship 48 brackets. Mean lead time falls from 17.1 to 10.1 minutes. This comparison measures one deterministic change. If timing varies, compare multiple runs before committing to a redesign.
+Both designs ship 48 brackets. Mean lead time falls from 22.9 to 15.6 minutes. This comparison measures one deterministic change. If timing varies, compare multiple runs before committing to a redesign.
 
 ## Account for randomness
 

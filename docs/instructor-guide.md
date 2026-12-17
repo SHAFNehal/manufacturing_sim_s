@@ -39,10 +39,11 @@ The Lab 15 model rubric awards six points for at least 14 shipments and four for
 
 ## Rebuild and check the course
 
-Edit the notebook sources in `tools/generate_labs.py`. Labs 13–15 embed the factory builder from `examples/operations_study.py`. Regenerate after editing that example. The first command rewrites generated notebooks and clears their outputs. Save any student work separately first.
+Edit Labs 1–15 in `tools/generate_labs.py` and Labs 16–23 in `tools/generate_ai_labs.py`. Labs 13–15 embed the factory builder from `examples/operations_study.py`. Regenerate after editing that example. Both notebook generators rewrite their own sets and clear outputs. Save any student work separately first.
 
 ```sh
 uv run python tools/generate_labs.py
+uv run --extra ai python tools/generate_ai_labs.py
 uv run python tools/generate_expected_results.py
 uv run python tools/generate_api_reference.py
 uv run python tools/verify_notebooks.py
@@ -50,4 +51,19 @@ uv run python tools/verify_notebooks.py --instructor
 uv run mkdocs build --strict
 ```
 
-The measurement script runs the reference models and writes one JSON key per lab. Labs 7 and 8 retain a 20% teaching tolerance on headline values. The other keys store fixed-seed reference values. Compare floating-point results with rounding tolerance. The `study_evidence` field in Labs 13–15 records order, fleet or economic checks. Lab 15 also stores both replication summaries. Scenario intervals in the dashboard and paired differences in the notebook answer different questions.
+For Labs 1–15, the measurement script runs the reference models and writes one JSON key per lab. Labs 7 and 8 retain a 20% teaching tolerance on headline values. The other keys store fixed-seed reference values. Compare floating-point results with rounding tolerance. The `study_evidence` field in Labs 13–15 records order, fleet or economic checks. Lab 15 also stores both replication summaries. Scenario intervals in the dashboard and paired differences in the notebook answer different questions.
+
+## AI and local extensions
+
+Use a fresh local kernel from `uv sync --extra ai`. Start with the [desktop guide](assistant.md). The examples use prepared responses and temporary projects. No API key is required. Grade the baseline, one controlled change and the conclusion supported by the measured difference. Labs 16–23 use seed 42 for the reference run. Check the final assertions in each instructor notebook.
+
+Regenerate these notebooks with `python tools/generate_ai_labs.py`. The final cells check the reference results and explain how to interpret them. Instructor files are in the local repository.
+
+- `Lab_16_Guided_Simulation.ipynb`
+- `Lab_17_Sketch_Review.ipynb`
+- `Lab_18_Model_Providers.ipynb`
+- `Lab_19_Evidence.ipynb`
+- `Lab_20_Optimization.ipynb`
+- `Lab_21_Extension.ipynb`
+- `Lab_22_Equipment_Rule.ipynb`
+- `Lab_23_Reusable_Addons.ipynb`

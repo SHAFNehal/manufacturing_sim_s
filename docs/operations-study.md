@@ -2,7 +2,7 @@
 
 [Preview the batch comparison](demo/batches.html) or [download the script](examples/operations_study.py). Run `uv run python examples/operations_study.py` from the repository root. Open the three files under `outputs/animations/` in a browser. They work offline. No server is required.
 
-- **operations.html** replays a 16-unit order book on a line with two AGVs. Expand **Explore run**, select a product and a part, then press **Next** to pause and advance one distinct event time. Click the machine state strip to seek. The history lists the selected part's entire journey. The teal ring follows it while it is in the plant.
+- **operations.html** replays a 16-unit order book with two AGVs. Feed moves plates east from Stores to the oven. Ship takes them northeast to Dispatch. Both designs use the same floor plan. Expand **Explore run**, select a product and a part, then press **Next** to pause and advance one distinct event time. Click the machine state strip to seek. The history lists the selected part's entire journey. The teal ring follows it while it is in the plant.
 - **comparison.html** compares ovens running two or four units per cycle over five seeds, 42–46. Both replays show seed 42 on a common clock. Look for a difference in lead time even when both plants ship the same number of units.
 - **report.html** shows the four-unit design for seed 42. It includes a ten-point assessment, order fulfillment, OEE, costs, machine evidence, Little’s Law and waste indicators. Use the browser's print command to save a PDF.
 
