@@ -4,6 +4,41 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- Added the [roller factory example](examples/roller_factory.py) with three feeder lines, manual tasks, shared material handling and an inventory policy comparison.
+- Fixed a deadlock when an input leaving a buffer reserved a combiner before the full recipe arrived.
+
+## [2.1.0] - 2026-12-17
+
+### Added
+
+- [Optional AI interpretation](docs/assistant.md#interpret-the-results) for desktop, Python, terminal and MCP runs. The results page and printable report show an executive summary, possible causes, improvements, financial implications and suggested experiments with cited metrics.
+- The analyst uses a selected local or commercial model. Analysis starts only on request. Completed project runs remain available if the model fails or the analysis is cancelled.
+- Python users can request a report for an existing simulation with `result.export_report(analyst="default")` using a saved profile.
+
+## [2.0.0] - 2026-12-16
+
+Version 2.0 adds a desktop workflow and optional AI assistance. The simulator, desktop app and AI tools are free under the MIT license. Commercial model providers may charge for usage.
+
+### Added
+
+- A [local browser application](docs/assistant.md) with a prepared offline example, drawing upload, conversational corrections, layout review, approval, cancellable runs, replays and printable reports.
+- Optional `ai` and `desktop` installation extras, local provider profiles, a terminal assistant and a stdio MCP server. Adapters support Ollama, OpenAI, Anthropic, Gemini and OpenAI-compatible endpoints.
+- [Plant drafts](docs/plant-drafts.md) with stable IDs, source tracking, missing-input questions, scale calibration and conversion between supported length and time units.
+- [Project workflows](docs/ai-projects.md) for evidence-based questions, matched comparisons, bounded design searches and independent verification of feasible choices.
+- [Local add-ons](docs/addons.md) with numeric rules, tests, content hashes and explicit local trust. Project copies can be promoted to a personal library. The simulator interprets a restricted expression language.
+- macOS and Windows build workflows, a packaged worker self-test and a browser check. The macOS development image was verified locally. Windows installation and live provider testing remain open.
+- [Labs 16–23](docs/student-guide.md#ai-and-local-extensions) with student and instructor notebooks that run without provider credentials.
+
+### Compatibility and data handling
+
+- Plant configurations with a plant shift calendar or a built-in tool wear rule use schema version 3. The loader also reads versions 1 and 2. Use project export to carry local add-ons.
+- The offline profile restricts direct requests to loopback addresses. Remote inference requires explicit configuration. Drawing and conversation history are optional in project exports.
+- Standalone HTML replays, reports and comparisons embed the project logo. Comparisons display it once above the replay panels. Station boxes now have a single uniform border.
+
+### Operations and teaching
+
+- The desktop sample sketch and its prepared model place the output dock northeast of the mill.
+- The assembly tutorial and replay now follow a U-shaped line. The gallery adds a smart factory replay with parallel cells and marked aisles. The batch comparison and Labs 13–15 share an offset dispatch dock.
 - Added orders, stock replenishment, batch processing, preventive maintenance and inspection.
 - Enabled full-path traffic reservations and AGV charging by default for existing and new plants. Check prior baselines for timing changes.
 - Added replay analytics, synchronized comparisons, costs, OEE, finite-window WIP checks and printable assessments.

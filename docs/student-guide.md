@@ -1,58 +1,67 @@
-# Student Guide
+---
+description: Set up a course notebook, check your plant, compare experiments and prepare a submission with measured evidence.
+---
+
+# Student guide
+
+Use the [course catalog](labs.md) to choose a lab. Start with the question in the notebook. Predict what will change, then use the simulation to test your prediction.
+
+## Before you start
+
+1. **Choose a workspace.** For Labs 01–15, open the notebook in Jupyter or upload it to [Google Colab](https://colab.research.google.com/). The first cell checks for the simulator.
+2. **Set up a local kernel for the full course.** Run `uv sync --extra ai` from the project root and select the project's Python environment in Jupyter. Labs 16–23 use prepared responses and temporary projects. No provider account or API key is required.
+3. **Run the reference model.** Start with a fresh kernel and run the cells in order. Keep the baseline intact and record its seed, duration and units before editing.
+
+## What to submit
+
+- **Question and prediction.** State the decision you are testing and the outcome you expect.
+- **Controlled change.** Identify the parameter you changed and the assumptions you held fixed.
+- **Evidence.** Report the baseline, alternative and difference with units. Include the plot, table or replay requested in your notebook.
+- **Recommendation.** Explain what the evidence supports, one limitation and what you would test next.
 
 ## Build a valid plant
 
-Positions are the bottom-left corners of footprints. Keep every stationary Source, Machine, Buffer, and Sink within the plant and at least six feet from the next footprint. `plant.validate()` reports missing connections, invalid assignments, insufficient skills, and layout problems before simulation.
+For [foundations](labs.md#foundations) and [layout exercises](labs.md#layout-and-material-handling), trace one part from its source to its destination. Use the [layout tutorials](tutorials/index.md) to check each step.
 
-Workers remain where their last task ended. Manual transport is:
-
-1. wait for the Worker;
-2. Worker travels empty to pickup;
-3. Worker carries the Part to its destination;
-4. Worker remains there.
-
-A Machine's assigned Worker is occupied for the full operation. Multiple assigned operators divide base processing time perfectly. Forklifts require both equipment and an assigned Worker; AGVs are autonomous.
-
-For a step-by-step build, see the [layout tutorials](tutorials/index.md). They explain coordinate planning, route connections, material-handling choices, reusable configuration, and redesign experiments.
+| Check | What to verify |
+| --- | --- |
+| Footprints | Use bottom-left coordinates and keep equipment inside the plant. The default clearance between stationary footprints is six feet. |
+| Routes | Connect each consecutive pair of stations. Run `plant.validate()` to catch missing connections, invalid assignments and skill mismatches. |
+| Manual transport | The worker travels empty to pickup, carries the part and stays at the destination until the next task. Include the empty trip. |
+| Staffing | Assigned operators stay busy throughout processing. Multiple assigned operators divide the base time equally. A forklift needs a driver. An AGV operates independently. |
 
 ## Interpret output
 
-`result.headline_metrics` contains the primary KPIs. Scheduled throughput uses the configured arrival window; elapsed throughput includes WIP drain time. Lead time includes waiting, movement, processing, blocking, and resource delays. Average WIP and queue/Buffer occupancy are time-weighted.
+Start with `result.headline_metrics`. Make a bottleneck prediction before turning on the replay outline. Look for a persistent queue, high utilization or long waits and check whether travel or blocking explains the delay.
 
-Use resource tables directly:
-
-```python
-result.machine_metrics
-result.worker_metrics
-result.transporter_metrics
-result.buffer_metrics
-result.product_metrics
-result.from_to_matrix
-```
-
-Product metrics include scheduled and elapsed throughput, lead and waiting
-times, exact time-weighted WIP, maximum WIP, travel, and scrap system time.
-Good-unit lead time and creation-to-scrap system time are reported separately.
-
-Form a bottleneck hypothesis from the console report before enabling the viewer’s bottleneck outline. Use utilization, queue accumulation, waiting, blocking, and travel evidence to form an engineering conclusion.
+| Question | Evidence to inspect |
+| --- | --- |
+| How fast did the plant ship? | Scheduled throughput uses the arrival window. Elapsed throughput includes time spent finishing work after arrivals stop. |
+| Where did time go? | `result.machine_metrics` separates processing, waiting and blocking. Use `result.buffer_metrics` for time-weighted occupancy. |
+| Who moved the material? | Read `result.worker_metrics` and `result.transporter_metrics` alongside `result.from_to_matrix`. |
+| Which product was affected? | `result.product_metrics` separates good-unit lead time from time to scrap and reports travel, throughput and work in progress (WIP). |
 
 ## Experiments
 
-Copy before changing a scenario:
+For [experiments and design](labs.md#experiments-and-design), copy the plant before changing it. This example uses the [assembly tutorial](tutorials/first-layout.md) and moves only Cutting. Use the assigned seed and duration for graded runs.
 
 ```python
+from manufacturing_sim_s import compare
+
+baseline = plant.run(duration=3600, seed=42)
 redesign = plant.copy()
-redesign.name = "Redesign 1"
-redesign.move(machine, (40, 20))
-redesign_result = redesign.run(seed=42)
-comparison = compare(baseline_result, redesign_result)
+redesign.name = "Move cutting"
+redesign.move(cutting, (34, 44))
+redesign.validate()
+trial = redesign.run(duration=3600, seed=42)
+compare(baseline, trial).export_html("outputs/animations/redesign.html")
 ```
 
-Use fixed seeds for graded stochastic work. Export CSV results, inspect runs interactively with `result.export_html(...)`, and write a conclusion that connects hypothesis, evidence, and engineering implications. For Labs 10–12, see [Advanced Features](advanced-features.md) for breakdowns, setups, shifts, warm-up, A* routing, `ResourcePool`, `Experiment`, `Optimizer`, and `PlantEnv`.
+Export the tables with `trial.export_csv()`. Open the HTML comparison locally to see both runs on the same clock. For [advanced simulation](labs.md#advanced-simulation), use the [feature guide](advanced-features.md) to check shift calendars, routing policies, warm-up and search settings.
 
 ## Operations labs
 
-Run each notebook from the top using the repository environment. The model is included in each notebook. The standalone [operations study](operations-study.md) uses seed 42. Course runs use **4380** so your reference values may differ from that example. Leave the reference run intact and record your change in the experiment cell.
+The [operations exercises](labs.md#operations-and-economics) share an oven line. The notebooks start with seed **4380**. The standalone [operations study](operations-study.md) uses **42**.
 
 | Lab | Decision | Evidence to submit |
 | --- | --- | --- |
@@ -60,19 +69,16 @@ Run each notebook from the top using the repository environment. The model is in
 | 14 · Traffic and charging | Decide whether a second charging plug is worthwhile. | Compare plug wait, traffic wait, empty distance and lead time. Explain one interaction with the replay. |
 | 15 · Economics and assessment | Recommend a batch size across five matched seeds. | Include the paired lead-time interval, mean unit costs, score distribution, OEE calculation, holding-cost sensitivity and original HTML report. |
 
-Find the HTML files in `outputs/animations/`. Open them locally in a browser. In **Explore run**, choose a product and part, press **Next** to pause at the next event, and click the machine state strip to seek. The heatmap shows vehicle distance over the recorded run. Use the transport table to quantify delays.
+Open the files in `outputs/animations/`. In **Explore run**, select a part and press **Next** to advance one event. The machine state strip lets you seek to an interruption. Use the heatmap to locate busy routes and the transport table to measure delays.
 
-Check `result.stalls` before drawing conclusions. A strict minimum batch can leave units waiting after arrivals stop. Compare `result.little_law()["expected_wip"]` with measured average WIP. The calculation includes unfinished residence up to the end of observation. A successful check alone cannot establish that every order shipped.
+Check `result.stalls` for parts left behind by a minimum batch size. Compare `result.little_law()["expected_wip"]` with measured WIP. The calculation counts time spent by incomplete parts, so it can agree even when orders remain unfinished.
 
 ## AI and local extensions
 
-Use a fresh local kernel from `uv sync --extra ai`. Start with the [desktop guide](assistant.md). The examples use prepared responses and temporary projects. No API key is required. Submit the baseline, one controlled change and a conclusion supported by the measured difference.
+Use the [desktop walkthrough](assistant.md#try-a-guided-example) for the guided exercise. Save your observations before closing the temporary workspace.
 
-- [16 Guided Simulation](labs/student/Lab_16_Guided_Simulation.ipynb)
-- [17 Sketch Review](labs/student/Lab_17_Sketch_Review.ipynb)
-- [18 Model Providers](labs/student/Lab_18_Model_Providers.ipynb)
-- [19 Evidence](labs/student/Lab_19_Evidence.ipynb)
-- [20 Optimization](labs/student/Lab_20_Optimization.ipynb)
-- [21 Extension](labs/student/Lab_21_Extension.ipynb)
-- [22 Equipment Rule](labs/student/Lab_22_Equipment_Rule.ipynb)
-- [23 Reusable Addons](labs/student/Lab_23_Reusable_Addons.ipynb)
+| Labs | Evidence to submit |
+| --- | --- |
+| [16–18 · Guided modeling](labs.md#guided-modeling) | Explain the final shipment time, verify a coordinate against the drawing and identify what a provider receives. |
+| [19–20 · Evidence and optimization](labs.md#evidence-and-optimization) | Compare matched lead times and record the search budget, verification runs and feasibility of the target. |
+| [21–23 · Custom rules and add-ons](labs.md#custom-rules-and-add-ons) | Measure wear and cleaning delays. Show how you tested and approved a copied rule in the second project. |

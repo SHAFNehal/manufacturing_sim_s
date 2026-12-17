@@ -29,6 +29,14 @@ if (cycle) {
 }
 
 for (const table of document.querySelectorAll("article table")) {
+  if (table.closest(".course") && table.tHead) {
+    const headers = table.tHead.rows[0].cells;
+    for (const row of table.tBodies[0].rows) {
+      for (const cell of row.cells) {
+        if (cell.cellIndex) cell.dataset.label = headers[cell.cellIndex].textContent;
+      }
+    }
+  }
   const box = document.createElement("div");
   box.className = "scroll";
   table.before(box);

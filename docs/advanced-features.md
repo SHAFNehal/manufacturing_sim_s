@@ -50,7 +50,7 @@ Set `distance_method="euclidean"` for straight-line travel or `distance_method="
 
 Group multiple vehicles or workers into a `ResourcePool(name, resources, dispatch_rule="nearest_idle" | "round_robin" | "least_utilized" | Policy)` and attach it to a connection via `plant.connect(origin, dest, pool=fleet)`. Multi-load AGVs support `capacity > 1` with `dwell_time`, and mobile resources can return to idle zones via `home_position` and `return_to_home_after`.
 
-## Industrial DES operations (v1.0)
+## Industrial DES operations
 
 - **Breakdowns**: Attach a `FailureProfile(mtbf=..., mttr=..., mode="busy_time" | "calendar_time", repair_worker=...)` to any `Machine`.
 - **Sequence-dependent changeovers**: Pass `setup_times={("Product A", "Product B"): 120.0}` and an optional `setup_worker` to `Machine`.

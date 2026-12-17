@@ -1,6 +1,16 @@
-# Instructor Guide
+---
+description: Plan a manufacturing lab, check reference results, discuss engineering decisions and rebuild the course notebooks.
+---
 
-The console report omits the inferred bottleneck. The interactive viewer can highlight it, and the printable assessment includes the ranking. Ask students to form a hypothesis before opening those tools. Inspect the underlying evidence with the following calls.
+# Instructor guide
+
+Pair each [student exercise](labs.md) with its solution in `labs/instructor/`. The lab numbers follow the same sequence in both collections. Use [the student checklist](student-guide.md#what-to-submit) to set expectations before the first run.
+
+## Plan a session
+
+1. **Predict.** Ask students where parts will wait and which measurement would challenge their prediction.
+2. **Run.** Keep the reference seed and duration fixed. Have students change one factor and record the difference.
+3. **Discuss.** Ask students to defend a recommendation using utilization, queue length and waiting time. The console leaves the bottleneck open for discussion. Show the replay outline or printable ranking after students explain their reasoning.
 
 ```python
 result.bottleneck_analysis()
@@ -8,23 +18,27 @@ result.likely_bottleneck
 result.export_instructor_results("instructor/expected_results/lab.json")
 ```
 
-The analyzer combines utilization, average queue accumulation, and queue waiting rather than selecting only the most utilized Machine.
+## Assess the fundamentals
 
-Student and instructor notebooks use the same fixed seed for instructional comparisons. Deterministic exercises should provide exact expected values; stochastic exercises should provide expected ranges, replication means, sample standard deviations, and 95% confidence intervals.
+| Labs | Look for | Ask the class |
+| --- | --- | --- |
+| [01–03 · Foundations](labs.md#foundations) | Compare processing time, worker availability and parallel capacity against the same arrival stream. | Why might a second machine stay idle? |
+| [04–06 · Layout and handling](labs.md#layout-and-material-handling) | Check the from-to matrix, loaded and empty travel, and units shipped. | Did a shorter route shift waiting to the forklift driver? |
+| [07–09 · Experiments and design](labs.md#experiments-and-design) | Require a reproducible baseline, a matched alternative and evidence across replications. | Does the redesign benefit both products? |
 
-Before release, execute every notebook with Run All from a fresh environment. Confirm that it creates output directories, generates its data internally, completes the simulation, renders plots and animations, writes MP4/GIF/CSV outputs, and uses no hidden notebook state. Clear generated cell outputs before committing notebooks.
+Use exact reference values for deterministic cases. For stochastic work, ask for the mean, sample standard deviation and 95% confidence interval. Grade the reasoning separately from the model score.
 
-Instructor notebooks should retain completed scenario code, KPI expectations, a bottleneck interpretation, common mistakes, plots, and export steps. Machine-readable expected result files live under `instructor/expected_results/`.
+## Advanced simulation
 
-## v1.0 Labs (Labs 10–12)
+Use the [advanced exercises](labs.md#advanced-simulation) to connect operating rules to outcomes. The [feature guide](advanced-features.md) explains the APIs.
 
-- **Lab 10 (`Lab_10_Industrial_Operations.ipynb`)**: Breakdowns (`FailureProfile`), sequence-dependent `setup_times`, `ShiftSchedule`, `warm_up`, `Conveyor`, `plot_gantt()`, and `export_html()`.
-- **Lab 11 (`Lab_11_Spatial_Routing_and_Optimization.ipynb`)**: Obstacle-aware A* pathfinding (`distance_method="astar"`), `add_aisle()`, `ResourcePool` fleet dispatching, parallel `Experiment` sweeps, and derivative-free `Optimizer`.
-- **Lab 12 (`Lab_12_ML_and_RL_Control.ipynb`)**: `DynamicRoute`, custom `Policy` hooks, `PlantEnv` (vector and GNN-ready graph observations, action masking), `.npz` transition export, and `env.render_html()`.
+- **10 · Industrial operations.** Trace a failure, changeover and shift break on the Gantt chart. Compare work limits after warm-up.
+- **11 · Fleet optimization.** Trace an A* route around equipment. Compare dispatch rules and explain which settings the optimizer explored.
+- **12 · Policy control.** Inspect the available actions in `PlantEnv`. Compare routing policies under the same reward weights and review an exported transition.
 
 ## Operations labs and reference checks
 
-The [operations study](operations-study.md) explains each model assumption and formula. The course notebooks use seed 4380. Lab 15 also uses 4381–4384. The runnable example uses 42. Use the matching instructor notebook and JSON file for grading.
+Use seed **4380** for the reference checks below. Lab 15 uses five matched seeds through **4384**. The [standalone oven study](operations-study.md) uses seed **42**.
 
 | Lab | Reference evidence | Discussion prompt |
 | --- | --- | --- |
@@ -36,6 +50,16 @@ The [operations study](operations-study.md) explains each model assumption and f
 | 15 | Four minus two per cycle gives a mean lead-time difference of +2.80 s with a paired 95% interval of [−0.04, 5.63] s. The first four-unit run scores 10/10 at 16% OEE and about $5.05 per shipment. | The interval includes zero. Require a recommendation that acknowledges uncertainty and checks every seed. |
 
 The Lab 15 model rubric awards six points for at least 14 shipments and four for unit cost at or below $8. Both the two-vehicle limit and zero unfinished parts are required. A failed requirement sets the run score to zero. Grade the student's engineering reasoning separately. The rubric evaluates a simulated run.
+
+## AI and local extensions
+
+Run `uv sync --extra ai` and start a fresh local kernel. The exercises use prepared responses, temporary projects and seed **42**. Use the final assertions in each instructor notebook to check the results.
+
+| Labs | Reference evidence | Discussion prompt |
+| --- | --- | --- |
+| [16–18 · Guided modeling](labs.md#guided-modeling) | The short shift ships 15 brackets. The mill starts 11 m from the left and 4 m from the bottom. Both provider fixtures return the same draft. | What can identical seeded results tell us about drawing recognition? |
+| [19–20 · Evidence and optimization](labs.md#evidence-and-optimization) | Compare the paired lead times. The search allows nine runs including verification. Only ten parts arrive. | Can the fastest cycle meet a target of eleven shipments? |
+| [21–23 · Custom rules and add-ons](labs.md#custom-rules-and-add-ons) | The tenth cycle takes 4.05 seconds longer than the first. Two cleaning stops add 180 seconds. Copying a rule preserves its hash. | Why does the second project still need separate approval? |
 
 ## Rebuild and check the course
 
@@ -53,17 +77,4 @@ uv run mkdocs build --strict
 
 For Labs 1–15, the measurement script runs the reference models and writes one JSON key per lab. Labs 7 and 8 retain a 20% teaching tolerance on headline values. The other keys store fixed-seed reference values. Compare floating-point results with rounding tolerance. The `study_evidence` field in Labs 13–15 records order, fleet or economic checks. Lab 15 also stores both replication summaries. Scenario intervals in the dashboard and paired differences in the notebook answer different questions.
 
-## AI and local extensions
-
-Use a fresh local kernel from `uv sync --extra ai`. Start with the [desktop guide](assistant.md). The examples use prepared responses and temporary projects. No API key is required. Grade the baseline, one controlled change and the conclusion supported by the measured difference. Labs 16–23 use seed 42 for the reference run. Check the final assertions in each instructor notebook.
-
-Regenerate these notebooks with `python tools/generate_ai_labs.py`. The final cells check the reference results and explain how to interpret them. Instructor files are in the local repository.
-
-- `Lab_16_Guided_Simulation.ipynb`
-- `Lab_17_Sketch_Review.ipynb`
-- `Lab_18_Model_Providers.ipynb`
-- `Lab_19_Evidence.ipynb`
-- `Lab_20_Optimization.ipynb`
-- `Lab_21_Extension.ipynb`
-- `Lab_22_Equipment_Rule.ipynb`
-- `Lab_23_Reusable_Addons.ipynb`
+Before distributing notebooks, run both collections from fresh kernels. Check that each notebook creates its own data and output directories and produces the requested plots, replays and export files. Keep solutions and interpretation notes in the instructor copies. Clear generated cell outputs before committing.

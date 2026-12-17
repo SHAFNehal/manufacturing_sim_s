@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Instructor guide · Manufacturing Simulator (Small)</title>
-<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 23 hands-on labs and built-in, optional AI support.">
+<meta name="description" content="Plan a manufacturing lab, check reference results, discuss engineering decisions and rebuild the course notebooks.">
 <link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/instructor-guide.html">
 <link rel="icon" type="image/png" href="assets/library_logo.png">
 <link rel="stylesheet" href="assets/site.css">
@@ -41,40 +41,70 @@
 </div></header>
 <main id="main">
 
-<div class="wrap reading">
-<aside class="chapters"><details open><summary>Browse documentation</summary>
-<nav aria-label="Documentation">
 
-<p>Documentation</p>
-<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
 
-<p>Examples</p>
-<a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
+<nav class="wrap course-nav" aria-label="Course labs">
 
-<p>Course labs</p>
-<a href="labs.html">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html" aria-current="page">Instructor guide</a>
-<p>Reference</p><a href="api-reference.html">API reference</a>
+<a href="labs.html">All 23 labs</a>
 
-</nav></details></aside>
-<article><h1 id="instructor-guide">Instructor Guide<a class="headerlink" href="#instructor-guide" title="Permanent link">&para;</a></h1>
-<p>The console report omits the inferred bottleneck. The interactive viewer can highlight it, and the printable assessment includes the ranking. Ask students to form a hypothesis before opening those tools. Inspect the underlying evidence with the following calls.</p>
+<a href="student-guide.html">Student guide</a>
+
+<a href="instructor-guide.html" aria-current="page">Instructor guide</a>
+
+</nav>
+
+<div class="wrap reading course">
+
+<article><h1 id="instructor-guide">Instructor guide<a class="headerlink" href="#instructor-guide" title="Permanent link">&para;</a></h1>
+<p>Pair each <a href="labs.html">student exercise</a> with its solution in <code>labs/instructor/</code>. The lab numbers follow the same sequence in both collections. Use <a href="student-guide.html#what-to-submit">the student checklist</a> to set expectations before the first run.</p>
+<h2 id="plan-a-session">Plan a session<a class="headerlink" href="#plan-a-session" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Predict.</strong> Ask students where parts will wait and which measurement would challenge their prediction.</li>
+<li><strong>Run.</strong> Keep the reference seed and duration fixed. Have students change one factor and record the difference.</li>
+<li><strong>Discuss.</strong> Ask students to defend a recommendation using utilization, queue length and waiting time. The console leaves the bottleneck open for discussion. Show the replay outline or printable ranking after students explain their reasoning.</li>
+</ol>
 <div class="codehilite"><pre><span></span><code><span class="n">result</span><span class="o">.</span><span class="n">bottleneck_analysis</span><span class="p">()</span>
 <span class="n">result</span><span class="o">.</span><span class="n">likely_bottleneck</span>
 <span class="n">result</span><span class="o">.</span><span class="n">export_instructor_results</span><span class="p">(</span><span class="s2">"instructor/expected_results/lab.json"</span><span class="p">)</span>
 </code></pre></div>
 
-<p>The analyzer combines utilization, average queue accumulation, and queue waiting rather than selecting only the most utilized Machine.</p>
-<p>Student and instructor notebooks use the same fixed seed for instructional comparisons. Deterministic exercises should provide exact expected values; stochastic exercises should provide expected ranges, replication means, sample standard deviations, and 95% confidence intervals.</p>
-<p>Before release, execute every notebook with Run All from a fresh environment. Confirm that it creates output directories, generates its data internally, completes the simulation, renders plots and animations, writes MP4/GIF/CSV outputs, and uses no hidden notebook state. Clear generated cell outputs before committing notebooks.</p>
-<p>Instructor notebooks should retain completed scenario code, KPI expectations, a bottleneck interpretation, common mistakes, plots, and export steps. Machine-readable expected result files live under <code>instructor/expected_results/</code>.</p>
-<h2 id="v10-labs-labs-1012">v1.0 Labs (Labs 10–12)<a class="headerlink" href="#v10-labs-labs-1012" title="Permanent link">&para;</a></h2>
+<h2 id="assess-the-fundamentals">Assess the fundamentals<a class="headerlink" href="#assess-the-fundamentals" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Labs</th>
+<th>Look for</th>
+<th>Ask the class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="labs.html#foundations">01–03 · Foundations</a></td>
+<td>Compare processing time, worker availability and parallel capacity against the same arrival stream.</td>
+<td>Why might a second machine stay idle?</td>
+</tr>
+<tr>
+<td><a href="labs.html#layout-and-material-handling">04–06 · Layout and handling</a></td>
+<td>Check the from-to matrix, loaded and empty travel, and units shipped.</td>
+<td>Did a shorter route shift waiting to the forklift driver?</td>
+</tr>
+<tr>
+<td><a href="labs.html#experiments-and-design">07–09 · Experiments and design</a></td>
+<td>Require a reproducible baseline, a matched alternative and evidence across replications.</td>
+<td>Does the redesign benefit both products?</td>
+</tr>
+</tbody>
+</table>
+<p>Use exact reference values for deterministic cases. For stochastic work, ask for the mean, sample standard deviation and 95% confidence interval. Grade the reasoning separately from the model score.</p>
+<h2 id="advanced-simulation">Advanced simulation<a class="headerlink" href="#advanced-simulation" title="Permanent link">&para;</a></h2>
+<p>Use the <a href="labs.html#advanced-simulation">advanced exercises</a> to connect operating rules to outcomes. The <a href="advanced-features.html">feature guide</a> explains the APIs.</p>
 <ul>
-<li><strong>Lab 10 (<code>Lab_10_Industrial_Operations.ipynb</code>)</strong>: Breakdowns (<code>FailureProfile</code>), sequence-dependent <code>setup_times</code>, <code>ShiftSchedule</code>, <code>warm_up</code>, <code>Conveyor</code>, <code>plot_gantt()</code>, and <code>export_html()</code>.</li>
-<li><strong>Lab 11 (<code>Lab_11_Spatial_Routing_and_Optimization.ipynb</code>)</strong>: Obstacle-aware A* pathfinding (<code>distance_method="astar"</code>), <code>add_aisle()</code>, <code>ResourcePool</code> fleet dispatching, parallel <code>Experiment</code> sweeps, and derivative-free <code>Optimizer</code>.</li>
-<li><strong>Lab 12 (<code>Lab_12_ML_and_RL_Control.ipynb</code>)</strong>: <code>DynamicRoute</code>, custom <code>Policy</code> hooks, <code>PlantEnv</code> (vector and GNN-ready graph observations, action masking), <code>.npz</code> transition export, and <code>env.render_html()</code>.</li>
+<li><strong>10 · Industrial operations.</strong> Trace a failure, changeover and shift break on the Gantt chart. Compare work limits after warm-up.</li>
+<li><strong>11 · Fleet optimization.</strong> Trace an A* route around equipment. Compare dispatch rules and explain which settings the optimizer explored.</li>
+<li><strong>12 · Policy control.</strong> Inspect the available actions in <code>PlantEnv</code>. Compare routing policies under the same reward weights and review an exported transition.</li>
 </ul>
 <h2 id="operations-labs-and-reference-checks">Operations labs and reference checks<a class="headerlink" href="#operations-labs-and-reference-checks" title="Permanent link">&para;</a></h2>
-<p>The <a href="operations-study.html">operations study</a> explains each model assumption and formula. The course notebooks use seed 4380. Lab 15 also uses 4381–4384. The runnable example uses 42. Use the matching instructor notebook and JSON file for grading.</p>
+<p>Use seed <strong>4380</strong> for the reference checks below. Lab 15 uses five matched seeds through <strong>4384</strong>. The <a href="operations-study.html">standalone oven study</a> uses seed <strong>42</strong>.</p>
 <table>
 <thead>
 <tr>
@@ -117,6 +147,34 @@
 </tbody>
 </table>
 <p>The Lab 15 model rubric awards six points for at least 14 shipments and four for unit cost at or below $8. Both the two-vehicle limit and zero unfinished parts are required. A failed requirement sets the run score to zero. Grade the student's engineering reasoning separately. The rubric evaluates a simulated run.</p>
+<h2 id="ai-and-local-extensions">AI and local extensions<a class="headerlink" href="#ai-and-local-extensions" title="Permanent link">&para;</a></h2>
+<p>Run <code>uv sync --extra ai</code> and start a fresh local kernel. The exercises use prepared responses, temporary projects and seed <strong>42</strong>. Use the final assertions in each instructor notebook to check the results.</p>
+<table>
+<thead>
+<tr>
+<th>Labs</th>
+<th>Reference evidence</th>
+<th>Discussion prompt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="labs.html#guided-modeling">16–18 · Guided modeling</a></td>
+<td>The short shift ships 15 brackets. The mill starts 11 m from the left and 4 m from the bottom. Both provider fixtures return the same draft.</td>
+<td>What can identical seeded results tell us about drawing recognition?</td>
+</tr>
+<tr>
+<td><a href="labs.html#evidence-and-optimization">19–20 · Evidence and optimization</a></td>
+<td>Compare the paired lead times. The search allows nine runs including verification. Only ten parts arrive.</td>
+<td>Can the fastest cycle meet a target of eleven shipments?</td>
+</tr>
+<tr>
+<td><a href="labs.html#custom-rules-and-add-ons">21–23 · Custom rules and add-ons</a></td>
+<td>The tenth cycle takes 4.05 seconds longer than the first. Two cleaning stops add 180 seconds. Copying a rule preserves its hash.</td>
+<td>Why does the second project still need separate approval?</td>
+</tr>
+</tbody>
+</table>
 <h2 id="rebuild-and-check-the-course">Rebuild and check the course<a class="headerlink" href="#rebuild-and-check-the-course" title="Permanent link">&para;</a></h2>
 <p>Edit Labs 1–15 in <code>tools/generate_labs.py</code> and Labs 16–23 in <code>tools/generate_ai_labs.py</code>. Labs 13–15 embed the factory builder from <code>examples/operations_study.py</code>. Regenerate after editing that example. Both notebook generators rewrite their own sets and clear outputs. Save any student work separately first.</p>
 <div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tools/generate_labs.py
@@ -129,32 +187,24 @@ uv<span class="w"> </span>run<span class="w"> </span>mkdocs<span class="w"> </sp
 </code></pre></div>
 
 <p>For Labs 1–15, the measurement script runs the reference models and writes one JSON key per lab. Labs 7 and 8 retain a 20% teaching tolerance on headline values. The other keys store fixed-seed reference values. Compare floating-point results with rounding tolerance. The <code>study_evidence</code> field in Labs 13–15 records order, fleet or economic checks. Lab 15 also stores both replication summaries. Scenario intervals in the dashboard and paired differences in the notebook answer different questions.</p>
-<h2 id="ai-and-local-extensions">AI and local extensions<a class="headerlink" href="#ai-and-local-extensions" title="Permanent link">&para;</a></h2>
-<p>Use a fresh local kernel from <code>uv sync --extra ai</code>. Start with the <a href="assistant.html">desktop guide</a>. The examples use prepared responses and temporary projects. No API key is required. Grade the baseline, one controlled change and the conclusion supported by the measured difference. Labs 16–23 use seed 42 for the reference run. Check the final assertions in each instructor notebook.</p>
-<p>Regenerate these notebooks with <code>python tools/generate_ai_labs.py</code>. The final cells check the reference results and explain how to interpret them. Instructor files are in the local repository.</p>
-<ul>
-<li><code>Lab_16_Guided_Simulation.ipynb</code></li>
-<li><code>Lab_17_Sketch_Review.ipynb</code></li>
-<li><code>Lab_18_Model_Providers.ipynb</code></li>
-<li><code>Lab_19_Evidence.ipynb</code></li>
-<li><code>Lab_20_Optimization.ipynb</code></li>
-<li><code>Lab_21_Extension.ipynb</code></li>
-<li><code>Lab_22_Equipment_Rule.ipynb</code></li>
-<li><code>Lab_23_Reusable_Addons.ipynb</code></li>
-</ul>
+<p>Before distributing notebooks, run both collections from fresh kernels. Check that each notebook creates its own data and output directories and produces the requested plots, replays and export files. Keep solutions and interpretation notes in the instructor copies. Clear generated cell outputs before committing.</p>
 <nav class="paging" aria-label="Previous and next pages">
 <a href="student-guide.html"><small>← Previous</small>Student guide</a>
 <a href="api-reference.html"><small>Next →</small>API reference</a>
 </nav></article>
 <aside class="contents"><p>On this page</p>
 <nav aria-label="Page sections">
-<a href="#v10-labs-labs-1012">v1.0 Labs (Labs 10–12)</a>
+<a href="#plan-a-session">Plan a session</a>
+
+<a href="#assess-the-fundamentals">Assess the fundamentals</a>
+
+<a href="#advanced-simulation">Advanced simulation</a>
 
 <a href="#operations-labs-and-reference-checks">Operations labs and reference checks</a>
 
-<a href="#rebuild-and-check-the-course">Rebuild and check the course</a>
-
 <a href="#ai-and-local-extensions">AI and local extensions</a>
+
+<a href="#rebuild-and-check-the-course">Rebuild and check the course</a>
 </nav></aside>
 </div>
 

@@ -189,3 +189,50 @@ form button { color:var(--teal);font-size:14px }
  td,th { padding:10px }
  .experiment label { align-items:start }
 }
+
+/* Course catalog and teaching guides share a wider reading column. */
+.course-nav,.reading.course { max-width:1090px }
+.course-nav { display:flex;gap:28px;border-bottom:1px solid var(--edge);margin-top:18px }
+.course-nav a { padding:12px 0;color:var(--body);text-decoration:none;font-size:15px;font-weight:600 }
+.course-nav a:hover,.course-nav [aria-current] { color:var(--deep);box-shadow:inset 0 -3px var(--teal) }
+.reading.course { width:89%;grid-template-columns:minmax(0,1fr) 210px;gap:6%;padding-top:38px }
+.course .contents { display:block }
+.course h1 { margin-bottom:14px }
+.course h1 + p { font-size:18px;max-width:68ch }
+.course h2 { margin:36px 0 14px;border:0;padding:0;font-size:24px }
+.course article li { margin:10px 0 }
+.course article li::marker { color:var(--teal);font-weight:bold }
+.course article :is(ol,ul) { padding-left:22px }
+.course .scroll { border:1px solid var(--edge);border-radius:10px;margin:16px 0 22px }
+.course td:first-child { font-weight:600;color:var(--ink);width:24% }
+.course tr:last-child td { border-bottom:0 }
+.catalog article ul { list-style:none;margin:0;padding:0;border-top:1px solid var(--edge) }
+.catalog article li { position:relative;display:grid;grid-template-columns:40% 1fr;align-items:center;
+ gap:18px;margin:0;border-bottom:1px solid var(--edge);padding:15px 36px 15px 6px;font-size:15px;line-height:1.5 }
+.catalog li a { display:flex;align-items:center;gap:12px;font-weight:600;text-decoration:none;color:var(--ink) }
+.catalog li a strong { border-radius:7px;line-height:34px;min-width:34px;text-align:center;
+ background:var(--wash);color:var(--deep);font-size:14px;font-variant-numeric:tabular-nums }
+.catalog li a::before { content:"";position:absolute;inset:0 }
+.catalog li a::after { content:"↓";position:absolute;right:10px;color:var(--teal);font-size:20px }
+.catalog li:is(:hover,:focus-within) { background:var(--paper) }
+.catalog li:is(:hover,:focus-within) strong { color:white;background:var(--teal) }
+@media(max-width:940px){
+ .reading.course { grid-template-columns:minmax(0,1fr);padding-top:26px }
+ .course .contents { display:none }
+ .course-nav { gap:18px;margin-top:8px }
+ .course-nav a { font-size:14px }
+}
+@media(max-width:660px){
+ .course-nav { justify-content:space-between;gap:10px;text-align:center }
+ .course-nav a { font-size:13px;line-height:1.35;align-content:center }
+ .course h2 { font-size:21px }
+ .course h1 + p { font-size:16px }
+ .catalog article li { grid-template-columns:1fr;gap:4px;padding:15px 26px 15px 46px }
+ .catalog li a strong { position:absolute;left:0;top:15px }
+ .course :is(table,tbody,tr,td) { display:block }
+ .course thead { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%) }
+ .course td,.course td:first-child { width:auto;padding:5px 14px;border:0 }
+ .course td:first-child { background:var(--wash);padding-block:10px;margin-bottom:6px }
+ .course td:last-child { padding-bottom:14px }
+ .course td[data-label]::before { content:attr(data-label);display:block;font-size:13px;font-weight:600;color:var(--deep) }
+}

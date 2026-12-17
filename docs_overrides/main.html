@@ -45,7 +45,16 @@
 {% if page and page.is_homepage %}
 {% include "home.html" %}
 {% elif page %}
-<div class="wrap reading">
+{% set course = page.parent and page.parent.title == "Course labs" %}
+{% if course %}
+<nav class="wrap course-nav" aria-label="Course labs">
+{% for child in page.parent.children %}
+<a href="{{ child.url|url }}"{% if child.active %} aria-current="page"{% endif %}>{{ child.title }}</a>
+{% endfor %}
+</nav>
+{% endif %}
+<div class="wrap reading{% if course %} course{% if page.file.src_uri == 'labs.md' %} catalog{% endif %}{% endif %}">
+{% if not course %}
 <aside class="chapters"><details open><summary>Browse documentation</summary>
 <nav aria-label="Documentation">
 {% for group in nav %}{% if group.children %}
@@ -54,6 +63,7 @@
 {% elif not group.is_homepage %}<p>Reference</p><a href="{{ group.url|url }}"{% if group.active %} aria-current="page"{% endif %}>{{ group.title }}</a>
 {% endif %}{% endfor %}
 </nav></details></aside>
+{% endif %}
 <article>{{ page.content }}
 <nav class="paging" aria-label="Previous and next pages">
 {% if page.previous_page %}<a href="{{ page.previous_page.url|url }}"><small>← Previous</small>{{ page.previous_page.title }}</a>{% endif %}

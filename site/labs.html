@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>All 23 labs · Manufacturing Simulator (Small)</title>
-<meta name="description" content="Download 23 standalone Jupyter notebooks for production planning, simulation and manufacturing systems.">
+<meta name="description" content="Choose from 23 hands-on manufacturing simulation labs, from a first production line to inventory, optimization and custom equipment rules.">
 <link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/labs.html">
 <link rel="icon" type="image/png" href="assets/library_logo.png">
 <link rel="stylesheet" href="assets/site.css">
@@ -41,152 +41,69 @@
 </div></header>
 <main id="main">
 
-<div class="wrap reading">
-<aside class="chapters"><details open><summary>Browse documentation</summary>
-<nav aria-label="Documentation">
 
-<p>Documentation</p>
-<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
 
-<p>Examples</p>
-<a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
+<nav class="wrap course-nav" aria-label="Course labs">
 
-<p>Course labs</p>
-<a href="labs.html" aria-current="page">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
-<p>Reference</p><a href="api-reference.html">API reference</a>
+<a href="labs.html" aria-current="page">All 23 labs</a>
 
-</nav></details></aside>
+<a href="student-guide.html">Student guide</a>
+
+<a href="instructor-guide.html">Instructor guide</a>
+
+</nav>
+
+<div class="wrap reading course catalog">
+
 <article><h1 id="course-labs">Course labs<a class="headerlink" href="#course-labs" title="Permanent link">&para;</a></h1>
-<p>Start with a single machine or jump to a production decision. Each title downloads a student notebook with a runnable model, an experiment and a question to answer.</p>
-<p>Open the file in Jupyter or upload it to <a href="https://colab.research.google.com/">Google Colab</a>. Run the cells in order. Labs 1–15 check for the simulator at startup. Labs 16–23 use a local kernel with the AI extra installed. For local setup, follow <a href="getting-started.html">Getting started</a>.</p>
+<p>Choose a question to investigate or start with Lab 01 and work through the course. Each title downloads a Jupyter notebook with a model, an experiment and a question to answer.</p>
+<p><a href="student-guide.html#before-you-start">Set up your notebook</a> · <a href="student-guide.html#what-to-submit">Review the submission checklist</a> · <a href="instructor-guide.html#plan-a-session">Plan a class</a></p>
 <h2 id="foundations">Foundations<a class="headerlink" href="#foundations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Notebook</th>
-<th>Experiment</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="labs/student/Lab_01_Introduction_to_SimPy.ipynb">01 · Python and SimPy</a></td>
-<td>Build a first production line and slow down one machine.</td>
-</tr>
-<tr>
-<td><a href="labs/student/Lab_02_Single_Machine.ipynb">02 · Single machine</a></td>
-<td>Compare shared and separate labor roles.</td>
-</tr>
-<tr>
-<td><a href="labs/student/Lab_03_Two_Machines.ipynb">03 · Parallel capacity</a></td>
-<td>Determine when a second machine reduces queues.</td>
-</tr>
-</tbody>
-</table>
-<h2 id="layout-and-material-handling">Layout and material handling<a class="headerlink" href="#layout-and-material-handling" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Notebook</th>
-<th>Experiment</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="labs/student/Lab_04_Plant_Baseline.ipynb">04 · Plant baseline</a></td>
-<td>Trace material movement with a from-to matrix.</td>
-</tr>
-<tr>
-<td><a href="labs/student/Lab_05_Layout_Redesign.ipynb">05 · Layout redesign</a></td>
-<td>Reduce travel while maintaining output.</td>
-</tr>
-<tr>
-<td><a href="labs/student/Lab_06_Material_Handling.ipynb">06 · Material handling</a></td>
-<td>Compare manual carrying with a forklift and driver.</td>
-</tr>
-</tbody>
-</table>
-<h2 id="experiments-and-design">Experiments and design<a class="headerlink" href="#experiments-and-design" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Notebook</th>
-<th>Experiment</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="labs/student/Lab_07_Variability.ipynb">07 · Variability</a></td>
-<td>Use ten replications to quantify uncertainty.</td>
-</tr>
-<tr>
-<td><a href="labs/student/Lab_08_Multiple_Product_Types.ipynb">08 · Product mix</a></td>
-<td>Measure how two products compete for shared machines.</td>
-</tr>
-<tr>
-<td><a href="labs/student/Lab_09_Final_Project_Student.ipynb">09 · Design project</a></td>
-<td>Defend a proposed layout with baseline comparisons.</td>
-</tr>
-</tbody>
-</table>
-<h2 id="advanced-simulation">Advanced simulation<a class="headerlink" href="#advanced-simulation" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Notebook</th>
-<th>Experiment</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="labs/student/Lab_10_Industrial_Operations.ipynb">10 · Industrial operations</a></td>
-<td>Test a WIP cap under failures, setups and shift breaks.</td>
-</tr>
-<tr>
-<td><a href="labs/student/Lab_11_Spatial_Routing_and_Optimization.ipynb">11 · Fleet optimization</a></td>
-<td>Compare dispatch rules and search for lower lead time.</td>
-</tr>
-<tr>
-<td><a href="labs/student/Lab_12_ML_and_RL_Control.ipynb">12 · Policy control</a></td>
-<td>Compare a shortest-queue policy with static routing.</td>
-</tr>
-</tbody>
-</table>
-<h2 id="operations-and-economics">Operations and economics<a class="headerlink" href="#operations-and-economics" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Notebook</th>
-<th>Experiment</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="labs/student/Lab_13_Orders_and_Batches.ipynb">13 · Orders and batches</a></td>
-<td>Meet rush deadlines without stranding a partial oven batch.</td>
-</tr>
-<tr>
-<td><a href="labs/student/Lab_14_Traffic_and_Charging.ipynb">14 · Traffic and charging</a></td>
-<td>Measure the value of a second charging plug.</td>
-</tr>
-<tr>
-<td><a href="labs/student/Lab_15_Economics_and_Assessment.ipynb">15 · Economics and OEE</a></td>
-<td>Audit costs and assess a design across five matched runs.</td>
-</tr>
-</tbody>
-</table>
-<h2 id="teaching-with-the-labs">Teaching with the labs<a class="headerlink" href="#teaching-with-the-labs" title="Permanent link">&para;</a></h2>
-<p>The <a href="student-guide.html">student guide</a> describes what to submit. The <a href="instructor-guide.html">instructor guide</a> covers reference results, grading and notebook regeneration. Labs 13–15 use the <a href="operations-study.html">operations study</a> with a shared starting seed of 4380.</p>
-<h2 id="ai-and-local-extensions">AI and local extensions<a class="headerlink" href="#ai-and-local-extensions" title="Permanent link">&para;</a></h2>
-<p>Use a fresh local kernel from <code>uv sync --extra ai</code>. Start with the <a href="assistant.html">desktop guide</a>. The examples use prepared responses and temporary projects. No API key is required. Submit the baseline, one controlled change and a conclusion supported by the measured difference.</p>
 <ul>
-<li><a href="labs/student/Lab_16_Guided_Simulation.ipynb">16 Guided Simulation</a></li>
-<li><a href="labs/student/Lab_17_Sketch_Review.ipynb">17 Sketch Review</a></li>
-<li><a href="labs/student/Lab_18_Model_Providers.ipynb">18 Model Providers</a></li>
-<li><a href="labs/student/Lab_19_Evidence.ipynb">19 Evidence</a></li>
-<li><a href="labs/student/Lab_20_Optimization.ipynb">20 Optimization</a></li>
-<li><a href="labs/student/Lab_21_Extension.ipynb">21 Extension</a></li>
-<li><a href="labs/student/Lab_22_Equipment_Rule.ipynb">22 Equipment Rule</a></li>
-<li><a href="labs/student/Lab_23_Reusable_Addons.ipynb">23 Reusable Addons</a></li>
+<li><a href="labs/student/Lab_01_Introduction_to_SimPy.ipynb"><strong>01</strong> Python and SimPy</a> Build a first production line and slow down one machine.</li>
+<li><a href="labs/student/Lab_02_Single_Machine.ipynb"><strong>02</strong> Single machine</a> Compare shared and separate labor roles.</li>
+<li><a href="labs/student/Lab_03_Two_Machines.ipynb"><strong>03</strong> Parallel capacity</a> Determine when a second machine reduces queues.</li>
+</ul>
+<h2 id="layout-and-material-handling">Layout and material handling<a class="headerlink" href="#layout-and-material-handling" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="labs/student/Lab_04_Plant_Baseline.ipynb"><strong>04</strong> Plant baseline</a> Trace material movement with a from-to matrix.</li>
+<li><a href="labs/student/Lab_05_Layout_Redesign.ipynb"><strong>05</strong> Layout redesign</a> Reduce travel while maintaining output.</li>
+<li><a href="labs/student/Lab_06_Material_Handling.ipynb"><strong>06</strong> Material handling</a> Compare manual carrying with a forklift and driver.</li>
+</ul>
+<h2 id="experiments-and-design">Experiments and design<a class="headerlink" href="#experiments-and-design" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="labs/student/Lab_07_Variability.ipynb"><strong>07</strong> Variability</a> Use ten replications to quantify uncertainty.</li>
+<li><a href="labs/student/Lab_08_Multiple_Product_Types.ipynb"><strong>08</strong> Product mix</a> Measure how two products compete for shared machines.</li>
+<li><a href="labs/student/Lab_09_Final_Project_Student.ipynb"><strong>09</strong> Design project</a> Defend a proposed layout with baseline comparisons.</li>
+</ul>
+<h2 id="advanced-simulation">Advanced simulation<a class="headerlink" href="#advanced-simulation" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="labs/student/Lab_10_Industrial_Operations.ipynb"><strong>10</strong> Industrial operations</a> Test a WIP cap under failures, setups and shift breaks.</li>
+<li><a href="labs/student/Lab_11_Spatial_Routing_and_Optimization.ipynb"><strong>11</strong> Fleet optimization</a> Compare dispatch rules and search for lower lead time.</li>
+<li><a href="labs/student/Lab_12_ML_and_RL_Control.ipynb"><strong>12</strong> Policy control</a> Compare a shortest-queue policy with static routing.</li>
+</ul>
+<h2 id="operations-and-economics">Operations and economics<a class="headerlink" href="#operations-and-economics" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="labs/student/Lab_13_Orders_and_Batches.ipynb"><strong>13</strong> Orders and batches</a> Meet rush deadlines without stranding a partial oven batch.</li>
+<li><a href="labs/student/Lab_14_Traffic_and_Charging.ipynb"><strong>14</strong> Traffic and charging</a> Measure the value of a second charging plug.</li>
+<li><a href="labs/student/Lab_15_Economics_and_Assessment.ipynb"><strong>15</strong> Economics and OEE</a> Audit costs and assess a design across five matched runs.</li>
+</ul>
+<h2 id="guided-modeling">Guided modeling<a class="headerlink" href="#guided-modeling" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="labs/student/Lab_16_Guided_Simulation.ipynb"><strong>16</strong> Guided simulation</a> Run a machining line and explain why the last shipment arrives after the shift ends.</li>
+<li><a href="labs/student/Lab_17_Sketch_Review.ipynb"><strong>17</strong> Sketch review</a> Convert a drawing into plant coordinates and verify the mill position.</li>
+<li><a href="labs/student/Lab_18_Model_Providers.ipynb"><strong>18</strong> Model providers</a> Compare two prepared responses and identify what a remote provider would receive.</li>
+</ul>
+<h2 id="evidence-and-optimization">Evidence and optimization<a class="headerlink" href="#evidence-and-optimization" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="labs/student/Lab_19_Evidence.ipynb"><strong>19</strong> Bottleneck evidence</a> Test whether adding a second milling slot actually reduces lead time.</li>
+<li><a href="labs/student/Lab_20_Optimization.ipynb"><strong>20</strong> Design optimization</a> Search for a faster cycle and check whether the shipment target is feasible.</li>
+</ul>
+<h2 id="custom-rules-and-add-ons">Custom rules and add-ons<a class="headerlink" href="#custom-rules-and-add-ons" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="labs/student/Lab_21_Extension.ipynb"><strong>21</strong> Tool wear</a> Model a gradual increase in processing time and measure its effect over ten cycles.</li>
+<li><a href="labs/student/Lab_22_Equipment_Rule.ipynb"><strong>22</strong> Cleaning rule</a> Review and test a rule that pauses the mill every fifth cycle.</li>
+<li><a href="labs/student/Lab_23_Reusable_Addons.ipynb"><strong>23</strong> Reusable add-ons</a> Move a rule between projects and verify the new copy before running it.</li>
 </ul>
 <nav class="paging" aria-label="Previous and next pages">
 <a href="plant-drafts.html"><small>← Previous</small>Review a plant draft</a>
@@ -204,9 +121,11 @@
 
 <a href="#operations-and-economics">Operations and economics</a>
 
-<a href="#teaching-with-the-labs">Teaching with the labs</a>
+<a href="#guided-modeling">Guided modeling</a>
 
-<a href="#ai-and-local-extensions">AI and local extensions</a>
+<a href="#evidence-and-optimization">Evidence and optimization</a>
+
+<a href="#custom-rules-and-add-ons">Custom rules and add-ons</a>
 </nav></aside>
 </div>
 

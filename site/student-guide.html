@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Student guide · Manufacturing Simulator (Small)</title>
-<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 23 hands-on labs and built-in, optional AI support.">
+<meta name="description" content="Set up a course notebook, check your plant, compare experiments and prepare a submission with measured evidence.">
 <link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/student-guide.html">
 <link rel="icon" type="image/png" href="assets/library_logo.png">
 <link rel="stylesheet" href="assets/site.css">
@@ -41,60 +41,107 @@
 </div></header>
 <main id="main">
 
-<div class="wrap reading">
-<aside class="chapters"><details open><summary>Browse documentation</summary>
-<nav aria-label="Documentation">
 
-<p>Documentation</p>
-<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
 
-<p>Examples</p>
-<a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
+<nav class="wrap course-nav" aria-label="Course labs">
 
-<p>Course labs</p>
-<a href="labs.html">All 23 labs</a><a href="student-guide.html" aria-current="page">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
-<p>Reference</p><a href="api-reference.html">API reference</a>
+<a href="labs.html">All 23 labs</a>
 
-</nav></details></aside>
-<article><h1 id="student-guide">Student Guide<a class="headerlink" href="#student-guide" title="Permanent link">&para;</a></h1>
-<h2 id="build-a-valid-plant">Build a valid plant<a class="headerlink" href="#build-a-valid-plant" title="Permanent link">&para;</a></h2>
-<p>Positions are the bottom-left corners of footprints. Keep every stationary Source, Machine, Buffer, and Sink within the plant and at least six feet from the next footprint. <code>plant.validate()</code> reports missing connections, invalid assignments, insufficient skills, and layout problems before simulation.</p>
-<p>Workers remain where their last task ended. Manual transport is:</p>
+<a href="student-guide.html" aria-current="page">Student guide</a>
+
+<a href="instructor-guide.html">Instructor guide</a>
+
+</nav>
+
+<div class="wrap reading course">
+
+<article><h1 id="student-guide">Student guide<a class="headerlink" href="#student-guide" title="Permanent link">&para;</a></h1>
+<p>Use the <a href="labs.html">course catalog</a> to choose a lab. Start with the question in the notebook. Predict what will change, then use the simulation to test your prediction.</p>
+<h2 id="before-you-start">Before you start<a class="headerlink" href="#before-you-start" title="Permanent link">&para;</a></h2>
 <ol>
-<li>wait for the Worker;</li>
-<li>Worker travels empty to pickup;</li>
-<li>Worker carries the Part to its destination;</li>
-<li>Worker remains there.</li>
+<li><strong>Choose a workspace.</strong> For Labs 01–15, open the notebook in Jupyter or upload it to <a href="https://colab.research.google.com/">Google Colab</a>. The first cell checks for the simulator.</li>
+<li><strong>Set up a local kernel for the full course.</strong> Run <code>uv sync --extra ai</code> from the project root and select the project's Python environment in Jupyter. Labs 16–23 use prepared responses and temporary projects. No provider account or API key is required.</li>
+<li><strong>Run the reference model.</strong> Start with a fresh kernel and run the cells in order. Keep the baseline intact and record its seed, duration and units before editing.</li>
 </ol>
-<p>A Machine's assigned Worker is occupied for the full operation. Multiple assigned operators divide base processing time perfectly. Forklifts require both equipment and an assigned Worker; AGVs are autonomous.</p>
-<p>For a step-by-step build, see the <a href="tutorials/index.html">layout tutorials</a>. They explain coordinate planning, route connections, material-handling choices, reusable configuration, and redesign experiments.</p>
+<h2 id="what-to-submit">What to submit<a class="headerlink" href="#what-to-submit" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Question and prediction.</strong> State the decision you are testing and the outcome you expect.</li>
+<li><strong>Controlled change.</strong> Identify the parameter you changed and the assumptions you held fixed.</li>
+<li><strong>Evidence.</strong> Report the baseline, alternative and difference with units. Include the plot, table or replay requested in your notebook.</li>
+<li><strong>Recommendation.</strong> Explain what the evidence supports, one limitation and what you would test next.</li>
+</ul>
+<h2 id="build-a-valid-plant">Build a valid plant<a class="headerlink" href="#build-a-valid-plant" title="Permanent link">&para;</a></h2>
+<p>For <a href="labs.html#foundations">foundations</a> and <a href="labs.html#layout-and-material-handling">layout exercises</a>, trace one part from its source to its destination. Use the <a href="tutorials/index.html">layout tutorials</a> to check each step.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>What to verify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Footprints</td>
+<td>Use bottom-left coordinates and keep equipment inside the plant. The default clearance between stationary footprints is six feet.</td>
+</tr>
+<tr>
+<td>Routes</td>
+<td>Connect each consecutive pair of stations. Run <code>plant.validate()</code> to catch missing connections, invalid assignments and skill mismatches.</td>
+</tr>
+<tr>
+<td>Manual transport</td>
+<td>The worker travels empty to pickup, carries the part and stays at the destination until the next task. Include the empty trip.</td>
+</tr>
+<tr>
+<td>Staffing</td>
+<td>Assigned operators stay busy throughout processing. Multiple assigned operators divide the base time equally. A forklift needs a driver. An AGV operates independently.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="interpret-output">Interpret output<a class="headerlink" href="#interpret-output" title="Permanent link">&para;</a></h2>
-<p><code>result.headline_metrics</code> contains the primary KPIs. Scheduled throughput uses the configured arrival window; elapsed throughput includes WIP drain time. Lead time includes waiting, movement, processing, blocking, and resource delays. Average WIP and queue/Buffer occupancy are time-weighted.</p>
-<p>Use resource tables directly:</p>
-<div class="codehilite"><pre><span></span><code><span class="n">result</span><span class="o">.</span><span class="n">machine_metrics</span>
-<span class="n">result</span><span class="o">.</span><span class="n">worker_metrics</span>
-<span class="n">result</span><span class="o">.</span><span class="n">transporter_metrics</span>
-<span class="n">result</span><span class="o">.</span><span class="n">buffer_metrics</span>
-<span class="n">result</span><span class="o">.</span><span class="n">product_metrics</span>
-<span class="n">result</span><span class="o">.</span><span class="n">from_to_matrix</span>
-</code></pre></div>
-
-<p>Product metrics include scheduled and elapsed throughput, lead and waiting
-times, exact time-weighted WIP, maximum WIP, travel, and scrap system time.
-Good-unit lead time and creation-to-scrap system time are reported separately.</p>
-<p>Form a bottleneck hypothesis from the console report before enabling the viewer’s bottleneck outline. Use utilization, queue accumulation, waiting, blocking, and travel evidence to form an engineering conclusion.</p>
+<p>Start with <code>result.headline_metrics</code>. Make a bottleneck prediction before turning on the replay outline. Look for a persistent queue, high utilization or long waits and check whether travel or blocking explains the delay.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Evidence to inspect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How fast did the plant ship?</td>
+<td>Scheduled throughput uses the arrival window. Elapsed throughput includes time spent finishing work after arrivals stop.</td>
+</tr>
+<tr>
+<td>Where did time go?</td>
+<td><code>result.machine_metrics</code> separates processing, waiting and blocking. Use <code>result.buffer_metrics</code> for time-weighted occupancy.</td>
+</tr>
+<tr>
+<td>Who moved the material?</td>
+<td>Read <code>result.worker_metrics</code> and <code>result.transporter_metrics</code> alongside <code>result.from_to_matrix</code>.</td>
+</tr>
+<tr>
+<td>Which product was affected?</td>
+<td><code>result.product_metrics</code> separates good-unit lead time from time to scrap and reports travel, throughput and work in progress (WIP).</td>
+</tr>
+</tbody>
+</table>
 <h2 id="experiments">Experiments<a class="headerlink" href="#experiments" title="Permanent link">&para;</a></h2>
-<p>Copy before changing a scenario:</p>
-<div class="codehilite"><pre><span></span><code><span class="n">redesign</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<span class="n">redesign</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"Redesign 1"</span>
-<span class="n">redesign</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="n">machine</span><span class="p">,</span> <span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">20</span><span class="p">))</span>
-<span class="n">redesign_result</span> <span class="o">=</span> <span class="n">redesign</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
-<span class="n">comparison</span> <span class="o">=</span> <span class="n">compare</span><span class="p">(</span><span class="n">baseline_result</span><span class="p">,</span> <span class="n">redesign_result</span><span class="p">)</span>
+<p>For <a href="labs.html#experiments-and-design">experiments and design</a>, copy the plant before changing it. This example uses the <a href="tutorials/first-layout.html">assembly tutorial</a> and moves only Cutting. Use the assigned seed and duration for graded runs.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">compare</span>
+
+<span class="n">baseline</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">3600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">redesign</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">redesign</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"Move cutting"</span>
+<span class="n">redesign</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="n">cutting</span><span class="p">,</span> <span class="p">(</span><span class="mi">34</span><span class="p">,</span> <span class="mi">44</span><span class="p">))</span>
+<span class="n">redesign</span><span class="o">.</span><span class="n">validate</span><span class="p">()</span>
+<span class="n">trial</span> <span class="o">=</span> <span class="n">redesign</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">3600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">compare</span><span class="p">(</span><span class="n">baseline</span><span class="p">,</span> <span class="n">trial</span><span class="p">)</span><span class="o">.</span><span class="n">export_html</span><span class="p">(</span><span class="s2">"outputs/animations/redesign.html"</span><span class="p">)</span>
 </code></pre></div>
 
-<p>Use fixed seeds for graded stochastic work. Export CSV results, inspect runs interactively with <code>result.export_html(...)</code>, and write a conclusion that connects hypothesis, evidence, and engineering implications. For Labs 10–12, see <a href="advanced-features.html">Advanced Features</a> for breakdowns, setups, shifts, warm-up, A* routing, <code>ResourcePool</code>, <code>Experiment</code>, <code>Optimizer</code>, and <code>PlantEnv</code>.</p>
+<p>Export the tables with <code>trial.export_csv()</code>. Open the HTML comparison locally to see both runs on the same clock. For <a href="labs.html#advanced-simulation">advanced simulation</a>, use the <a href="advanced-features.html">feature guide</a> to check shift calendars, routing policies, warm-up and search settings.</p>
 <h2 id="operations-labs">Operations labs<a class="headerlink" href="#operations-labs" title="Permanent link">&para;</a></h2>
-<p>Run each notebook from the top using the repository environment. The model is included in each notebook. The standalone <a href="operations-study.html">operations study</a> uses seed 42. Course runs use <strong>4380</strong> so your reference values may differ from that example. Leave the reference run intact and record your change in the experiment cell.</p>
+<p>The <a href="labs.html#operations-and-economics">operations exercises</a> share an oven line. The notebooks start with seed <strong>4380</strong>. The standalone <a href="operations-study.html">operations study</a> uses <strong>42</strong>.</p>
 <table>
 <thead>
 <tr>
@@ -121,26 +168,42 @@ Good-unit lead time and creation-to-scrap system time are reported separately.</
 </tr>
 </tbody>
 </table>
-<p>Find the HTML files in <code>outputs/animations/</code>. Open them locally in a browser. In <strong>Explore run</strong>, choose a product and part, press <strong>Next</strong> to pause at the next event, and click the machine state strip to seek. The heatmap shows vehicle distance over the recorded run. Use the transport table to quantify delays.</p>
-<p>Check <code>result.stalls</code> before drawing conclusions. A strict minimum batch can leave units waiting after arrivals stop. Compare <code>result.little_law()["expected_wip"]</code> with measured average WIP. The calculation includes unfinished residence up to the end of observation. A successful check alone cannot establish that every order shipped.</p>
+<p>Open the files in <code>outputs/animations/</code>. In <strong>Explore run</strong>, select a part and press <strong>Next</strong> to advance one event. The machine state strip lets you seek to an interruption. Use the heatmap to locate busy routes and the transport table to measure delays.</p>
+<p>Check <code>result.stalls</code> for parts left behind by a minimum batch size. Compare <code>result.little_law()["expected_wip"]</code> with measured WIP. The calculation counts time spent by incomplete parts, so it can agree even when orders remain unfinished.</p>
 <h2 id="ai-and-local-extensions">AI and local extensions<a class="headerlink" href="#ai-and-local-extensions" title="Permanent link">&para;</a></h2>
-<p>Use a fresh local kernel from <code>uv sync --extra ai</code>. Start with the <a href="assistant.html">desktop guide</a>. The examples use prepared responses and temporary projects. No API key is required. Submit the baseline, one controlled change and a conclusion supported by the measured difference.</p>
-<ul>
-<li><a href="labs/student/Lab_16_Guided_Simulation.ipynb">16 Guided Simulation</a></li>
-<li><a href="labs/student/Lab_17_Sketch_Review.ipynb">17 Sketch Review</a></li>
-<li><a href="labs/student/Lab_18_Model_Providers.ipynb">18 Model Providers</a></li>
-<li><a href="labs/student/Lab_19_Evidence.ipynb">19 Evidence</a></li>
-<li><a href="labs/student/Lab_20_Optimization.ipynb">20 Optimization</a></li>
-<li><a href="labs/student/Lab_21_Extension.ipynb">21 Extension</a></li>
-<li><a href="labs/student/Lab_22_Equipment_Rule.ipynb">22 Equipment Rule</a></li>
-<li><a href="labs/student/Lab_23_Reusable_Addons.ipynb">23 Reusable Addons</a></li>
-</ul>
+<p>Use the <a href="assistant.html#try-a-guided-example">desktop walkthrough</a> for the guided exercise. Save your observations before closing the temporary workspace.</p>
+<table>
+<thead>
+<tr>
+<th>Labs</th>
+<th>Evidence to submit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="labs.html#guided-modeling">16–18 · Guided modeling</a></td>
+<td>Explain the final shipment time, verify a coordinate against the drawing and identify what a provider receives.</td>
+</tr>
+<tr>
+<td><a href="labs.html#evidence-and-optimization">19–20 · Evidence and optimization</a></td>
+<td>Compare matched lead times and record the search budget, verification runs and feasibility of the target.</td>
+</tr>
+<tr>
+<td><a href="labs.html#custom-rules-and-add-ons">21–23 · Custom rules and add-ons</a></td>
+<td>Measure wear and cleaning delays. Show how you tested and approved a copied rule in the second project.</td>
+</tr>
+</tbody>
+</table>
 <nav class="paging" aria-label="Previous and next pages">
 <a href="labs.html"><small>← Previous</small>All 23 labs</a>
 <a href="instructor-guide.html"><small>Next →</small>Instructor guide</a>
 </nav></article>
 <aside class="contents"><p>On this page</p>
 <nav aria-label="Page sections">
+<a href="#before-you-start">Before you start</a>
+
+<a href="#what-to-submit">What to submit</a>
+
 <a href="#build-a-valid-plant">Build a valid plant</a>
 
 <a href="#interpret-output">Interpret output</a>

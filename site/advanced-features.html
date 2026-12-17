@@ -41,7 +41,10 @@
 </div></header>
 <main id="main">
 
+
+
 <div class="wrap reading">
+
 <aside class="chapters"><details open><summary>Browse documentation</summary>
 <nav aria-label="Documentation">
 
@@ -56,6 +59,7 @@
 <p>Reference</p><a href="api-reference.html">API reference</a>
 
 </nav></details></aside>
+
 <article><h1 id="advanced-features">Advanced Features<a class="headerlink" href="#advanced-features" title="Permanent link">&para;</a></h1>
 <h2 id="structured-routing">Structured routing<a class="headerlink" href="#structured-routing" title="Permanent link">&para;</a></h2>
 <p><code>ConditionalRoute</code> chooses from a declarative Product/Part attribute. <code>ProbabilisticRoute</code> uses explicit probabilities. Optional <code>continuations</code> map each selected branch to its next component. <code>ReworkRoute</code> bounds loops with <code>max_reworks</code>; <code>ScrapRoute</code> terminates a Part and records its reason. These objects avoid arbitrary callback functions in normal configuration.</p>
@@ -91,7 +95,7 @@
 <h2 id="distance-a-pathfinding-and-fleet-dispatch">Distance, A* pathfinding, and fleet dispatch<a class="headerlink" href="#distance-a-pathfinding-and-fleet-dispatch" title="Permanent link">&para;</a></h2>
 <p>Set <code>distance_method="euclidean"</code> for straight-line travel or <code>distance_method="astar"</code> for obstacle-avoiding A* routing around stationary footprints (Manhattan remains the default). Use <code>plant.add_aisle(...)</code> to register explicit travel corridors and waypoints.</p>
 <p>Group multiple vehicles or workers into a <code>ResourcePool(name, resources, dispatch_rule="nearest_idle" | "round_robin" | "least_utilized" | Policy)</code> and attach it to a connection via <code>plant.connect(origin, dest, pool=fleet)</code>. Multi-load AGVs support <code>capacity &gt; 1</code> with <code>dwell_time</code>, and mobile resources can return to idle zones via <code>home_position</code> and <code>return_to_home_after</code>.</p>
-<h2 id="industrial-des-operations-v10">Industrial DES operations (v1.0)<a class="headerlink" href="#industrial-des-operations-v10" title="Permanent link">&para;</a></h2>
+<h2 id="industrial-des-operations">Industrial DES operations<a class="headerlink" href="#industrial-des-operations" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Breakdowns</strong>: Attach a <code>FailureProfile(mtbf=..., mttr=..., mode="busy_time" | "calendar_time", repair_worker=...)</code> to any <code>Machine</code>.</li>
 <li><strong>Sequence-dependent changeovers</strong>: Pass <code>setup_times={("Product A", "Product B"): 120.0}</code> and an optional <code>setup_worker</code> to <code>Machine</code>.</li>
@@ -134,7 +138,7 @@
 
 <a href="#distance-a-pathfinding-and-fleet-dispatch">Distance, A* pathfinding, and fleet dispatch</a>
 
-<a href="#industrial-des-operations-v10">Industrial DES operations (v1.0)</a>
+<a href="#industrial-des-operations">Industrial DES operations</a>
 
 <a href="#experimentation-optimization-and-interactive-viewer">Experimentation, optimization, and interactive viewer</a>
 
