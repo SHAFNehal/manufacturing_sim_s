@@ -12,6 +12,7 @@ if __name__ == "__main__":
         with tempfile.TemporaryDirectory() as home:
             os.environ["MFG_HOME"] = home
             from manufacturing_sim_s.ai import Project, jobs
+            from manufacturing_sim_s.viewer import refresh_replay
             from manufacturing_sim_s.ai.sample import machining_draft
             from manufacturing_sim_s.ai.webapp import WEB, make_app
             from manufacturing_sim_s.ai.desktop import launch
@@ -26,6 +27,11 @@ if __name__ == "__main__":
                 time.sleep(.1)
             if jobs.status(job)["state"] != "done":
                 raise RuntimeError(jobs.status(job)["message"])
+            replay = next((p.root / "runs").glob("*/viewer.html"))
+            current = replay.read_text(encoding="utf8")
+            replay.write_text(current.replace("<title>", "<title>Old viewer "), encoding="utf8")
+            if refresh_replay(replay) != current or "sh * 0.12" in current:
+                raise RuntimeError("Packaged viewer failed the saved replay check.")
     else:
         from manufacturing_sim_s.ai.desktop import main
         main()

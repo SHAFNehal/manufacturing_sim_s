@@ -36,7 +36,7 @@ def test_provider_contracts_and_privacy(line):
         adapter = Provider(Profile(kind, "model", offline=kind == "ollama"),
                            token="secret", transport=httpx.MockTransport(send))
         project = Assistant(adapter=adapter).from_text("Make a line", name=kind)
-        assert "secret" not in (project.root / "project.json").read_text()
+        assert "secret" not in (project.root / "project.json").read_text(encoding="utf-8")
         project.approve()
         assert project.run(60).units_produced == 6
 
@@ -99,10 +99,22 @@ def test_browser_demo_and_recovery(line):
     job = post("run", settings={"duration": 600}, timeout=45).json()["job"]
     events = client.get("/api/events/" + job).text
     assert '"state": "done"' in events, events
-    assert post("open").json()["latest"]["headline"][0]["value"] == 10
-    assert b"data:image/png" in post("file", file="viewer.html").content
+    latest = post("open").json()["latest"]
+    assert latest["headline"][0]["value"] == 10
+    path = projects.workspace(p["name"]) / "runs" / latest["run"] / "viewer.html"
+    current = path.read_text(encoding="utf-8")
+    assert "data:image/png" in current and "sh * 0.12" not in current
+    old = current.replace("// Label", "ctx.fillRect(sx, sy, sw, sh * 0.12);")
+    assert old != current
+    path.write_text(old, encoding="utf-8")
+    assert post("file", file="viewer.html").text == current
     import base64
+    import io
+    import zipfile
     archive = post("export").content
+    with zipfile.ZipFile(io.BytesIO(archive)) as contents:
+        assert contents.read(f"runs/{latest['run']}/viewer.html").decode() == current
+    assert path.read_text(encoding="utf-8") == old
     assert post("import", file=base64.b64encode(archive).decode()).json()["history"] == []
 
 
@@ -182,7 +194,7 @@ def test_schedule_target_and_provider_rule_review(line):
     directory = next((p.root / "runs").iterdir())
     restored = Plant.load_config(directory / "plant.json")
     assert restored.shift_schedule.windows == [(0, 28800)]
-    assert "Assessment" in (directory / "report.html").read_text()
+    assert "Assessment" in (directory / "report.html").read_text(encoding="utf-8")
 
     class Prepared:
         def complete(self, prompt, image):
@@ -277,7 +289,7 @@ def test_optional_analyst_uses_recorded_evidence_and_preserves_results(line, tmp
     assert len(sections) == 5
     assert sections[0]["evidence"][0]["value"] == saved["statistics"][0]["mean"]
     assert sections[3]["evidence"][0]["value"] == saved["economics"]["total_cost"]
-    report = (project.root / "runs" / saved["run"] / "report.html").read_text()
+    report = (project.root / "runs" / saved["run"] / "report.html").read_text(encoding="utf-8")
     assert "2 replications" in report and "&lt;script&gt;" in report and "<script>" not in report
 
     class Invalid:
@@ -290,8 +302,8 @@ def test_optional_analyst_uses_recorded_evidence_and_preserves_results(line, tmp
     assert "error" in failed.ai_analysis and failed.units_produced == original.units_produced
     assert len(prompts) == 3  # One correction attempt.
     path = failed.export_report(tmp_path / "measurements.html")
-    assert "AI analysis unavailable" in path.read_text() and "Units Produced" in path.read_text()
-    assert "invented" not in path.read_text()
+    assert "AI analysis unavailable" in path.read_text(encoding="utf-8") and "Units Produced" in path.read_text(encoding="utf-8")
+    assert "invented" not in path.read_text(encoding="utf-8")
 
     class Single:
         def complete(self, prompt, image):
@@ -300,6 +312,6 @@ def test_optional_analyst_uses_recorded_evidence_and_preserves_results(line, tmp
             return json.dumps(response)
 
     original.export_report(path, analyst=Assistant(adapter=Single()))
-    assert "Executive summary" in path.read_text() and "single simulation run" in path.read_text()
+    assert "Executive summary" in path.read_text(encoding="utf-8") and "single simulation run" in path.read_text(encoding="utf-8")
     original.export_report(path)
-    assert "AI interpretation" not in path.read_text()
+    assert "AI interpretation" not in path.read_text(encoding="utf-8")
