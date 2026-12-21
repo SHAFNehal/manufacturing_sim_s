@@ -8,6 +8,10 @@ Manufacturing Simulator (Small) is an open-source Python library for discrete-ev
 
 Customize your plant with [local add-ons](docs/addons.md). Write your own operating rules and tests, or use the built-in AI support to draft them. You can also connect a local or commercial model to interpret drawings and explain simulation results.
 
+**2.2 preview** — [Plan production](docs/production-planning.md) with timed releases, stock reservations and multi-level assembly orders. Build plants offline in **Create plant manually** or run the [two-shift roller factory](examples/roller_orders.py) in Python. Try the [warehouse example](examples/warehouse.py) to trace stock through AS/RS retrieval, forklift transfers and machining. The [inventory guide](docs/inventory.md) covers lot expiry, counts, quarantine and supplier performance. The preview is under test.
+
+Choose from [13 equipment profiles](docs/machines.md) for machining, forming, assembly support, inspection and packaging. Start with the [two-bracket tutorial](docs/tutorials/machine-tending.md). Run the [machine tending example](examples/machine_tending.py) to compare two ways to staff a CNC cell.
+
 **Version 2.1.0** adds [optional AI interpretation](docs/assistant.md#interpret-the-results) to the results page and printable reports. The simulator, desktop app, AI tools and local add-ons remain free under MIT. See the [release notes](CHANGELOG.md#210---2026-12-17) and [verification record](AI_SUPPORT_PLAN.md#verification-record).
 
 ## Choose a starting point
@@ -16,7 +20,7 @@ Customize your plant with [local add-ons](docs/addons.md). Write your own operat
 | --- | --- |
 | Write Python or work in a notebook | [Build your first layout](#build-your-first-layout) · [AI project API](docs/ai-projects.md) |
 | Add a custom operating rule | [Create and reuse a local add-on](docs/addons.md) |
-| Teach a course | [23 labs](docs/labs.md) · [Instructor guide](docs/instructor-guide.md) |
+| Teach a course | [24 labs](docs/labs.md) · [Instructor guide](docs/instructor-guide.md) |
 | Run a simulation without coding | [Desktop setup and guided example](docs/assistant.md#try-a-guided-example) |
 | Turn a drawing or description into a model | [Connect a local or commercial model](docs/assistant.md#connect-a-model) |
 | Use an existing AI assistant | [Configure the MCP server](docs/assistant.md#connect-an-ai-assistant) |
@@ -89,7 +93,7 @@ Times are seconds, floor dimensions and coordinates are feet, and speeds are fee
 2. List each stationary footprint and its bottom-left coordinate.
 3. Create Sources, Machines, Buffers, and Sinks.
 4. Create each Product and order its physical route.
-5. Assign manual carrying, a Forklift with driver, or an autonomous AGV to every route segment.
+5. Choose a [material handling method](docs/material-handling.md) for each connection. Use manual carrying, a driver-operated vehicle, an autonomous carrier or a direct handoff.
 6. Call `plant.validate()` before running. Fix the actionable layout, routing, or skill message it reports.
 7. Visualize the layout, run with a fixed seed, and inspect KPIs.
 8. Use `plant.copy()` and `plant.move(...)` to test a redesign without changing the baseline.
@@ -111,7 +115,7 @@ The same complete model is available as [`examples/custom_layout.py`](examples/c
 | Component is outside the Plant      | Reduce its size or move its bottom-left coordinate inward.                     |
 | Minimum clearance violation         | Separate the two stationary footprint edges by at least `plant.clearance`.     |
 | Product flow requires a connection  | Add `plant.connect(origin, destination, ...)` for that directed route segment. |
-| Connection has no movement resource | Assign a Worker, Worker plus Forklift, or AGV.                                 |
+| Connection has no movement resource | Assign a worker or carrier, or use a direct handoff.                                 |
 | Worker lacks a skill                | Add `"transport"` for handling or the Machine's `required_skill`.              |
 
 ## Results, Interactive Viewer, and Research Tools
@@ -130,6 +134,7 @@ For experimentation, optimization, and ML/RL research:
 
 - Run parallel factorial or Latin Hypercube sweeps with `Experiment(...)` and derivative-free search with `Optimizer(...)`.
 - Use `PlantEnv(plant, mode="event", obs_mode="vector")` for Gymnasium-compatible training. Other options include interval control, graph observations, action masking and transition export.
+- Run [`examples/material_handling.py`](examples/material_handling.py) to compare an electric pallet truck and a tugger train feeding two automated test cells.
 - Run [`examples/smart_factory_v1.py`](examples/smart_factory_v1.py) for a demonstration of parallel assembly cells and shared AGVs.
 
 For models with project add-ons, use **Export project** to preserve pinned rules and run records. For supported standalone models, save a reusable layout with `plant.save_config("outputs/configs/layout.json")`, and restore it with `Plant.load_config(...)`. Runs stop new arrivals at the requested duration and process remaining events. Check `result.stalls` for unfinished work, including incomplete batches.
@@ -188,9 +193,9 @@ Choose a topic from the [course catalog](docs/labs.md). Each lab pairs a student
 | 21 | Tool wear | [Notebook](labs/student/Lab_21_Extension.ipynb) | [Solution](labs/instructor/Lab_21_Extension.ipynb) | Local kernel |
 | 22 | Cleaning rule | [Notebook](labs/student/Lab_22_Equipment_Rule.ipynb) | [Solution](labs/instructor/Lab_22_Equipment_Rule.ipynb) | Local kernel |
 | 23 | Reusable add-ons | [Notebook](labs/student/Lab_23_Reusable_Addons.ipynb) | [Solution](labs/instructor/Lab_23_Reusable_Addons.ipynb) | Local kernel |
+| 24 | Assembly orders | [Notebook](labs/student/Lab_24_Assembly_Orders.ipynb) | [Solution](labs/instructor/Lab_24_Assembly_Orders.ipynb) | Local kernel |
 
-
-For a local environment that covers all 23 labs, run `uv sync --extra ai`. No model or API key is required. The [operations study](docs/operations-study.md) uses seed 42. The course exercises on the same oven line start with seed 4380.
+For a local environment that covers all 24 labs, run `uv sync --extra ai`. No model or API key is required. The [operations study](docs/operations-study.md) uses seed 42. The course exercises on the same oven line start with seed 4380.
 
 ## Development
 

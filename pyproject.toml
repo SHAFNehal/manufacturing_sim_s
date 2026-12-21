@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "manufacturing-sim-s"
-version = "2.1.0"
+version = "2.2.0a1"
 description = "An educational manufacturing and material-handling simulation framework"
 readme = "README.md"
 requires-python = ">=3.10"

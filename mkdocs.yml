@@ -1,5 +1,5 @@
 site_name: Manufacturing Simulator (Small)
-site_description: Open-source Python library for manufacturing simulation with customizable rules, 23 hands-on labs and built-in, optional AI support.
+site_description: Open-source Python library for manufacturing simulation with customizable rules, 24 hands-on labs and built-in, optional AI support.
 site_url: https://SHAFNehal.github.io/manufacturing_sim_s/
 repo_url: https://github.com/SHAFNehal/manufacturing_sim_s
 use_directory_urls: false
@@ -17,6 +17,11 @@ nav:
       - Plan coordinates and clearance: tutorials/layout-planning.md
       - Assign material handling: tutorials/routing-and-transport.md
       - Compare redesigns: tutorials/run-analyze-redesign.md
+      - Compare machine tending: tutorials/machine-tending.md
+      - Production machines: machines.md
+      - Material handling: material-handling.md
+      - Production planning: production-planning.md
+      - Inventory and warehousing: inventory.md
       - Advanced features: advanced-features.md
       - Build custom add-ons: addons.md
       - Desktop and optional AI: assistant.md
@@ -26,7 +31,7 @@ nav:
       - Operations study: operations-study.md
       - Review a plant draft: plant-drafts.md
   - Course labs:
-      - All 23 labs: labs.md
+      - All 24 labs: labs.md
       - Student guide: student-guide.md
       - Instructor guide: instructor-guide.md
   - API reference: api-reference.md
