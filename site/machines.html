@@ -1,0 +1,225 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Production machines · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 24 hands-on labs and built-in, optional AI support.">
+<link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/machines.html">
+<link rel="icon" type="image/png" href="assets/library_logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body data-index="search/index.js" data-home="index.html">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
+<nav aria-label="Main" id="primary">
+
+<a href="getting-started.html" aria-current="true">Documentation</a>
+
+<a href="examples.html">Examples</a>
+
+<a href="labs.html">Course labs</a>
+
+<a href="api-reference.html">API reference</a>
+
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+<a href="https://github.com/SHAFNehal/manufacturing_sim_s" aria-label="GitHub repository" title="GitHub repository"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+</svg></a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+</div>
+</div></header>
+<main id="main">
+
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+
+<p>Documentation</p>
+<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="tutorials/machine-tending.html">Compare machine tending</a><a href="machines.html" aria-current="page">Production machines</a><a href="material-handling.html">Material handling</a><a href="production-planning.html">Production planning</a><a href="inventory.html">Inventory and warehousing</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
+
+<p>Examples</p>
+<a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
+
+<p>Course labs</p>
+<a href="labs.html">All 24 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<p>Reference</p><a href="api-reference.html">API reference</a>
+
+</nav></details></aside>
+<article><h1 id="production-machines">Production machines<a class="headerlink" href="#production-machines" title="Permanent link">&para;</a></h1>
+<p>New to machine cycles? Start with the <a href="tutorials/machine-tending.html">two-bracket tutorial</a>.</p>
+<p>How much of an operator's shift does a CNC cell really need? Run the <a href="examples/machine_tending.py">machine tending example</a> from the repository root. The model has two spindles, one operator, one service technician, a gauge and a packing station.</p>
+<div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>examples/machine_tending.py
+</code></pre></div>
+
+<p>Open <strong>outputs/animations/machine_tending/comparison.html</strong>. The Attended and Unattended folders also contain the plant JSON, report, replay and CSV tables. Both scenarios use seed 42, eight brackets, two brackets per carton and a 240-second window.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align: right;">Shipped</th>
+<th style="text-align: right;">Last shipment</th>
+<th style="text-align: right;">Lee's machine labor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operator stays through cutting</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">221.38 s</td>
+<td style="text-align: right;">188 s</td>
+</tr>
+<tr>
+<td>Operator leaves during cutting</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">138.38 s</td>
+<td style="text-align: right;">32 s</td>
+</tr>
+</tbody>
+</table>
+<p>The 32 seconds come from eight loads at two seconds, eight unloads at one second and four cleanings at two seconds. Walking and waits are separate. The modeled savings depend on the cycle times and staffing assumptions. Try increasing the load time or giving both spindles the same fixture. Compare the last shipment and the operator's active time.</p>
+<h2 id="start-with-a-machine">Start with a machine<a class="headerlink" href="#start-with-a-machine" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">CNC</span><span class="p">,</span> <span class="n">Machine</span><span class="p">,</span> <span class="n">MachineCycle</span><span class="p">,</span> <span class="n">Worker</span>
+
+<span class="n">lee</span> <span class="o">=</span> <span class="n">Worker</span><span class="p">(</span><span class="s2">"Lee"</span><span class="p">,</span> <span class="p">(</span><span class="mf">33.25</span><span class="p">,</span> <span class="mf">23.25</span><span class="p">),</span> <span class="n">skills</span><span class="o">=</span><span class="p">[</span><span class="s2">"machining"</span><span class="p">])</span>
+<span class="n">mill</span> <span class="o">=</span> <span class="n">Machine</span><span class="p">(</span>
+    <span class="s2">"CNC"</span><span class="p">,</span> <span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">capacity</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">processing_time</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">equipment</span><span class="o">=</span><span class="n">CNC</span><span class="p">(</span><span class="n">cuts</span><span class="o">=</span><span class="s2">"drill:8,finish:6"</span><span class="p">,</span> <span class="n">magazine</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">tool_change</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                  <span class="n">tool_life</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">replacement_time</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span>
+    <span class="n">worker</span><span class="o">=</span><span class="n">lee</span><span class="p">,</span> <span class="n">required_skill</span><span class="o">=</span><span class="s2">"machining"</span><span class="p">,</span>
+    <span class="n">cycle</span><span class="o">=</span><span class="n">MachineCycle</span><span class="p">(</span><span class="n">load_time</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">unload_time</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">unattended</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                       <span class="n">clean_time</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">clean_every</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<p>Register Lee and the station with the plant and connect the product route as in the example. The first cycle on each slot has 2 seconds of base processing, 14 seconds of cuts and two 1-second tool changes. Load and unload are additional. Tool age, installed tool and changeover history are independent per slot.</p>
+<p>Use <code>Machine</code> alone for a measured processing time. Choose <code>Combiner</code> for recipe-based assembly or <code>Separator</code> to split a part. The equipment profiles below attach to an ordinary <code>Machine</code>. They share the same routing, shifts, breakdowns and queues.</p>
+<h2 id="equipment-profiles">Equipment profiles<a class="headerlink" href="#equipment-profiles" title="Permanent link">&para;</a></h2>
+<p>Set <code>processing_time</code> to the base duration that remains after accounting for the work below. Zero is valid when a profile models the entire cycle. Python times are seconds, lengths are feet and rates are per minute. These are discrete-event timing models. Calibrate the inputs with plant observations.</p>
+<table>
+<thead>
+<tr>
+<th>Python equipment setting</th>
+<th>Cycle behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CNC(cuts="rough:12,finish:5", magazine=2)</code></td>
+<td>Operations use named tools in order. Include the first tool change. A tool life of zero disables replacement.</td>
+</tr>
+<tr>
+<td><code>Lathe(revolutions=300, rpm=600)</code></td>
+<td>Adds 30 s of turning. Also accepts CNC tool settings.</td>
+</tr>
+<tr>
+<td><code>Mill(path_length=2, feed=6)</code></td>
+<td>Adds 20 s for the tool path. Also accepts CNC tool settings.</td>
+</tr>
+<tr>
+<td><code>Press(strokes=3, strokes_per_minute=60, die_change=45)</code></td>
+<td>Adds 3 s per cycle and 45 s when the product changes.</td>
+</tr>
+<tr>
+<td><code>InjectionMolder(cavities=3, cooling_time=8)</code></td>
+<td>Each input shot cools for 8 s and produces three traceable units.</td>
+</tr>
+<tr>
+<td><code>Furnace(batch_min=2, batch_max=6, heating_time=60, cooling_time=45)</code></td>
+<td>Heat a same-product batch, soak for the base time and cool.</td>
+</tr>
+<tr>
+<td><code>RobotCell(robot="Arm", reach=6, pick_distance=2, place_distance=5, pick_time=2, place_time=1)</code></td>
+<td>Check radial distances against reach. Cells sharing an arm name serialize access. Base time covers movement.</td>
+</tr>
+<tr>
+<td><code>Welder(seam_length=2, weld_speed=4)</code></td>
+<td>Adds 30 s of arc time. Use a shared fixture and supply account for wire.</td>
+</tr>
+<tr>
+<td><code>Gauge(nominal=20, tolerance=.05, drift=.01, calibrate_every=4, calibration_time=3)</code></td>
+<td>Compare a numeric part attribute to inclusive limits. Bias, normal error and drift affect the reading. Recalibration resets drift.</td>
+</tr>
+<tr>
+<td><code>Packer(pack_size=4)</code></td>
+<td>Wait for four units of one product. Group them under a common container ID.</td>
+</tr>
+<tr>
+<td><code>Palletizer(rows=2, columns=3, layers=4, layer_time=5)</code></td>
+<td>Wait for 24 units and add 20 s. Record each layer, row and column starting at one.</td>
+</tr>
+<tr>
+<td><code>Printer3D(tray_size=4, material_per_part=2, deposition_rate=6)</code></td>
+<td>Build up to four available units together. Add 20 s per unit. Select a consumable to deduct material.</td>
+</tr>
+<tr>
+<td><code>ManualStation(learning=.1, minimum_factor=.7, fatigue_per_hour=.04, ergonomic_factor=1.1, rest_after=3600, rest_time=300)</code></td>
+<td>Require an operator. Adjust time by experience, active manual work since rest and a task multiplier.</td>
+</tr>
+</tbody>
+</table>
+<p>The manual model uses the slower crew member's multiplier. Practice scales by <code>max(minimum_factor, (1 + completed_cycles) ** -learning)</code>. Fatigue scales by <code>1 + fatigue_per_hour * active_hours</code>. Recovery occurs before the next cycle once the threshold is reached. These are illustrative modeling coefficients.</p>
+<p>The gauge reads the attribute named by <code>dimension</code>, defaulting to the nominal value when absent. Values outside the band go to scrap. Use the genealogy and phase tables to inspect measurements. An optional probabilistic inspection rule can reject further units.</p>
+<p>Packaging, palletizing and tray processing preserve individual part identities. A partial group below its minimum remains unfinished. Allow enough WIP for a full group. Use either the equipment batch parameters or a separate <code>Operations.batches</code> rule for a given group.</p>
+<h2 id="staffing-and-supplies">Staffing and supplies<a class="headerlink" href="#staffing-and-supplies" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>MachineCycle()</code> defaults to zero load, unload and cleaning times. By default the worker stays during processing. Set <code>unattended=True</code> to release labor between tasks. Loading, unloading and cleaning use the assigned machine worker unless overridden. With no assigned worker these tasks are automatic.</li>
+<li>Set <code>loader</code>, <code>unloader</code>, <code>cleaner</code> and <code>technician</code> to registered worker or pool names in Python. The technician performs scheduled maintenance and calibration. Assign breakdown repairs separately with <code>FailureProfile.repair_worker</code>. Use <code>setup_worker</code> for product and die changes.</li>
+<li>A worker list requires the whole crew. A pool selects one eligible worker. Generic and manual cycles divide the processing time by the crew size unless <code>machine_paced=True</code>. Other profiles use the equipment rate regardless of crew size.</li>
+<li>Identical nonempty <code>fixture</code> names share one exclusive fixture across slots or stations. A shared fixture or robot stays reserved through unloading and cleaning.</li>
+<li>Set <code>consumable="Carton", units_per_cycle=1</code> and add a <a href="inventory.html">stock account</a> for Carton. The material can be a supply-only SKU. Printing multiplies the quantity by material per part and tray occupancy. Missing supplies delay the cycle. Check stalls and waiting stock when a run cannot finish.</li>
+<li>A production order on a linear, same-product source route with a fixed split releases enough inputs to cover demand. A three-cavity station needs two shots for five units. All six physical outputs proceed downstream and the extra unit carries <code>surplus_for</code> in genealogy. For branches or mixed output products, schedule the input quantities explicitly.</li>
+</ul>
+<h2 id="desktop-ai-and-mcp">Desktop, AI and MCP<a class="headerlink" href="#desktop-ai-and-mcp" title="Permanent link">&para;</a></h2>
+<p>In <strong>Create plant manually</strong>, open <strong>Components</strong> and select the profile name as the type. Enter the base processing time and fill the relevant columns. Leave optional settings blank for the defaults in the <a href="api-reference.html">API reference</a>. Use component IDs for assigned people and pool IDs for shared crews. The same fields are available to assistants through the draft schema and MCP.</p>
+<ul>
+<li>Use plant units for times and lengths. Rate fields are per minute. The cuts field always uses seconds, such as <code>drill:8,finish:6</code>. Planning tables use seconds.</li>
+<li>Enter shifts as <code>0-240,270-480</code> for an eight-hour shift with a break when using minutes. Set the cycle to 1440 for a repeating day. Use <code>changeovers</code> such as <code>A&gt;B:5,B&gt;A:8</code>.</li>
+<li>For a Separator choose either <code>outputs</code> for a count or <code>output_products</code> for a comma-separated list. End the incoming product route at a named-output separator and begin each child route there. Counted outputs continue on the input route.</li>
+<li>Select <strong>Explore run</strong> in the replay to inspect the equipment name and state history. The report and machine phases CSV give per-slot timing, picks, cuts, measurements, material lots and worker assignments. Phase intervals include interruptions. Use machine state totals for productive time.</li>
+</ul>
+<h2 id="reliability-and-measurement-windows">Reliability and measurement windows<a class="headerlink" href="#reliability-and-measurement-windows" title="Permanent link">&para;</a></h2>
+<p>Busy-time failures use independent clocks per slot. Preemptive failures pause the cycle, repair and resume. For a nonpreemptive busy-time failure the current cycle finishes and repair runs before the next job on that slot. Calendar failures affect the whole station, with nonpreemptive repairs waiting for active processing to stop. The time between failures must be positive and finite.</p>
+<p>Machine and worker shifts gate new work. Preemptive shifts pause active processing. Setup, tending and service tasks already started finish across a boundary. A worker cannot simultaneously operate and repair a failed machine. Review validation errors for cyclic assignments or missing skills.</p>
+<p>Scheduled utilization counts processing inside the observed schedule. Elapsed utilization includes draining work. Idle closures count as off shift in <a href="operations-study.html">OEE</a>. Worker activity excludes the portion of travel, repair and operation before warm-up.</p>
+<nav class="paging" aria-label="Previous and next pages">
+<a href="tutorials/machine-tending.html"><small>← Previous</small>Compare machine tending</a>
+<a href="material-handling.html"><small>Next →</small>Material handling</a>
+</nav></article>
+<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">
+<a href="#start-with-a-machine">Start with a machine</a>
+
+<a href="#equipment-profiles">Equipment profiles</a>
+
+<a href="#staffing-and-supplies">Staffing and supplies</a>
+
+<a href="#desktop-ai-and-mcp">Desktop, AI and MCP</a>
+
+<a href="#reliability-and-measurement-windows">Reliability and measurement windows</a>
+</nav></aside>
+</div>
+
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a><span>Open source · MIT license</span><a href="https://github.com/SHAFNehal/manufacturing_sim_s">GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a><a href="https://github.com/SHAFNehal/manufacturing_sim_s/issues">Report an issue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>

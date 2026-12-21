@@ -1,0 +1,225 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Production planning · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 24 hands-on labs and built-in, optional AI support.">
+<link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/production-planning.html">
+<link rel="icon" type="image/png" href="assets/library_logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body data-index="search/index.js" data-home="index.html">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
+<nav aria-label="Main" id="primary">
+
+<a href="getting-started.html" aria-current="true">Documentation</a>
+
+<a href="examples.html">Examples</a>
+
+<a href="labs.html">Course labs</a>
+
+<a href="api-reference.html">API reference</a>
+
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+<a href="https://github.com/SHAFNehal/manufacturing_sim_s" aria-label="GitHub repository" title="GitHub repository"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+</svg></a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+</div>
+</div></header>
+<main id="main">
+
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+
+<p>Documentation</p>
+<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="tutorials/machine-tending.html">Compare machine tending</a><a href="machines.html">Production machines</a><a href="material-handling.html">Material handling</a><a href="production-planning.html" aria-current="page">Production planning</a><a href="inventory.html">Inventory and warehousing</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
+
+<p>Examples</p>
+<a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
+
+<p>Course labs</p>
+<a href="labs.html">All 24 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<p>Reference</p><a href="api-reference.html">API reference</a>
+
+</nav></details></aside>
+<article><h1 id="plan-assembly-orders">Plan assembly orders<a class="headerlink" href="#plan-assembly-orders" title="Permanent link">&para;</a></h1>
+<p>How can a plant ship 97% of its units but deliver only two of three orders in full? Run the <a href="examples/roller_orders.py">roller factory</a> from a checkout to investigate.</p>
+<div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>examples/roller_orders.py
+</code></pre></div>
+
+<p>Open <strong>outputs/roller_orders/comparison.html</strong> to compare the planned and delayed deliveries on one clock. The planned run also has <strong>report.html</strong> and <strong>replay.html</strong>. The second run is in <strong>delayed/</strong>. In the replay, expand <strong>Orders and stock</strong> and move the clock. Under <strong>Explore run</strong>, select a roller to see its order, lot and input IDs. Look up those IDs in the genealogy CSV.</p>
+<h2 id="follow-a-roller-through-two-shifts">Follow a roller through two shifts<a class="headerlink" href="#follow-a-roller-through-two-shifts" title="Permanent link">&para;</a></h2>
+<p>The two product sizes have separate saws, lathes and presses. A forklift and driver deliver steel. Two AGVs carry work between cells. Fitters assemble the shafts and rollers. The lines share inspection, packing and shipping.</p>
+<p>One roller needs a tube, a shaft assembly, two bearings and two seals. Each shaft requires a turned bar and two rings. The standard line opens with four completed shafts. For 60 rollers, the team builds 56 shafts using 56 bars and 112 rings. Stocked assemblies enter at the point of use and skip earlier operations.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th style="text-align: right;">Requested</th>
+<th style="text-align: right;">Shipped</th>
+<th style="text-align: right;">Due in seconds</th>
+<th style="text-align: right;">Rejected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Day</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">28800</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>Rush</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">14400</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Night</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">57600</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>These illustrative results use seed 42. Unit fill is 109/112. On-time, in-full delivery (OTIF) is 2/3 because every unit on the order must arrive by its due time. Add a separate supplemental order if you want to replace rejected units.</p>
+<h2 id="what-if-the-seal-truck-is-late">What if the seal truck is late?<a class="headerlink" href="#what-if-the-seal-truck-is-late" title="Permanent link">&para;</a></h2>
+<p>Eight heavy seals cover four rush rollers. Lot HS-01 brings the next 16 seals at hour 1.5 in the planned run and hour 5 in the delayed run. The rush order arrives at hour 2, during a 15-minute break. It is due at hour 4. The next 80 seals arrive at shift change for the night order.</p>
+<p>With seed 42, both scenarios ship 109 rollers. The delayed delivery cuts on-time rush shipments from 12 to 4 and OTIF from 2/3 to 1/3. Check <strong>deliveries.csv</strong> and the kit readiness CSV to distinguish late supply from inspection rejects. These are illustrative single runs. Repeat with other seeds before estimating service reliability.</p>
+<p>The example limits work in process to 36 physical parts and reserves materials per order. The two handlers carry small parts, and the AGVs share one charger. Processing times vary, and the spin tester has scheduled service and a longer heavy-roller test. Each shift includes a 15-minute break and 30-minute meal. Stations finish active cycles and pause new starts. Releases close 15 minutes before handover. Worker names represent staffed roles across shifts. Times and USD costs are assumptions.</p>
+<p>Try <code>build(seal_delivery=3 * HOUR, wip_limit=24)</code> in the example. Compare the last on-time rush shipment and the number of kits waiting for material. The comparison dashboard accepts planning metrics such as <code>otif</code>, <code>fill_rate</code> and <code>on_time_units</code> through <code>export_comparison(..., metrics=[...])</code>.</p>
+<h2 id="build-a-small-model-without-code">Build a small model without code<a class="headerlink" href="#build-a-small-model-without-code" title="Permanent link">&para;</a></h2>
+<p>In <strong>Create plant manually</strong>, keep the default floor. In <strong>components</strong>, create these three rows with width and depth 4. Leave the optional display names empty.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Type</th>
+<th style="text-align: right;">x</th>
+<th style="text-align: right;">y</th>
+<th>Other fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>input</td>
+<td>Source</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10</td>
+<td>Orders supply the quantities</td>
+</tr>
+<tr>
+<td>press</td>
+<td>Combiner</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">25</td>
+<td>Processing time 5, output product Kit</td>
+</tr>
+<tr>
+<td>dock</td>
+<td>Sink</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">10</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>In <strong>products</strong>, enter ID <strong>Bolt</strong> and route <strong>input,press</strong>. Add <strong>Kit</strong> with route <strong>press,dock</strong>.</li>
+<li>In <strong>connections</strong>, choose <strong>Fill handoffs</strong>. Keep both direct for this exercise. For a staffed forklift, enter the forklift ID and driver ID joined by a plus sign. Pools use a comma-separated list of member IDs.</li>
+<li>In <strong>bom</strong>, enter parent <strong>Kit</strong>, component <strong>Bolt</strong> and quantity <strong>2</strong>.</li>
+<li>In <strong>orders</strong>, enter name <strong>Batch</strong>, product <strong>Kit</strong>, quantity <strong>3</strong> and due <strong>45</strong>. In <strong>inventory</strong>, enter SKU <strong>Bolt</strong>, location <strong>Bin</strong> and initial <strong>6</strong>.</li>
+<li>Choose <strong>Save and review</strong>, approve and run. Six bolts make three kits. Reduce opening stock to five and repeat. The last kit waits for a bolt. Add a receipt for one bolt at 30 seconds and check the new delivery time.</li>
+</ol>
+<p>Table times use elapsed seconds from simulation start, even if equipment times are entered in minutes. Source references use the displayed component name or its ID when unnamed. Product and connection routes always use IDs. A calendar controls new releases. A machine shift controls processing.</p>
+<h2 id="set-demand-in-python">Set demand in Python<a class="headerlink" href="#set-demand-in-python" title="Permanent link">&para;</a></h2>
+<p>For a source starting a product named Tube, choose a timed sequence or variable rate. Each row represents a batch. Times at the run cutoff are excluded. Equal times preserve input order.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">Arrival</span><span class="p">,</span> <span class="n">ArrivalSchedule</span><span class="p">,</span> <span class="n">RateSchedule</span><span class="p">,</span> <span class="n">RateWindow</span><span class="p">,</span> <span class="n">Source</span>
+
+<span class="n">sequence</span> <span class="o">=</span> <span class="n">ArrivalSchedule</span><span class="p">(</span>
+    <span class="p">[</span><span class="n">Arrival</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"Tube"</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">lot</span><span class="o">=</span><span class="s2">"A"</span><span class="p">),</span> <span class="n">Arrival</span><span class="p">(</span><span class="mi">90</span><span class="p">,</span> <span class="s2">"Tube"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">lot</span><span class="o">=</span><span class="s2">"B"</span><span class="p">)],</span>
+    <span class="n">repeat</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">delay</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">max_units</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">source</span> <span class="o">=</span> <span class="n">Source</span><span class="p">(</span><span class="s2">"Steel"</span><span class="p">,</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">arrival_plan</span><span class="o">=</span><span class="n">sequence</span><span class="p">)</span>
+<span class="n">variable</span> <span class="o">=</span> <span class="n">RateSchedule</span><span class="p">([</span><span class="n">RateWindow</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">7200</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="s2">"Tube"</span><span class="p">),</span> <span class="n">RateWindow</span><span class="p">(</span><span class="mi">7200</span><span class="p">,</span> <span class="mi">8000</span><span class="p">,</span> <span class="mi">0</span><span class="p">)])</span>
+</code></pre></div>
+
+<p>Assign <code>source.arrival_plan = variable</code> to try a Poisson stream of 45 batches per hour for two hours. Gaps generate no demand. Zero repeat means one cycle. Zero max_events or max_units means no limit. Existing interval sources keep their original behavior.</p>
+<p>For order-driven production, leave the source arrival plan empty. Attach the following plan to a plant with a Bolt route from <strong>input</strong> to <strong>press</strong> and a Kit route from <strong>press</strong> to <strong>dock</strong>. The combiner recipe must match the bill of materials.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">Calendar</span><span class="p">,</span> <span class="n">ProductionOrder</span><span class="p">,</span> <span class="n">ProductionPlan</span><span class="p">,</span> <span class="n">StockItem</span>
+
+<span class="n">plan</span> <span class="o">=</span> <span class="n">ProductionPlan</span><span class="p">(</span>
+    <span class="n">orders</span><span class="o">=</span><span class="p">[</span><span class="n">ProductionOrder</span><span class="p">(</span><span class="s2">"Batch"</span><span class="p">,</span> <span class="s2">"Kit"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">due</span><span class="o">=</span><span class="mi">45</span><span class="p">)],</span>
+    <span class="n">bom</span><span class="o">=</span><span class="p">{</span><span class="s2">"Kit"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"Bolt"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}},</span>
+    <span class="n">inventory</span><span class="o">=</span><span class="p">[</span><span class="n">StockItem</span><span class="p">(</span><span class="s2">"Bolt"</span><span class="p">,</span> <span class="s2">"Bin"</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="mi">6</span><span class="p">)],</span>
+    <span class="n">calendars</span><span class="o">=</span><span class="p">[</span><span class="n">Calendar</span><span class="p">(</span><span class="s2">"input"</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">40</span><span class="p">)],</span>
+<span class="p">)</span>
+<span class="n">plan</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s2">"factory_data"</span><span class="p">)</span>
+<span class="n">plant</span><span class="o">.</span><span class="n">production_plan</span> <span class="o">=</span> <span class="n">ProductionPlan</span><span class="o">.</span><span class="n">from_csv</span><span class="p">(</span><span class="s2">"factory_data"</span><span class="p">)</span>
+<span class="n">run</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">order_metrics</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">material_balance</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Orders reserve available stock at release. Remaining make requirements expand recursively. A leaf with a stock account waits for material. A leaf without an account has unlimited supply. The first account for a SKU supplies production. Use <a href="inventory.html">warehouse transfers</a> to replenish it from other locations. FIFO lot rotation is the default. Reservations can expire or be released on cancellation or rejection. Among ready orders, higher priority wins, then earlier due time. Release windows include their start and exclude their end. When a global WIP cap is set, the engine waits for complete material sets and admits deeper requirements first to avoid filling every slot with partial kits. The kits CSV shows material readiness. A blocked request stays pending. Admitted work can finish after cutoff.</p>
+<p>Set a positive stock lot size to purchase more when available plus on-order minus waiting demand reaches the reorder point plus safety stock. Lead time is fixed unless a maximum is supplied, in which case it varies uniformly. Use the receipts table for dated partial deliveries. Unit cost replaces the default input cost for priced stock. Holding cost covers store and WIP unit-hours.</p>
+<h2 id="events-tables-and-optional-assistants">Events, tables and optional assistants<a class="headerlink" href="#events-tables-and-optional-assistants" title="Permanent link">&para;</a></h2>
+<p>Use <code>plan.inject(120, "Tray", 2)</code> before a run or add <code>Trigger("machine", "Press", "Tray", max_events=10)</code> to the triggers list. The Tray source must be independent of order-driven sources. Events can also use <strong>fulfilled</strong> with an order name or <strong>inventory</strong> with an SKU and a downward availability threshold. A source with only events has no background stream. Add a schedule explicitly to combine both. Use <code>run.replay_inputs()</code> as the injections on a fresh plan. Internal triggers are evaluated again during replay.</p>
+<ul>
+<li><strong>CSV</strong> — Export templates with <code>ProductionPlan().to_csv("factory_data")</code>. Edit orders, bom, inventory, receipts, suppliers, transfers, stock_actions, inventory_policy, calendars, schedules, arrivals, rates, triggers and injections. Keep UTF-8 headers. Arrival attributes use a JSON object. Use <strong>Download CSV</strong> and <strong>Replace rows from CSV</strong> on individual desktop tables.</li>
+<li><strong>Other data sources</strong> — Pass a dictionary of table names and row dictionaries to <code>ProductionPlan.from_records(tables)</code>. For a spreadsheet or database adapter, convert each DataFrame with <code>frame.to_dict("records")</code>. For a complete draft, <code>draft.export_tables(folder)</code> includes products and connections. Review the copy returned by <code>draft.with_tables(folder)</code>.</li>
+<li><strong>AI and MCP</strong> — Use draft version 2 and the same records under <code>production</code>. Replace a table through <code>update_draft</code> with a key such as <code>production.orders</code>. Review the new revision before running. Processing and maintenance add-ons can target assembly stations. Optional interpretation receives aggregate planning metrics.</li>
+</ul>
+<h2 id="verify-a-run">Verify a run<a class="headerlink" href="#verify-a-run" title="Permanent link">&para;</a></h2>
+<p>Use <code>result.export_csv(folder)</code> to inspect each release, stock transaction, kit and order. For each SKU, include count gains and losses, expiry, disposal and units in transit when reconciling opening stock, receipts, production, consumption, shipments, scrap, closing stores and WIP. The material balance difference should be zero. Empty stock measures time with no unreserved units.</p>
+<p>Planning totals cover the entire order book including warm-up. Fill rate includes drained shipments. Schedule attainment counts shipments by cutoff for orders due within the schedule. OTIF uses each due order's own deadline. Undefined ratios are empty. A pending release has no physical part yet. Inspect stalls separately for incomplete kits or blocked parts.</p>
+<nav class="paging" aria-label="Previous and next pages">
+<a href="material-handling.html"><small>← Previous</small>Material handling</a>
+<a href="inventory.html"><small>Next →</small>Inventory and warehousing</a>
+</nav></article>
+<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">
+<a href="#follow-a-roller-through-two-shifts">Follow a roller through two shifts</a>
+
+<a href="#what-if-the-seal-truck-is-late">What if the seal truck is late?</a>
+
+<a href="#build-a-small-model-without-code">Build a small model without code</a>
+
+<a href="#set-demand-in-python">Set demand in Python</a>
+
+<a href="#events-tables-and-optional-assistants">Events, tables and optional assistants</a>
+
+<a href="#verify-a-run">Verify a run</a>
+</nav></aside>
+</div>
+
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a><span>Open source · MIT license</span><a href="https://github.com/SHAFNehal/manufacturing_sim_s">GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a><a href="https://github.com/SHAFNehal/manufacturing_sim_s/issues">Report an issue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>

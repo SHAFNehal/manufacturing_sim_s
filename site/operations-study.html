@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Operations study · Manufacturing Simulator (Small)</title>
-<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 23 hands-on labs and built-in, optional AI support.">
+<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 24 hands-on labs and built-in, optional AI support.">
 <link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/operations-study.html">
 <link rel="icon" type="image/png" href="assets/library_logo.png">
 <link rel="stylesheet" href="assets/site.css">
@@ -46,13 +46,13 @@
 <nav aria-label="Documentation">
 
 <p>Documentation</p>
-<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
+<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="tutorials/machine-tending.html">Compare machine tending</a><a href="machines.html">Production machines</a><a href="material-handling.html">Material handling</a><a href="production-planning.html">Production planning</a><a href="inventory.html">Inventory and warehousing</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
 
 <p>Examples</p>
 <a href="examples.html">Example gallery</a><a href="operations-study.html" aria-current="page">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
 
 <p>Course labs</p>
-<a href="labs.html">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<a href="labs.html">All 24 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
 <p>Reference</p><a href="api-reference.html">API reference</a>
 
 </nav></details></aside>
@@ -191,7 +191,7 @@
 </tbody>
 </table>
 <p>The observation window includes drain time and excludes warm-up. Cost per shipped unit divides expenses including depreciation by shipments. Profit subtracts expenses from revenue. Annual ROI is annualized profit divided by capital, as a fraction. Annualization assumes 2,000 similar hours per year. Simple payback divides capital by annualized profit plus annual depreciation. Missing denominators and nonpositive cash flow for payback return <code>None</code>. These are scenario-level estimates. For example, two shipments at 10 each with 2 material per release and zero other costs yield 16 profit.</p>
-<p>OEE multiplies three fractions. Planned slot-seconds exclude recorded off-shift time. Availability removes downtime and setup from planned time. Performance divides ideal seconds per cycle times completed cycles by available seconds, capped at one. Without an ideal time, recorded processing seconds proxy for ideal work. Quality counts units without an inspection defect at that machine divided by units processed there. Other routing scrap is reported separately. A batch counts as one cycle. In a 40 s window with two 4 s cycles, 5 s down and no rejects, OEE is (35/40) × (8/35) × 1 = 20%.</p>
+<p>OEE multiplies three fractions. Planned slot-seconds exclude recorded off-shift time, including closed intervals when no job was waiting. Scheduled utilization excludes processing after the arrival cutoff. Elapsed utilization includes it. See <a href="machines.html#reliability-and-measurement-windows">machine timing</a> for shifts and warm-up. Availability removes downtime and setup from planned time. Performance divides ideal seconds per cycle times completed cycles by available seconds, capped at one. Without an ideal time, recorded processing seconds proxy for ideal work. Quality counts units without an inspection defect at that machine divided by units processed there. Other routing scrap is reported separately. A batch counts as one cycle. In a 40 s window with two 4 s cycles, 5 s down and no rejects, OEE is (35/40) × (8/35) × 1 = 20%.</p>
 <h2 id="grade-a-challenge">Grade a challenge<a class="headerlink" href="#grade-a-challenge" title="Permanent link">&para;</a></h2>
 <div class="codehilite"><pre><span></span><code><span class="n">targets</span> <span class="o">=</span> <span class="p">[</span>
     <span class="n">Target</span><span class="p">(</span><span class="s2">"units_produced"</span><span class="p">,</span> <span class="s2">"&gt;="</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">points</span><span class="o">=</span><span class="mi">6</span><span class="p">),</span>

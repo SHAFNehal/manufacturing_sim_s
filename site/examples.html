@@ -46,18 +46,23 @@
 <nav aria-label="Documentation">
 
 <p>Documentation</p>
-<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
+<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="tutorials/machine-tending.html">Compare machine tending</a><a href="machines.html">Production machines</a><a href="material-handling.html">Material handling</a><a href="production-planning.html">Production planning</a><a href="inventory.html">Inventory and warehousing</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
 
 <p>Examples</p>
 <a href="examples.html" aria-current="page">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
 
 <p>Course labs</p>
-<a href="labs.html">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<a href="labs.html">All 24 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
 <p>Reference</p><a href="api-reference.html">API reference</a>
 
 </nav></details></aside>
 <article><h1 id="example-gallery">Example gallery<a class="headerlink" href="#example-gallery" title="Permanent link">&para;</a></h1>
 <p>Start with a question. The replays open in your browser, and each script below downloads a complete Python model.</p>
+<h2 id="can-one-operator-tend-two-spindles">Can one operator tend two spindles?<a class="headerlink" href="#can-one-operator-tend-two-spindles" title="Permanent link">&para;</a></h2>
+<p>Start with the <a href="examples/operator_tending.py">two-bracket script</a> and <a href="tutorials/machine-tending.html">step-by-step tutorial</a> to separate labor time from cutting time.</p>
+<p><a href="examples/machine_tending.py">Download the machine tending example</a>. Compare staffed and unattended cycles with tool replacements, service, dimensional inspection and carton replenishment. <a href="machines.html">Follow the worked results</a>.</p>
+<h2 id="replenish-a-machining-cell">Replenish a machining cell<a class="headerlink" href="#replenish-a-machining-cell" title="Permanent link">&para;</a></h2>
+<p><a href="examples/warehouse.py">Download the warehouse example</a> and <a href="inventory.html">reconcile the stock ledger</a>. Follow four blanks from an AS/RS to a line-side buffer and measure the impact of a short delivery.</p>
 <h2 id="watch-a-production-line">Watch a production line<a class="headerlink" href="#watch-a-production-line" title="Permanent link">&para;</a></h2>
 <p><a href="demo/assembly.html">Open the assembly replay</a>. One vehicle carries brackets around a U, from Receiving at the upper left to Shipping at the lower left. Pause the run, select a bracket under <strong>Explore run</strong>, and press <strong>Next</strong>. Does the bracket spend more time traveling or waiting? <a href="tutorials/first-layout.html">Build this model step by step</a>.</p>
 <h2 id="follow-two-products-through-parallel-cells">Follow two products through parallel cells<a class="headerlink" href="#follow-two-products-through-parallel-cells" title="Permanent link">&para;</a></h2>
@@ -65,6 +70,10 @@
 <h2 id="compare-two-batch-sizes">Compare two batch sizes<a class="headerlink" href="#compare-two-batch-sizes" title="Permanent link">&para;</a></h2>
 <p><a href="demo/batches.html">Open the synchronized comparison</a>. Two designs process the same 16-unit order book in batches of two or four. Drag the shared clock to 120 seconds, the rush order deadline. Compare the number of shipments, then scroll down to check mean lead time over five replications.</p>
 <p>Read the <a href="operations-study.html">operations study</a> for the batch rules, quality checks, charging model and cost calculations.</p>
+<h2 id="compare-a-pallet-truck-with-a-tugger-train">Compare a pallet truck with a tugger train<a class="headerlink" href="#compare-a-pallet-truck-with-a-tugger-train" title="Permanent link">&para;</a></h2>
+<p><a href="examples/material_handling.py">Download the two-cell study</a>. A driver serves two automated storage racks, robot arms feed testers and one AMR handles shipping. <a href="material-handling.html">Investigate why fewer trips can still mean late deliveries</a>.</p>
+<h2 id="ship-two-roller-sizes-against-customer-orders">Ship two roller sizes against customer orders<a class="headerlink" href="#ship-two-roller-sizes-against-customer-orders" title="Permanent link">&para;</a></h2>
+<p><a href="examples/roller_orders.py">Download the two-shift factory</a>. Follow tubes, bars, rings, seals and bearings through two assembly levels. Compare two supplier delivery times in the <a href="production-planning.html">planning guide</a>. Find out why the same shipment total can hide eight late rollers.</p>
 <h2 id="run-an-eight-hour-roller-factory">Run an eight-hour roller factory<a class="headerlink" href="#run-an-eight-hour-roller-factory" title="Permanent link">&para;</a></h2>
 <p><a href="demo/rollers.html">Compare two bearing replenishment policies</a>. A conveyor roller needs a cut tube, a turned shaft and two bearings. Six people, a forklift and two automated tugs serve three feeder lines, a press, a spin tester and a packing station. The factory is a worked example with illustrative inputs.</p>
 <p>The two shifts use the same seed. The first orders bearings when two remain. The second orders when twelve remain. Deliveries take 20 minutes. Follow the flow into the press to see why an empty bearing bin can leave tubes and shafts waiting even after production stops.</p>
@@ -144,11 +153,19 @@
 </nav></article>
 <aside class="contents"><p>On this page</p>
 <nav aria-label="Page sections">
+<a href="#can-one-operator-tend-two-spindles">Can one operator tend two spindles?</a>
+
+<a href="#replenish-a-machining-cell">Replenish a machining cell</a>
+
 <a href="#watch-a-production-line">Watch a production line</a>
 
 <a href="#follow-two-products-through-parallel-cells">Follow two products through parallel cells</a>
 
 <a href="#compare-two-batch-sizes">Compare two batch sizes</a>
+
+<a href="#compare-a-pallet-truck-with-a-tugger-train">Compare a pallet truck with a tugger train</a>
+
+<a href="#ship-two-roller-sizes-against-customer-orders">Ship two roller sizes against customer orders</a>
 
 <a href="#run-an-eight-hour-roller-factory">Run an eight-hour roller factory</a>
 

@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Advanced features · Manufacturing Simulator (Small)</title>
-<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 23 hands-on labs and built-in, optional AI support.">
+<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 24 hands-on labs and built-in, optional AI support.">
 <link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/advanced-features.html">
 <link rel="icon" type="image/png" href="assets/library_logo.png">
 <link rel="stylesheet" href="assets/site.css">
@@ -46,13 +46,13 @@
 <nav aria-label="Documentation">
 
 <p>Documentation</p>
-<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html" aria-current="page">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
+<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="tutorials/machine-tending.html">Compare machine tending</a><a href="machines.html">Production machines</a><a href="material-handling.html">Material handling</a><a href="production-planning.html">Production planning</a><a href="inventory.html">Inventory and warehousing</a><a href="advanced-features.html" aria-current="page">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
 
 <p>Examples</p>
 <a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
 
 <p>Course labs</p>
-<a href="labs.html">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<a href="labs.html">All 24 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
 <p>Reference</p><a href="api-reference.html">API reference</a>
 
 </nav></details></aside>
@@ -90,8 +90,9 @@
 <p>Products are inferred for a Source when their routes begin there. Assign <code>Source.products</code> or <code>Source.product_mix</code> explicitly for controlled mixes. Units Produced are available overall, by Product, and by Sink.</p>
 <h2 id="distance-a-pathfinding-and-fleet-dispatch">Distance, A* pathfinding, and fleet dispatch<a class="headerlink" href="#distance-a-pathfinding-and-fleet-dispatch" title="Permanent link">&para;</a></h2>
 <p>Set <code>distance_method="euclidean"</code> for straight-line travel or <code>distance_method="astar"</code> for obstacle-avoiding A* routing around stationary footprints (Manhattan remains the default). Use <code>plant.add_aisle(...)</code> to register explicit travel corridors and waypoints.</p>
-<p>Group multiple vehicles or workers into a <code>ResourcePool(name, resources, dispatch_rule="nearest_idle" | "round_robin" | "least_utilized" | Policy)</code> and attach it to a connection via <code>plant.connect(origin, dest, pool=fleet)</code>. Multi-load AGVs support <code>capacity &gt; 1</code> with <code>dwell_time</code>, and mobile resources can return to idle zones via <code>home_position</code> and <code>return_to_home_after</code>.</p>
+<p>Group multiple vehicles or workers into a <code>ResourcePool(name, resources, dispatch_rule="nearest_idle" | "round_robin" | "least_utilized" | Policy)</code> and attach it to a connection via <code>plant.connect(origin, dest, pool=fleet)</code>. <a href="material-handling.html">Carriers</a> support <code>capacity &gt; 1</code> with <code>dwell_time</code>, and mobile resources can return to idle zones via <code>home_position</code> and <code>return_to_home_after</code>.</p>
 <h2 id="industrial-des-operations">Industrial DES operations<a class="headerlink" href="#industrial-des-operations" title="Permanent link">&para;</a></h2>
+<p>See <a href="machines.html">production machines</a> for equipment profiles, loading, shared fixtures, shifts and repair crews.</p>
 <ul>
 <li><strong>Breakdowns</strong>: Attach a <code>FailureProfile(mtbf=..., mttr=..., mode="busy_time" | "calendar_time", repair_worker=...)</code> to any <code>Machine</code>.</li>
 <li><strong>Sequence-dependent changeovers</strong>: Pass <code>setup_times={("Product A", "Product B"): 120.0}</code> and an optional <code>setup_worker</code> to <code>Machine</code>.</li>
@@ -119,7 +120,7 @@
 <h2 id="framework-defaults">Framework defaults<a class="headerlink" href="#framework-defaults" title="Permanent link">&para;</a></h2>
 <p>Worker speed defaults to 4 ft/s, Forklift speed to 8 ft/s, and AGV speed to 6 ft/s. Forklifts and AGVs carry one unit per trip by default; all values can be overridden explicitly.</p>
 <nav class="paging" aria-label="Previous and next pages">
-<a href="tutorials/run-analyze-redesign.html"><small>← Previous</small>Compare redesigns</a>
+<a href="inventory.html"><small>← Previous</small>Inventory and warehousing</a>
 <a href="addons.html"><small>Next →</small>Build custom add-ons</a>
 </nav></article>
 <aside class="contents"><p>On this page</p>

@@ -46,13 +46,13 @@
 <nav aria-label="Documentation">
 
 <p>Documentation</p>
-<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
+<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="tutorials/machine-tending.html">Compare machine tending</a><a href="machines.html">Production machines</a><a href="material-handling.html">Material handling</a><a href="production-planning.html">Production planning</a><a href="inventory.html">Inventory and warehousing</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
 
 <p>Examples</p>
 <a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
 
 <p>Course labs</p>
-<a href="labs.html">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html" aria-current="page">Instructor guide</a>
+<a href="labs.html">All 24 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html" aria-current="page">Instructor guide</a>
 <p>Reference</p><a href="api-reference.html">API reference</a>
 
 </nav></details></aside>
@@ -100,7 +100,7 @@
 <h2 id="advanced-simulation">Advanced simulation<a class="headerlink" href="#advanced-simulation" title="Permanent link">&para;</a></h2>
 <p>Use the <a href="labs.html#advanced-simulation">advanced exercises</a> to connect operating rules to outcomes. The <a href="advanced-features.html">feature guide</a> explains the APIs.</p>
 <ul>
-<li><strong>10 · Industrial operations.</strong> Trace a failure, changeover and shift break on the Gantt chart. Compare work limits after warm-up.</li>
+<li><strong>10 · Industrial operations.</strong> Trace a failure, changeover and shift break on the Gantt chart. Compare work limits after warm-up. In the <a href="tutorials/machine-tending.html">tending exercise</a>, ask why a shared jig restores the 20-second finish even though operator labor remains four seconds.</li>
 <li><strong>11 · Fleet optimization.</strong> Trace an A* route around equipment. Compare dispatch rules and explain which settings the optimizer explored.</li>
 <li><strong>12 · Policy control.</strong> Inspect the available actions in <code>PlantEnv</code>. Compare routing policies under the same reward weights and review an exported transition.</li>
 </ul>
@@ -117,7 +117,7 @@
 <tbody>
 <tr>
 <td>10</td>
-<td>The industrial line completes 43 units after warm-up. The WIP check gives about 10.246 units.</td>
+<td>The industrial line completes 43 units after warm-up. Average WIP is 10.478 units and mean lead time is 718.54 seconds.</td>
 <td>Hold setup time fixed and vary the CONWIP cap. Which delays change?</td>
 </tr>
 <tr>
@@ -168,6 +168,11 @@
 <td><a href="labs.html#evidence-and-optimization">19–20 · Evidence and optimization</a></td>
 <td>Compare the paired lead times. The search allows nine runs including verification. Only ten parts arrive.</td>
 <td>Can the fastest cycle meet a target of eleven shipments?</td>
+</tr>
+<tr>
+<td><a href="production-planning.html">24 · Assembly orders</a></td>
+<td>109 of 112 ship. Two of three orders are on time and complete.</td>
+<td>Why do three rejects affect one entire order?</td>
 </tr>
 <tr>
 <td><a href="labs.html#custom-rules-and-add-ons">21–23 · Custom rules and add-ons</a></td>

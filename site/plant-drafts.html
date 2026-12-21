@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Review a plant draft · Manufacturing Simulator (Small)</title>
-<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 23 hands-on labs and built-in, optional AI support.">
+<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 24 hands-on labs and built-in, optional AI support.">
 <link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/plant-drafts.html">
 <link rel="icon" type="image/png" href="assets/library_logo.png">
 <link rel="stylesheet" href="assets/site.css">
@@ -46,13 +46,13 @@
 <nav aria-label="Documentation">
 
 <p>Documentation</p>
-<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
+<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="tutorials/machine-tending.html">Compare machine tending</a><a href="machines.html">Production machines</a><a href="material-handling.html">Material handling</a><a href="production-planning.html">Production planning</a><a href="inventory.html">Inventory and warehousing</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
 
 <p>Examples</p>
 <a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html" aria-current="page">Review a plant draft</a>
 
 <p>Course labs</p>
-<a href="labs.html">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<a href="labs.html">All 24 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
 <p>Reference</p><a href="api-reference.html">API reference</a>
 
 </nav></details></aside>
@@ -95,23 +95,24 @@
 
 <p>Approval applies to the current revision. Editing a field or reopening with <code>PlantDraft.load("review.json")</code> requires a fresh approval. To try a clearance conflict, set the mill position to <code>[2, 4]</code> and call <code>draft.review()</code>.</p>
 <h2 id="draft-format">Draft format<a class="headerlink" href="#draft-format" title="Permanent link">&para;</a></h2>
+<p>For <a href="material-handling.html#assign-an-operator-and-handlers">equipment staffing</a>, supply Worker IDs in <code>operator</code>, <code>loading_worker</code> or <code>unloading_worker</code>. Worker <code>skills</code> accepts comma-separated names. New cranes default to <code>manual</code>. When the operator is assigned on a carrier, use its ID alone on the connection.</p>
 <p>Use <code>from manufacturing_sim_s.ai import PlantDraft, draft_schema</code>. Call <code>draft_schema()</code> for the JSON Schema. Unknown fields are rejected. Omit missing measurements or clear a field with <code>draft.update(path, None)</code>.</p>
 <ul>
-<li>Set <code>draft_version</code> to 1. The plant needs a name, width and height.</li>
+<li>Use <code>draft_version</code> 2 for <a href="production-planning.html">production planning</a>. Version 1 remains readable. The plant needs a name, width and height.</li>
 <li>Use <code>ft</code> or <code>m</code> for length and <code>s</code> or <code>min</code> for time. Speeds use the selected length per time unit. Explicit measurements convert to feet and seconds. Omitted settings retain simulator defaults, including six feet of clearance, Manhattan distance and the standard mobile resource sizes.</li>
 <li>Key components by stable IDs such as <code>mill</code>. Optional display names can change without rewriting routes. Component positions are lower-left coordinates.</li>
-<li>Drafts support sources, machines, buffers, sinks, workers and AGVs with constant times. Each product maps to an ordered list of IDs from a source to a sink. Connections use keys such as <code>input&gt;mill</code> and values naming a worker or AGV, or <code>direct</code> for a zero-time handoff.</li>
+<li>Drafts support sources, <a href="machines.html">production machine profiles</a>, combiners, separators, conveyors, buffers, sinks, workers, <a href="material-handling.html">carriers and fixed handling equipment</a> and mobile resource pools. Routes begin at a source, combiner or named-output separator and end at a combiner, named-output separator or sink. Connections use keys such as <code>input&gt;mill</code> and values naming a worker, autonomous carrier, vehicle+driver pair or pool, or <code>direct</code> for a zero-time handoff.</li>
 <li>Track evidence by field path in <code>provenance</code> or pass <code>source=</code> to <code>update</code>. Supported values are <code>observed</code>, <code>inferred</code>, <code>default</code>, <code>supplied</code> and <code>confirmed</code>.</li>
 <li>Optional <code>plant.daily_hours</code> sets the daily machine window in hours. <code>plant.conwip_limit</code> caps released work in progress. A machine can specify <code>queue_discipline</code>, including FIFO, LIFO, SPT, EDD or PRIORITY.</li>
 <li>For advanced equipment, distributions and branching routes, continue using the existing Python plant API.</li>
 </ul>
 <h2 id="processing-time-extensions">Processing-time extensions<a class="headerlink" href="#processing-time-extensions" title="Permanent link">&para;</a></h2>
-<p>Use <code>draft.update("components.mill.tool_wear_rate", 0.01)</code> or pass <code>processing_rule=ToolWear(0.01)</code> to a Python machine. Import <code>ToolWear</code> from <code>manufacturing_sim_s.extensions</code>. Configurations containing this rule or a plant shift calendar use schema version 3. Ordinary configurations continue to use version 2.</p>
+<p>Use <code>draft.update("components.mill.tool_wear_rate", 0.01)</code> or pass <code>processing_rule=ToolWear(0.01)</code> to a Python machine. Import <code>ToolWear</code> from <code>manufacturing_sim_s.extensions</code>. Production plans, combiners, conveyors and pools use schema 4. Other configurations containing this rule or a plant shift calendar use schema version 3. Ordinary configurations continue to use version 2.</p>
 <p>For a trusted custom Python rule, implement <code>processing_time(self, cycle)</code> on a copyable object. The engine creates one copy per machine slot per run. The immutable cycle describes the machine, product, slot, number of completed cycles, sampled base time and simulation clock. Return finite nonnegative seconds before collaborative worker adjustment. A batch counts as one cycle.</p>
 <p>Only the built-in tool wear rule currently round-trips through JSON. Saving an arbitrary Python rule raises a configuration error. The draft loader never imports user code.</p>
 <nav class="paging" aria-label="Previous and next pages">
 <a href="operations-study.html"><small>← Previous</small>Operations study</a>
-<a href="labs.html"><small>Next →</small>All 23 labs</a>
+<a href="labs.html"><small>Next →</small>All 24 labs</a>
 </nav></article>
 <aside class="contents"><p>On this page</p>
 <nav aria-label="Page sections">

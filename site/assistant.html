@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Desktop and optional AI · Manufacturing Simulator (Small)</title>
-<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 23 hands-on labs and built-in, optional AI support.">
+<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 24 hands-on labs and built-in, optional AI support.">
 <link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/assistant.html">
 <link rel="icon" type="image/png" href="assets/library_logo.png">
 <link rel="stylesheet" href="assets/site.css">
@@ -46,13 +46,13 @@
 <nav aria-label="Documentation">
 
 <p>Documentation</p>
-<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html" aria-current="page">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
+<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="tutorials/machine-tending.html">Compare machine tending</a><a href="machines.html">Production machines</a><a href="material-handling.html">Material handling</a><a href="production-planning.html">Production planning</a><a href="inventory.html">Inventory and warehousing</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html" aria-current="page">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
 
 <p>Examples</p>
 <a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
 
 <p>Course labs</p>
-<a href="labs.html">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<a href="labs.html">All 24 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
 <p>Reference</p><a href="api-reference.html">API reference</a>
 
 </nav></details></aside>
@@ -71,6 +71,8 @@ uv<span class="w"> </span>run<span class="w"> </span>--no-sync<span class="w"> <
 </code></pre></div>
 
 <p>The desktop launcher opens a local browser tab. Use <strong>Open browser</strong> to reopen it, <strong>Project folder</strong> to find saved results and <strong>Quit</strong> to stop the service. In a terminal use Ctrl+C to stop it.</p>
+<h2 id="build-a-plant-without-ai">Build a plant without AI<a class="headerlink" href="#build-a-plant-without-ai" title="Permanent link">&para;</a></h2>
+<p>Choose <strong>Create plant manually</strong>. Enter floor dimensions and equipment coordinates, define products and use <strong>Fill handoffs</strong> in the connections table. Review each direct transfer and assign workers or vehicles where needed. Add <a href="production-planning.html">assembly orders and inventory</a> before <strong>Save and review</strong>. <strong>Edit plant</strong> reopens the tables. Changing a model requires fresh approval.</p>
 <h2 id="try-a-guided-example">Try a guided example<a class="headerlink" href="#try-a-guided-example" title="Permanent link">&para;</a></h2>
 <p>Select <strong>Try an example</strong>. The drawing and the initial interpretation are prepared. The simulator runs on your computer, including when disconnected from the internet.</p>
 <p><img alt="Machining facility sketch with material flow and an unknown milling cycle" src="assets/sketch.svg" /></p>
@@ -120,6 +122,8 @@ uv<span class="w"> </span>run<span class="w"> </span>--no-sync<span class="w"> <
 <p>Receiving, milling and shipping share one AGV. Parts arrive every minute. The mill takes 45 seconds per part. Use the annotated building dimensions. Ask me about anything unclear.</p>
 </blockquote>
 <p>Inspect the model's interpretation. When scale is missing, supply the width or height of the building. With one dimension the app preserves the floor rectangle's aspect ratio. Perspective photos and approximate sketches can distort travel distances. Check the reconstructed footprints, speeds and route assignments before relying on results.</p>
+<h2 id="configure-production-machines">Configure production machines<a class="headerlink" href="#configure-production-machines" title="Permanent link">&para;</a></h2>
+<p>In <strong>Create plant manually</strong>, select a profile such as CNC in <strong>Components</strong>. Enter a base processing time of zero if the cuts already account for all cutting time. Assign a worker ID, enter load and unload times and select <strong>unattended</strong> to let the worker leave during processing. Review <a href="machines.html#desktop-ai-and-mcp">profile fields and units</a> before approving the draft. Try the <a href="tutorials/machine-tending.html">two-spindle comparison</a> to check the expected timing.</p>
 <h2 id="set-the-operating-window">Set the operating window<a class="headerlink" href="#set-the-operating-window" title="Permanent link">&para;</a></h2>
 <p><strong>Shift length</strong> times <strong>Shifts</strong> sets the arrival window. Under <strong>Working hours and flow limits</strong>, daily machine availability sets a repeating on-shift window starting at midnight. Set 24 hours for continuous operation. The work-in-process limit controls how many parts enter the system at once.</p>
 <p>The optional production target assesses shipments. Under <strong>Advanced settings</strong>, set a seed, warm-up in seconds and timeout. Keep <strong>Record replay</strong> checked to watch the run. For repeated runs, compare the replication means and intervals with the first-run report.</p>
@@ -197,9 +201,13 @@ uv<span class="w"> </span>run<span class="w"> </span>--no-sync<span class="w"> <
 <nav aria-label="Page sections">
 <a href="#download-the-application">Download the application</a>
 
+<a href="#build-a-plant-without-ai">Build a plant without AI</a>
+
 <a href="#try-a-guided-example">Try a guided example</a>
 
 <a href="#connect-a-model">Connect a model</a>
+
+<a href="#configure-production-machines">Configure production machines</a>
 
 <a href="#set-the-operating-window">Set the operating window</a>
 

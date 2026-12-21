@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>API reference · Manufacturing Simulator (Small)</title>
-<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 23 hands-on labs and built-in, optional AI support.">
+<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 24 hands-on labs and built-in, optional AI support.">
 <link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/api-reference.html">
 <link rel="icon" type="image/png" href="assets/library_logo.png">
 <link rel="stylesheet" href="assets/site.css">
@@ -46,20 +46,220 @@
 <nav aria-label="Documentation">
 
 <p>Documentation</p>
-<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
+<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="tutorials/machine-tending.html">Compare machine tending</a><a href="machines.html">Production machines</a><a href="material-handling.html">Material handling</a><a href="production-planning.html">Production planning</a><a href="inventory.html">Inventory and warehousing</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
 
 <p>Examples</p>
 <a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
 
 <p>Course labs</p>
-<a href="labs.html">All 23 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<a href="labs.html">All 24 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
 <p>Reference</p><a href="api-reference.html" aria-current="page">API reference</a>
 
 </nav></details></aside>
 <article><h1 id="api-reference">API Reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h1>
 <p>For the optional <code>manufacturing_sim_s.ai</code> package, see <a href="ai-projects.html">AI projects in Python</a>, <a href="plant-drafts.html#draft-format">draft fields</a> and <a href="addons.html">extension rules</a>.</p>
+<p>See <a href="machines.html">production machines</a> for equipment profiles and rates per minute.</p>
+<p>See <a href="production-planning.html">production planning</a> for release schedules, inventory and assemblies.</p>
 <p>See the <a href="operations-study.html">operations study</a> for complete examples, fleet defaults, cost assumptions and assessment formulas.</p>
 <p>All names below are importable directly from <code>manufacturing_sim_s</code>. Times are seconds, distances are feet, and speeds are feet per second.</p>
+<h2 id="productionplan"><code>ProductionPlan</code><a class="headerlink" href="#productionplan" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">ProductionPlan</span><span class="p">(</span><span class="n">orders</span><span class="p">:</span> <span class="s1">'list'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">bom</span><span class="p">:</span> <span class="s1">'dict'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">inventory</span><span class="p">:</span> <span class="s1">'list'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">calendars</span><span class="p">:</span> <span class="s1">'list'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">triggers</span><span class="p">:</span> <span class="s1">'list'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">injections</span><span class="p">:</span> <span class="s1">'list'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">receipts</span><span class="p">:</span> <span class="s1">'list'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">schedules</span><span class="p">:</span> <span class="s1">'dict'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">suppliers</span><span class="p">:</span> <span class="s1">'list'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">stock_actions</span><span class="p">:</span> <span class="s1">'list'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">transfers</span><span class="p">:</span> <span class="s1">'list'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">inventory_policy</span><span class="p">:</span> <span class="s1">'list'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Configure orders, stock, source schedules, calendars and events together.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">plan</span> <span class="o">=</span> <span class="n">ProductionPlan</span><span class="o">.</span><span class="n">from_csv</span><span class="p">(</span><span class="s2">"factory_data"</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="productionplancheck_project_limitsself-duration"><code>ProductionPlan.check_project_limits(self, duration)</code><a class="headerlink" href="#productionplancheck_project_limitsself-duration" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Bound generated work before a desktop or assistant job can start.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">plan</span><span class="o">.</span><span class="n">check_project_limits</span><span class="p">(</span><span class="mi">3600</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="productionplanfrom_csvfolder"><code>ProductionPlan.from_csv(folder)</code><a class="headerlink" href="#productionplanfrom_csvfolder" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Read the UTF-8 production tables in a local folder.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">plan</span> <span class="o">=</span> <span class="n">ProductionPlan</span><span class="o">.</span><span class="n">from_csv</span><span class="p">(</span><span class="s2">"factory_data"</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="productionplanfrom_recordsrecords"><code>ProductionPlan.from_records(records)</code><a class="headerlink" href="#productionplanfrom_recordsrecords" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Build a validated plan from a mapping of table names to lists of records.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">plan</span> <span class="o">=</span> <span class="n">ProductionPlan</span><span class="o">.</span><span class="n">from_records</span><span class="p">({</span><span class="s2">"orders"</span><span class="p">:</span> <span class="p">[]})</span>
+</code></pre></div>
+
+<h3 id="productionplaninjectself-time-product-quantity1-kwargs"><code>ProductionPlan.inject(self, time, product, quantity=1, **kwargs)</code><a class="headerlink" href="#productionplaninjectself-time-product-quantity1-kwargs" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Schedule external demand before simulation. Optional fields include lot, attributes and priority.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">plan</span><span class="o">.</span><span class="n">inject</span><span class="p">(</span><span class="mi">120</span><span class="p">,</span> <span class="s2">"Tube"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="productionplanpolicy"><code>ProductionPlan.policy</code><a class="headerlink" href="#productionplanpolicy" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Effective warehouse policy including defaults.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">policy</span>
+</code></pre></div>
+
+<h3 id="productionplanto_csvself-folder"><code>ProductionPlan.to_csv(self, folder)</code><a class="headerlink" href="#productionplanto_csvself-folder" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Write every planning table including headers for empty templates.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">plan</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s2">"factory_data"</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="productionplanto_dictself"><code>ProductionPlan.to_dict(self)</code><a class="headerlink" href="#productionplanto_dictself" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Return nested configuration data for a saved model.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+</code></pre></div>
+
+<h3 id="productionplanto_recordsself"><code>ProductionPlan.to_records(self)</code><a class="headerlink" href="#productionplanto_recordsself" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Return editable row dictionaries grouped by table name.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">to_records</span><span class="p">()</span>
+</code></pre></div>
+
+<h3 id="productionplanvalidateself-plant"><code>ProductionPlan.validate(self, plant)</code><a class="headerlink" href="#productionplanvalidateself-plant" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Check stock references, release conflicts and assembly routes against a plant.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">plan</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">plant</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="productionorder"><code>ProductionOrder</code><a class="headerlink" href="#productionorder" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">ProductionOrder</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">product</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">quantity</span><span class="p">:</span> <span class="s1">'int'</span><span class="p">,</span> <span class="n">due</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">release</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">priority</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">customer</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">reference</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">lot_size</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Request a finished product. Larger priorities release first among eligible orders.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">order</span> <span class="o">=</span> <span class="n">ProductionOrder</span><span class="p">(</span><span class="s2">"Rush"</span><span class="p">,</span> <span class="s2">"Kit"</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="n">due</span><span class="o">=</span><span class="mi">3600</span><span class="p">,</span> <span class="n">priority</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="stockitem"><code>StockItem</code><a class="headerlink" href="#stockitem" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">StockItem</span><span class="p">(</span><span class="n">sku</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">location</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">initial</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">reorder_point</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">safety_stock</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">lot_size</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">lead_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">unit_cost</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">lead_time_max</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">rotation</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'fifo'</span><span class="p">,</span> <span class="n">expires</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">shelf_life</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">supplier</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">storage</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">picker</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">pick_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>One account per SKU and location. The first location supplies production. A positive lot size enables replenishment.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">item</span> <span class="o">=</span> <span class="n">StockItem</span><span class="p">(</span><span class="s2">"Bearing"</span><span class="p">,</span> <span class="s2">"Stores"</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="inventory"><code>Inventory</code><a class="headerlink" href="#inventory" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Inventory</span><span class="p">(</span><span class="n">iterable</span><span class="o">=</span><span class="p">(),</span> <span class="o">/</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Stock accounts keyed by SKU and location. The first location supplies production.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">stock</span> <span class="o">=</span> <span class="n">Inventory</span><span class="p">([</span><span class="n">StockItem</span><span class="p">(</span><span class="s2">"Bearing"</span><span class="p">,</span> <span class="s2">"Stores"</span><span class="p">,</span> <span class="mi">20</span><span class="p">)])</span>
+</code></pre></div>
+
+<h2 id="billofmaterials"><code>BillOfMaterials</code><a class="headerlink" href="#billofmaterials" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">BillOfMaterials</span>
+</code></pre></div>
+
+<p>Parent SKU to component quantities.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">bom</span> <span class="o">=</span> <span class="n">BillOfMaterials</span><span class="p">({</span><span class="s2">"Kit"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"Bearing"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}})</span>
+</code></pre></div>
+
+<h2 id="arrival"><code>Arrival</code><a class="headerlink" href="#arrival" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Arrival</span><span class="p">(</span><span class="n">time</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">product</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">quantity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">lot</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">priority</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">attributes</span><span class="p">:</span> <span class="s1">'dict'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Demand for a named product at an absolute time in seconds.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">batch</span> <span class="o">=</span> <span class="n">Arrival</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"Tube"</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="arrivalschedule"><code>ArrivalSchedule</code><a class="headerlink" href="#arrivalschedule" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">ArrivalSchedule</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="s1">'list[Arrival]'</span><span class="p">,</span> <span class="n">repeat</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">delay</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">max_events</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">max_units</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Timed batches in input order. Zero repeat runs the table once.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">schedule</span> <span class="o">=</span> <span class="n">ArrivalSchedule</span><span class="p">([</span><span class="n">Arrival</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"Tube"</span><span class="p">,</span> <span class="mi">20</span><span class="p">)],</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">600</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="rateschedule"><code>RateSchedule</code><a class="headerlink" href="#rateschedule" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">RateSchedule</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="s1">'list[Arrival]'</span><span class="p">,</span> <span class="n">repeat</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">delay</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">max_events</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">max_units</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Piecewise Poisson arrival intensity.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">schedule</span> <span class="o">=</span> <span class="n">RateSchedule</span><span class="p">([</span><span class="n">RateWindow</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">7200</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="s2">"Tube"</span><span class="p">)])</span>
+</code></pre></div>
+
+<h2 id="ratewindow"><code>RateWindow</code><a class="headerlink" href="#ratewindow" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">RateWindow</span><span class="p">(</span><span class="n">start</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">rate_per_hour</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">product</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">quantity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Poisson batch intensity per hour between start and end.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">window</span> <span class="o">=</span> <span class="n">RateWindow</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">7200</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="s2">"Tube"</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="calendar"><code>Calendar</code><a class="headerlink" href="#calendar" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Calendar</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Source admission window from start inclusive to end exclusive.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">window</span> <span class="o">=</span> <span class="n">Calendar</span><span class="p">(</span><span class="s2">"Receiving"</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">3600</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="trigger"><code>Trigger</code><a class="headerlink" href="#trigger" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Trigger</span><span class="p">(</span><span class="n">event</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">product</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">quantity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">threshold</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">max_events</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Generate bounded demand after a machine completion, inventory threshold crossing or order fulfillment.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">trigger</span> <span class="o">=</span> <span class="n">Trigger</span><span class="p">(</span><span class="s2">"machine"</span><span class="p">,</span> <span class="s2">"Press"</span><span class="p">,</span> <span class="s2">"Tray"</span><span class="p">,</span> <span class="n">max_events</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="receipt"><code>Receipt</code><a class="headerlink" href="#receipt" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Receipt</span><span class="p">(</span><span class="n">time</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">sku</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">quantity</span><span class="p">:</span> <span class="s1">'int'</span><span class="p">,</span> <span class="n">lot</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">location</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">expires</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">supply</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'independent'</span><span class="p">,</span> <span class="n">supplier</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">promised</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Add a dated external delivery to a stock account.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">delivery</span> <span class="o">=</span> <span class="n">Receipt</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="s2">"Bearing"</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="supplier"><code>Supplier</code><a class="headerlink" href="#supplier" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Supplier</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">reliability</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">delay</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">fill_rate</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Set on-time probability, late delay and the fraction supplied per automatic purchase.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">vendor</span> <span class="o">=</span> <span class="n">Supplier</span><span class="p">(</span><span class="s2">"Foundry"</span><span class="p">,</span> <span class="n">reliability</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">delay</span><span class="o">=</span><span class="mi">600</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="stockaction"><code>StockAction</code><a class="headerlink" href="#stockaction" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">StockAction</span><span class="p">(</span><span class="n">time</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">sku</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">location</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">quantity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">lot</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Schedule a count, quarantine, clear, discard or order cancellation.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">check</span> <span class="o">=</span> <span class="n">StockAction</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="s2">"count"</span><span class="p">,</span> <span class="s2">"Bearing"</span><span class="p">,</span> <span class="s2">"Stores"</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="transfer"><code>Transfer</code><a class="headerlink" href="#transfer" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Transfer</span><span class="p">(</span><span class="n">time</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">sku</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">quantity</span><span class="p">:</span> <span class="s1">'int'</span><span class="p">,</span> <span class="n">lot</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">''</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Move free stock between connected storage locations using the assigned transport.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">move</span> <span class="o">=</span> <span class="n">Transfer</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="s2">"Bearing"</span><span class="p">,</span> <span class="s2">"Stores"</span><span class="p">,</span> <span class="s2">"Line"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="inventorypolicy"><code>InventoryPolicy</code><a class="headerlink" href="#inventorypolicy" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">InventoryPolicy</span><span class="p">(</span><span class="n">dispatch</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'ready'</span><span class="p">,</span> <span class="n">rejected_kit</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'hold'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Choose ready or fifo dispatch and how to handle rejected kit siblings.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">policy</span> <span class="o">=</span> <span class="n">InventoryPolicy</span><span class="p">(</span><span class="n">dispatch</span><span class="o">=</span><span class="s2">"ready"</span><span class="p">,</span> <span class="n">rejected_kit</span><span class="o">=</span><span class="s2">"return"</span><span class="p">)</span>
+</code></pre></div>
+
 <h2 id="costs"><code>Costs</code><a class="headerlink" href="#costs" title="Permanent link">&para;</a></h2>
 <div class="codehilite"><pre><span></span><code><span class="n">Costs</span><span class="p">(</span><span class="n">price</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">25</span><span class="p">,</span> <span class="n">material</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">purchase</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">10000</span><span class="p">,</span> <span class="n">installation</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">life_hours</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">20000</span><span class="p">,</span> <span class="n">wage</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">25</span><span class="p">,</span> <span class="n">handling</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span> <span class="n">holding</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">0.05</span><span class="p">,</span> <span class="n">scrap</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="n">rework</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">electricity</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">0.12</span><span class="p">,</span> <span class="n">idle_kw</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">0.4</span><span class="p">,</span> <span class="n">state_kw</span><span class="p">:</span> <span class="s1">'dict[str, float]'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">maintenance</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span> <span class="n">lost_output</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">annual_hours</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">2000</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
@@ -82,7 +282,7 @@
 <div class="codehilite"><pre><span></span><code><span class="n">export_comparison</span><span class="p">(</span><span class="n">scenarios</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="s1">'outputs/animations/comparison.html'</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">metrics</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">costs</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
-<p>Compare runs or replication groups. Replays use the first run of each group.</p>
+<p>Compare run, planning or economic metrics. Replays use the first run of each group.</p>
 <p><strong>Example</strong></p>
 <div class="codehilite"><pre><span></span><code><span class="n">export_comparison</span><span class="p">([</span><span class="n">rep_a</span><span class="p">,</span> <span class="n">rep_b</span><span class="p">],</span> <span class="s2">"outputs/animations/designs.html"</span><span class="p">)</span>
 </code></pre></div>
@@ -154,10 +354,10 @@
 </code></pre></div>
 
 <h2 id="agv"><code>AGV</code><a class="headerlink" href="#agv" title="Permanent link">&para;</a></h2>
-<div class="codehilite"><pre><span></span><code><span class="n">AGV</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">3.0</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">6.0</span><span class="p">,</span> <span class="n">home_position</span><span class="p">:</span> <span class="s1">'tuple[float, float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">return_to_home_after</span><span class="p">:</span> <span class="s1">'float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dwell_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="codehilite"><pre><span></span><code><span class="n">AGV</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">6</span><span class="p">,</span> <span class="n">home_position</span><span class="p">:</span> <span class="s1">'tuple[float, float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">return_to_home_after</span><span class="p">:</span> <span class="s1">'float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dwell_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">operating_mode</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'automatic'</span><span class="p">,</span> <span class="n">operator</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">loading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">unloading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">operator_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">load_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">unload_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
-<p>An autonomous guided vehicle; no Worker is required.</p>
+<p>Autonomous guided vehicle.</p>
 <p><strong>Example</strong></p>
 <div class="codehilite"><pre><span></span><code><span class="n">agv</span> <span class="o">=</span> <span class="n">AGV</span><span class="p">(</span><span class="s2">"AGV 1"</span><span class="p">,</span> <span class="n">position</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">speed</span><span class="o">=</span><span class="mf">6.0</span><span class="p">)</span>
 </code></pre></div>
@@ -166,6 +366,384 @@
 <p><em>Property.</em> Return the center point of the component footprint in feet.</p>
 <p><strong>Example</strong></p>
 <div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">aGV</span><span class="o">.</span><span class="n">center</span>
+</code></pre></div>
+
+<h3 id="agvpathself-plant-start-end-blocked"><code>AGV.path(self, plant, start, end, blocked)</code><a class="headerlink" href="#agvpathself-plant-start-end-blocked" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Return waypoints and feet. blocked(path) checks current traffic.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">points</span><span class="p">,</span> <span class="n">feet</span> <span class="o">=</span> <span class="n">aGV</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">path</span><span class="p">:</span> <span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="agvtravel_secondsself-distance-loaded"><code>AGV.travel_seconds(self, distance, loaded)</code><a class="headerlink" href="#agvtravel_secondsself-distance-loaded" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Override for application-specific motion.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">seconds</span> <span class="o">=</span> <span class="n">aGV</span><span class="o">.</span><span class="n">travel_seconds</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">loaded</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="agvvalidate_stopself-point"><code>AGV.validate_stop(self, point)</code><a class="headerlink" href="#agvvalidate_stopself-point" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Check a pickup or drop-off center against this carrier's workspace.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">aGV</span><span class="o">.</span><span class="n">validate_stop</span><span class="p">(</span><span class="n">aGV</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="amr"><code>AMR</code><a class="headerlink" href="#amr" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">AMR</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">6</span><span class="p">,</span> <span class="n">home_position</span><span class="p">:</span> <span class="s1">'tuple[float, float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">return_to_home_after</span><span class="p">:</span> <span class="s1">'float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dwell_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">operating_mode</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'automatic'</span><span class="p">,</span> <span class="n">operator</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">loading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">unloading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">operator_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">load_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">unload_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Choose the free Manhattan elbow when the default turn is occupied.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">amr</span> <span class="o">=</span> <span class="n">AMR</span><span class="p">(</span><span class="s2">"Outbound"</span><span class="p">,</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">speed</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="amrcenter"><code>AMR.center</code><a class="headerlink" href="#amrcenter" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Return the center point of the component footprint in feet.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">aMR</span><span class="o">.</span><span class="n">center</span>
+</code></pre></div>
+
+<h3 id="amrpathself-plant-start-end-blocked"><code>AMR.path(self, plant, start, end, blocked)</code><a class="headerlink" href="#amrpathself-plant-start-end-blocked" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Return waypoints and feet. blocked(path) checks current traffic.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">points</span><span class="p">,</span> <span class="n">feet</span> <span class="o">=</span> <span class="n">aMR</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">path</span><span class="p">:</span> <span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="amrtravel_secondsself-distance-loaded"><code>AMR.travel_seconds(self, distance, loaded)</code><a class="headerlink" href="#amrtravel_secondsself-distance-loaded" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Override for application-specific motion.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">seconds</span> <span class="o">=</span> <span class="n">aMR</span><span class="o">.</span><span class="n">travel_seconds</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">loaded</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="amrvalidate_stopself-point"><code>AMR.validate_stop(self, point)</code><a class="headerlink" href="#amrvalidate_stopself-point" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Check a pickup or drop-off center against this carrier's workspace.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">aMR</span><span class="o">.</span><span class="n">validate_stop</span><span class="p">(</span><span class="n">aMR</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="asrs"><code>ASRS</code><a class="headerlink" href="#asrs" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">ASRS</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">24</span><span class="p">,</span> <span class="n">store_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">12</span><span class="p">,</span> <span class="n">retrieve_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Finite automated store with one shared putaway/retrieval shuttle.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">rack</span> <span class="o">=</span> <span class="n">ASRS</span><span class="p">(</span><span class="s2">"Rack"</span><span class="p">,</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">capacity</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="asrscenter"><code>ASRS.center</code><a class="headerlink" href="#asrscenter" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Return the center point of the component footprint in feet.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">aSRS</span><span class="o">.</span><span class="n">center</span>
+</code></pre></div>
+
+<h2 id="chute"><code>Chute</code><a class="headerlink" href="#chute" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Chute</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">6</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="s1">'float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">accumulating</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">failure_profile</span><span class="p">:</span> <span class="s1">'FailureProfile | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Single-file gravity slide at an effective average speed.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">slide</span> <span class="o">=</span> <span class="n">Chute</span><span class="p">(</span><span class="s2">"Slide"</span><span class="p">,</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="chutecenter"><code>Chute.center</code><a class="headerlink" href="#chutecenter" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Return the center point of the component footprint in feet.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">chute</span><span class="o">.</span><span class="n">center</span>
+</code></pre></div>
+
+<h3 id="chuteeffective_length"><code>Chute.effective_length</code><a class="headerlink" href="#chuteeffective_length" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Belt length in feet (defaults to <code>max(width, depth)</code>).</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">chute</span><span class="o">.</span><span class="n">effective_length</span>
+</code></pre></div>
+
+<h3 id="chutetransit_time"><code>Chute.transit_time</code><a class="headerlink" href="#chutetransit_time" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Unimpeded transit time across the belt in seconds.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">chute</span><span class="o">.</span><span class="n">transit_time</span>
+</code></pre></div>
+
+<h2 id="gravityroller"><code>GravityRoller</code><a class="headerlink" href="#gravityroller" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">GravityRoller</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.5</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="s1">'float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">accumulating</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">failure_profile</span><span class="p">:</span> <span class="s1">'FailureProfile | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Gravity rollers at an effective average speed.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">rollers</span> <span class="o">=</span> <span class="n">GravityRoller</span><span class="p">(</span><span class="s2">"Rollers"</span><span class="p">,</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">capacity</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="gravityrollercenter"><code>GravityRoller.center</code><a class="headerlink" href="#gravityrollercenter" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Return the center point of the component footprint in feet.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">gravityRoller</span><span class="o">.</span><span class="n">center</span>
+</code></pre></div>
+
+<h3 id="gravityrollereffective_length"><code>GravityRoller.effective_length</code><a class="headerlink" href="#gravityrollereffective_length" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Belt length in feet (defaults to <code>max(width, depth)</code>).</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">gravityRoller</span><span class="o">.</span><span class="n">effective_length</span>
+</code></pre></div>
+
+<h3 id="gravityrollertransit_time"><code>GravityRoller.transit_time</code><a class="headerlink" href="#gravityrollertransit_time" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Unimpeded transit time across the belt in seconds.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">gravityRoller</span><span class="o">.</span><span class="n">transit_time</span>
+</code></pre></div>
+
+<h2 id="verticallift"><code>VerticalLift</code><a class="headerlink" href="#verticallift" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">VerticalLift</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">12</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">accumulating</span><span class="p">:</span> <span class="s1">'bool'</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">failure_profile</span><span class="p">:</span> <span class="s1">'FailureProfile | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">operating_mode</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'automatic'</span><span class="p">,</span> <span class="n">operator</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">loading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">unloading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">operator_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">load_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">unload_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Single platform. Length is the vertical rise. Return empty before the next load.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">lift</span> <span class="o">=</span> <span class="n">VerticalLift</span><span class="p">(</span><span class="s2">"Lift"</span><span class="p">,</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="verticalliftcenter"><code>VerticalLift.center</code><a class="headerlink" href="#verticalliftcenter" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Return the center point of the component footprint in feet.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">verticalLift</span><span class="o">.</span><span class="n">center</span>
+</code></pre></div>
+
+<h3 id="verticallifteffective_length"><code>VerticalLift.effective_length</code><a class="headerlink" href="#verticallifteffective_length" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Belt length in feet (defaults to <code>max(width, depth)</code>).</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">verticalLift</span><span class="o">.</span><span class="n">effective_length</span>
+</code></pre></div>
+
+<h3 id="verticallifttransit_time"><code>VerticalLift.transit_time</code><a class="headerlink" href="#verticallifttransit_time" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Unimpeded transit time across the belt in seconds.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">verticalLift</span><span class="o">.</span><span class="n">transit_time</span>
+</code></pre></div>
+
+<h2 id="electricpallettruck"><code>ElectricPalletTruck</code><a class="headerlink" href="#electricpallettruck" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">ElectricPalletTruck</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.5</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">home_position</span><span class="p">:</span> <span class="s1">'tuple[float, float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">return_to_home_after</span><span class="p">:</span> <span class="s1">'float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dwell_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">load_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span> <span class="n">unload_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">operating_mode</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'manual'</span><span class="p">,</span> <span class="n">operator</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">loading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">unloading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">operator_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Battery-powered pallet truck with an operator.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">truck</span> <span class="o">=</span> <span class="n">ElectricPalletTruck</span><span class="p">(</span><span class="s2">"Truck"</span><span class="p">,</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+</code></pre></div>
+
+<h3 id="electricpallettruckcenter"><code>ElectricPalletTruck.center</code><a class="headerlink" href="#electricpallettruckcenter" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Return the center point of the component footprint in feet.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">electricPalletTruck</span><span class="o">.</span><span class="n">center</span>
+</code></pre></div>
+
+<h3 id="electricpallettruckpathself-plant-start-end-blocked"><code>ElectricPalletTruck.path(self, plant, start, end, blocked)</code><a class="headerlink" href="#electricpallettruckpathself-plant-start-end-blocked" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Return waypoints and feet. blocked(path) checks current traffic.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">points</span><span class="p">,</span> <span class="n">feet</span> <span class="o">=</span> <span class="n">electricPalletTruck</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">path</span><span class="p">:</span> <span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="electricpallettrucktravel_secondsself-distance-loaded"><code>ElectricPalletTruck.travel_seconds(self, distance, loaded)</code><a class="headerlink" href="#electricpallettrucktravel_secondsself-distance-loaded" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Override for application-specific motion.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">seconds</span> <span class="o">=</span> <span class="n">electricPalletTruck</span><span class="o">.</span><span class="n">travel_seconds</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">loaded</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="electricpallettruckvalidate_stopself-point"><code>ElectricPalletTruck.validate_stop(self, point)</code><a class="headerlink" href="#electricpallettruckvalidate_stopself-point" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Check a pickup or drop-off center against this carrier's workspace.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">electricPalletTruck</span><span class="o">.</span><span class="n">validate_stop</span><span class="p">(</span><span class="n">electricPalletTruck</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="handcart"><code>HandCart</code><a class="headerlink" href="#handcart" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">HandCart</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="n">home_position</span><span class="p">:</span> <span class="s1">'tuple[float, float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">return_to_home_after</span><span class="p">:</span> <span class="s1">'float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span> <span class="n">dwell_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">load_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">unload_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">operating_mode</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'manual'</span><span class="p">,</span> <span class="n">operator</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">loading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">unloading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">operator_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Small operator-pushed cart.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">cart</span> <span class="o">=</span> <span class="n">HandCart</span><span class="p">(</span><span class="s2">"Cart"</span><span class="p">,</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">capacity</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="handcartcenter"><code>HandCart.center</code><a class="headerlink" href="#handcartcenter" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Return the center point of the component footprint in feet.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">handCart</span><span class="o">.</span><span class="n">center</span>
+</code></pre></div>
+
+<h3 id="handcartpathself-plant-start-end-blocked"><code>HandCart.path(self, plant, start, end, blocked)</code><a class="headerlink" href="#handcartpathself-plant-start-end-blocked" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Return waypoints and feet. blocked(path) checks current traffic.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">points</span><span class="p">,</span> <span class="n">feet</span> <span class="o">=</span> <span class="n">handCart</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">path</span><span class="p">:</span> <span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="handcarttravel_secondsself-distance-loaded"><code>HandCart.travel_seconds(self, distance, loaded)</code><a class="headerlink" href="#handcarttravel_secondsself-distance-loaded" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Override for application-specific motion.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">seconds</span> <span class="o">=</span> <span class="n">handCart</span><span class="o">.</span><span class="n">travel_seconds</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">loaded</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="handcartvalidate_stopself-point"><code>HandCart.validate_stop(self, point)</code><a class="headerlink" href="#handcartvalidate_stopself-point" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Check a pickup or drop-off center against this carrier's workspace.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">handCart</span><span class="o">.</span><span class="n">validate_stop</span><span class="p">(</span><span class="n">handCart</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="overheadcrane"><code>OverheadCrane</code><a class="headerlink" href="#overheadcrane" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">OverheadCrane</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="n">home_position</span><span class="p">:</span> <span class="s1">'tuple[float, float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">return_to_home_after</span><span class="p">:</span> <span class="s1">'float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dwell_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">load_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">15</span><span class="p">,</span> <span class="n">unload_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">15</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">operating_mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'manual'</span><span class="p">,</span> <span class="n">operator</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">loading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">unloading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">operator_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Bridge and trolley move sequentially. Include hoisting in handling times.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">crane</span> <span class="o">=</span> <span class="n">OverheadCrane</span><span class="p">(</span><span class="s2">"Bridge"</span><span class="p">,</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">operator</span><span class="o">=</span><span class="n">Worker</span><span class="p">(</span><span class="s2">"Sam"</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)))</span>
+</code></pre></div>
+
+<h3 id="overheadcranecenter"><code>OverheadCrane.center</code><a class="headerlink" href="#overheadcranecenter" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Return the center point of the component footprint in feet.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">overheadCrane</span><span class="o">.</span><span class="n">center</span>
+</code></pre></div>
+
+<h3 id="overheadcranepathself-plant-start-end-blocked"><code>OverheadCrane.path(self, plant, start, end, blocked)</code><a class="headerlink" href="#overheadcranepathself-plant-start-end-blocked" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Return waypoints and feet. blocked(path) checks current traffic.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">points</span><span class="p">,</span> <span class="n">feet</span> <span class="o">=</span> <span class="n">overheadCrane</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">path</span><span class="p">:</span> <span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="overheadcranetravel_secondsself-distance-loaded"><code>OverheadCrane.travel_seconds(self, distance, loaded)</code><a class="headerlink" href="#overheadcranetravel_secondsself-distance-loaded" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Override for application-specific motion.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">seconds</span> <span class="o">=</span> <span class="n">overheadCrane</span><span class="o">.</span><span class="n">travel_seconds</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">loaded</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="overheadcranevalidate_stopself-point"><code>OverheadCrane.validate_stop(self, point)</code><a class="headerlink" href="#overheadcranevalidate_stopself-point" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Check a pickup or drop-off center against this carrier's workspace.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">overheadCrane</span><span class="o">.</span><span class="n">validate_stop</span><span class="p">(</span><span class="n">overheadCrane</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="palletjack"><code>PalletJack</code><a class="headerlink" href="#palletjack" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">PalletJack</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.5</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="n">home_position</span><span class="p">:</span> <span class="s1">'tuple[float, float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">return_to_home_after</span><span class="p">:</span> <span class="s1">'float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dwell_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">load_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span> <span class="n">unload_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">6</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">operating_mode</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'manual'</span><span class="p">,</span> <span class="n">operator</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">loading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">unloading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">operator_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Walk-behind manual jack.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">jack</span> <span class="o">=</span> <span class="n">PalletJack</span><span class="p">(</span><span class="s2">"Jack"</span><span class="p">,</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+</code></pre></div>
+
+<h3 id="palletjackcenter"><code>PalletJack.center</code><a class="headerlink" href="#palletjackcenter" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Return the center point of the component footprint in feet.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">palletJack</span><span class="o">.</span><span class="n">center</span>
+</code></pre></div>
+
+<h3 id="palletjackpathself-plant-start-end-blocked"><code>PalletJack.path(self, plant, start, end, blocked)</code><a class="headerlink" href="#palletjackpathself-plant-start-end-blocked" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Return waypoints and feet. blocked(path) checks current traffic.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">points</span><span class="p">,</span> <span class="n">feet</span> <span class="o">=</span> <span class="n">palletJack</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">path</span><span class="p">:</span> <span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="palletjacktravel_secondsself-distance-loaded"><code>PalletJack.travel_seconds(self, distance, loaded)</code><a class="headerlink" href="#palletjacktravel_secondsself-distance-loaded" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Override for application-specific motion.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">seconds</span> <span class="o">=</span> <span class="n">palletJack</span><span class="o">.</span><span class="n">travel_seconds</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">loaded</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="palletjackvalidate_stopself-point"><code>PalletJack.validate_stop(self, point)</code><a class="headerlink" href="#palletjackvalidate_stopself-point" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Check a pickup or drop-off center against this carrier's workspace.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">palletJack</span><span class="o">.</span><span class="n">validate_stop</span><span class="p">(</span><span class="n">palletJack</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="railguidedvehicle"><code>RailGuidedVehicle</code><a class="headerlink" href="#railguidedvehicle" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">RailGuidedVehicle</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">6</span><span class="p">,</span> <span class="n">home_position</span><span class="p">:</span> <span class="s1">'tuple[float, float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">return_to_home_after</span><span class="p">:</span> <span class="s1">'float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dwell_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">axis</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'x'</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">operating_mode</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'automatic'</span><span class="p">,</span> <span class="n">operator</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">loading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">unloading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">operator_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">load_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">unload_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Powered rail along the x or y axis through the vehicle's initial center.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">rail</span> <span class="o">=</span> <span class="n">RailGuidedVehicle</span><span class="p">(</span><span class="s2">"Rail"</span><span class="p">,</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="s2">"y"</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="railguidedvehiclecenter"><code>RailGuidedVehicle.center</code><a class="headerlink" href="#railguidedvehiclecenter" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Return the center point of the component footprint in feet.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">railGuidedVehicle</span><span class="o">.</span><span class="n">center</span>
+</code></pre></div>
+
+<h3 id="railguidedvehiclepathself-plant-start-end-blocked"><code>RailGuidedVehicle.path(self, plant, start, end, blocked)</code><a class="headerlink" href="#railguidedvehiclepathself-plant-start-end-blocked" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Return waypoints and feet. blocked(path) checks current traffic.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">points</span><span class="p">,</span> <span class="n">feet</span> <span class="o">=</span> <span class="n">railGuidedVehicle</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">path</span><span class="p">:</span> <span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="railguidedvehicletravel_secondsself-distance-loaded"><code>RailGuidedVehicle.travel_seconds(self, distance, loaded)</code><a class="headerlink" href="#railguidedvehicletravel_secondsself-distance-loaded" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Override for application-specific motion.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">seconds</span> <span class="o">=</span> <span class="n">railGuidedVehicle</span><span class="o">.</span><span class="n">travel_seconds</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">loaded</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="railguidedvehiclevalidate_stopself-point"><code>RailGuidedVehicle.validate_stop(self, point)</code><a class="headerlink" href="#railguidedvehiclevalidate_stopself-point" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Check a pickup or drop-off center against this carrier's workspace.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">railGuidedVehicle</span><span class="o">.</span><span class="n">validate_stop</span><span class="p">(</span><span class="n">railGuidedVehicle</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="robotarm"><code>RobotArm</code><a class="headerlink" href="#robotarm" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">RobotArm</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">6</span><span class="p">,</span> <span class="n">home_position</span><span class="p">:</span> <span class="s1">'tuple[float, float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">return_to_home_after</span><span class="p">:</span> <span class="s1">'float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dwell_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">load_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">unload_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">reach</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">operating_mode</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'automatic'</span><span class="p">,</span> <span class="n">operator</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">loading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">unloading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">operator_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Fixed base with a moving gripper and circular reach.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">arm</span> <span class="o">=</span> <span class="n">RobotArm</span><span class="p">(</span><span class="s2">"Arm"</span><span class="p">,</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">reach</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="robotarmcenter"><code>RobotArm.center</code><a class="headerlink" href="#robotarmcenter" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Return the center point of the component footprint in feet.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">robotArm</span><span class="o">.</span><span class="n">center</span>
+</code></pre></div>
+
+<h3 id="robotarmpathself-plant-start-end-blocked"><code>RobotArm.path(self, plant, start, end, blocked)</code><a class="headerlink" href="#robotarmpathself-plant-start-end-blocked" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Return waypoints and feet. blocked(path) checks current traffic.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">points</span><span class="p">,</span> <span class="n">feet</span> <span class="o">=</span> <span class="n">robotArm</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">path</span><span class="p">:</span> <span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="robotarmtravel_secondsself-distance-loaded"><code>RobotArm.travel_seconds(self, distance, loaded)</code><a class="headerlink" href="#robotarmtravel_secondsself-distance-loaded" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Override for application-specific motion.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">seconds</span> <span class="o">=</span> <span class="n">robotArm</span><span class="o">.</span><span class="n">travel_seconds</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">loaded</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="robotarmvalidate_stopself-point"><code>RobotArm.validate_stop(self, point)</code><a class="headerlink" href="#robotarmvalidate_stopself-point" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Check a pickup or drop-off center against this carrier's workspace.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">robotArm</span><span class="o">.</span><span class="n">validate_stop</span><span class="p">(</span><span class="n">robotArm</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="tuggertrain"><code>TuggerTrain</code><a class="headerlink" href="#tuggertrain" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">TuggerTrain</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">6</span><span class="p">,</span> <span class="n">home_position</span><span class="p">:</span> <span class="s1">'tuple[float, float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">return_to_home_after</span><span class="p">:</span> <span class="s1">'float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">6</span><span class="p">,</span> <span class="n">dwell_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">20</span><span class="p">,</span> <span class="n">load_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">unload_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">operating_mode</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'manual'</span><span class="p">,</span> <span class="n">operator</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">loading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">unloading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">operator_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Consolidate multiple drop-offs from one origin in request order.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">train</span> <span class="o">=</span> <span class="n">TuggerTrain</span><span class="p">(</span><span class="s2">"Train"</span><span class="p">,</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">capacity</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="tuggertraincenter"><code>TuggerTrain.center</code><a class="headerlink" href="#tuggertraincenter" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Return the center point of the component footprint in feet.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">tuggerTrain</span><span class="o">.</span><span class="n">center</span>
+</code></pre></div>
+
+<h3 id="tuggertrainpathself-plant-start-end-blocked"><code>TuggerTrain.path(self, plant, start, end, blocked)</code><a class="headerlink" href="#tuggertrainpathself-plant-start-end-blocked" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Return waypoints and feet. blocked(path) checks current traffic.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">points</span><span class="p">,</span> <span class="n">feet</span> <span class="o">=</span> <span class="n">tuggerTrain</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">path</span><span class="p">:</span> <span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="tuggertraintravel_secondsself-distance-loaded"><code>TuggerTrain.travel_seconds(self, distance, loaded)</code><a class="headerlink" href="#tuggertraintravel_secondsself-distance-loaded" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Override for application-specific motion.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">seconds</span> <span class="o">=</span> <span class="n">tuggerTrain</span><span class="o">.</span><span class="n">travel_seconds</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">loaded</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="tuggertrainvalidate_stopself-point"><code>TuggerTrain.validate_stop(self, point)</code><a class="headerlink" href="#tuggertrainvalidate_stopself-point" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Check a pickup or drop-off center against this carrier's workspace.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">tuggerTrain</span><span class="o">.</span><span class="n">validate_stop</span><span class="p">(</span><span class="n">tuggerTrain</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
 </code></pre></div>
 
 <h2 id="buffer"><code>Buffer</code><a class="headerlink" href="#buffer" title="Permanent link">&para;</a></h2>
@@ -205,7 +783,7 @@
 </code></pre></div>
 
 <h2 id="combiner"><code>Combiner</code><a class="headerlink" href="#combiner" title="Permanent link">&para;</a></h2>
-<div class="codehilite"><pre><span></span><code><span class="n">Combiner</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">processing_time</span><span class="p">:</span> <span class="s1">'Distribution | float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">processing_times</span><span class="p">:</span> <span class="s1">'Mapping[str, Distribution | float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">worker</span><span class="p">:</span> <span class="s1">'Worker | Sequence[Worker] | ResourcePool | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">required_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">setup_times</span><span class="p">:</span> <span class="s1">'Mapping[tuple[str, str], Distribution | float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">setup_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">failure_profile</span><span class="p">:</span> <span class="s1">'FailureProfile | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">shift_schedule</span><span class="p">:</span> <span class="s1">'ShiftSchedule | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">queue_discipline</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'FIFO'</span><span class="p">,</span> <span class="n">recipe</span><span class="p">:</span> <span class="s1">'Mapping[Any, int]'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">output_product</span><span class="p">:</span> <span class="s1">'Any'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">processing_rule</span><span class="p">:</span> <span class="s1">'ProcessingTimeRule | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="codehilite"><pre><span></span><code><span class="n">Combiner</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">processing_time</span><span class="p">:</span> <span class="s1">'Distribution | float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">processing_times</span><span class="p">:</span> <span class="s1">'Mapping[str, Distribution | float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">worker</span><span class="p">:</span> <span class="s1">'Worker | Sequence[Worker] | ResourcePool | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">required_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">setup_times</span><span class="p">:</span> <span class="s1">'Mapping[tuple[str, str], Distribution | float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">setup_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">failure_profile</span><span class="p">:</span> <span class="s1">'FailureProfile | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">shift_schedule</span><span class="p">:</span> <span class="s1">'ShiftSchedule | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">queue_discipline</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'FIFO'</span><span class="p">,</span> <span class="n">recipe</span><span class="p">:</span> <span class="s1">'Mapping[Any, int]'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">output_product</span><span class="p">:</span> <span class="s1">'Any'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cycle</span><span class="p">:</span> <span class="s1">'MachineCycle'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">equipment</span><span class="p">:</span> <span class="s1">'Settings | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">processing_rule</span><span class="p">:</span> <span class="s1">'ProcessingTimeRule | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
 <p>An assembly/kitting station that combines required input Parts into one output Product.</p>
@@ -478,10 +1056,10 @@ required_skill:
 </code></pre></div>
 
 <h2 id="forklift"><code>Forklift</code><a class="headerlink" href="#forklift" title="Permanent link">&para;</a></h2>
-<div class="codehilite"><pre><span></span><code><span class="n">Forklift</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">4.0</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">8.0</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">8.0</span><span class="p">,</span> <span class="n">home_position</span><span class="p">:</span> <span class="s1">'tuple[float, float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">return_to_home_after</span><span class="p">:</span> <span class="s1">'float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dwell_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="codehilite"><pre><span></span><code><span class="n">Forklift</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span> <span class="n">home_position</span><span class="p">:</span> <span class="s1">'tuple[float, float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">return_to_home_after</span><span class="p">:</span> <span class="s1">'float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dwell_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">operating_mode</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'manual'</span><span class="p">,</span> <span class="n">operator</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">loading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">unloading_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">operator_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">load_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">unload_time</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
-<p>Worker-operated transport equipment with configurable carrying capacity.</p>
+<p>Driver-operated equipment.</p>
 <p><strong>Example</strong></p>
 <div class="codehilite"><pre><span></span><code><span class="n">forklift</span> <span class="o">=</span> <span class="n">Forklift</span><span class="p">(</span><span class="s2">"Forklift 1"</span><span class="p">,</span> <span class="n">position</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
 </code></pre></div>
@@ -490,6 +1068,24 @@ required_skill:
 <p><em>Property.</em> Return the center point of the component footprint in feet.</p>
 <p><strong>Example</strong></p>
 <div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">forklift</span><span class="o">.</span><span class="n">center</span>
+</code></pre></div>
+
+<h3 id="forkliftpathself-plant-start-end-blocked"><code>Forklift.path(self, plant, start, end, blocked)</code><a class="headerlink" href="#forkliftpathself-plant-start-end-blocked" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Return waypoints and feet. blocked(path) checks current traffic.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">points</span><span class="p">,</span> <span class="n">feet</span> <span class="o">=</span> <span class="n">forklift</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">path</span><span class="p">:</span> <span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="forklifttravel_secondsself-distance-loaded"><code>Forklift.travel_seconds(self, distance, loaded)</code><a class="headerlink" href="#forklifttravel_secondsself-distance-loaded" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Override for application-specific motion.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">seconds</span> <span class="o">=</span> <span class="n">forklift</span><span class="o">.</span><span class="n">travel_seconds</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">loaded</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="forkliftvalidate_stopself-point"><code>Forklift.validate_stop(self, point)</code><a class="headerlink" href="#forkliftvalidate_stopself-point" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Check a pickup or drop-off center against this carrier's workspace.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">forklift</span><span class="o">.</span><span class="n">validate_stop</span><span class="p">(</span><span class="n">forklift</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
 </code></pre></div>
 
 <h2 id="intparam"><code>IntParam</code><a class="headerlink" href="#intparam" title="Permanent link">&para;</a></h2>
@@ -535,7 +1131,7 @@ required_skill:
 </code></pre></div>
 
 <h2 id="machine"><code>Machine</code><a class="headerlink" href="#machine" title="Permanent link">&para;</a></h2>
-<div class="codehilite"><pre><span></span><code><span class="n">Machine</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">processing_time</span><span class="p">:</span> <span class="s1">'Distribution | float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">processing_times</span><span class="p">:</span> <span class="s1">'Mapping[str, Distribution | float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">worker</span><span class="p">:</span> <span class="s1">'Worker | Sequence[Worker] | ResourcePool | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">required_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">setup_times</span><span class="p">:</span> <span class="s1">'Mapping[tuple[str, str], Distribution | float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">setup_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">failure_profile</span><span class="p">:</span> <span class="s1">'FailureProfile | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">shift_schedule</span><span class="p">:</span> <span class="s1">'ShiftSchedule | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">queue_discipline</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'FIFO'</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">processing_rule</span><span class="p">:</span> <span class="s1">'ProcessingTimeRule | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="codehilite"><pre><span></span><code><span class="n">Machine</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">processing_time</span><span class="p">:</span> <span class="s1">'Distribution | float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">processing_times</span><span class="p">:</span> <span class="s1">'Mapping[str, Distribution | float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">worker</span><span class="p">:</span> <span class="s1">'Worker | Sequence[Worker] | ResourcePool | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">required_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">setup_times</span><span class="p">:</span> <span class="s1">'Mapping[tuple[str, str], Distribution | float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">setup_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">failure_profile</span><span class="p">:</span> <span class="s1">'FailureProfile | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">shift_schedule</span><span class="p">:</span> <span class="s1">'ShiftSchedule | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">queue_discipline</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'FIFO'</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cycle</span><span class="p">:</span> <span class="s1">'MachineCycle'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">equipment</span><span class="p">:</span> <span class="s1">'Settings | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">processing_rule</span><span class="p">:</span> <span class="s1">'ProcessingTimeRule | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
 <p>A processing resource with an automatically managed input queue.</p>
@@ -565,6 +1161,150 @@ required_skill:
 <p><em>Property.</em> Return assigned operators as a list (empty when a ResourcePool is used).</p>
 <p><strong>Example</strong></p>
 <div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">machine</span><span class="o">.</span><span class="n">workers</span>
+</code></pre></div>
+
+<h2 id="machinecycle"><code>MachineCycle</code><a class="headerlink" href="#machinecycle" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">MachineCycle</span><span class="p">(</span><span class="n">load_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">unload_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">clean_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">clean_every</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">unattended</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">loader</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">unloader</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">cleaner</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">technician</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">fixture</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">consumable</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">units_per_cycle</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">machine_paced</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Optional tasks per slot. Worker and pool references use plant names.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">tasks</span> <span class="o">=</span> <span class="n">MachineCycle</span><span class="p">(</span><span class="n">load_time</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">unload_time</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">unattended</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="cnc"><code>CNC</code><a class="headerlink" href="#cnc" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">CNC</span><span class="p">(</span><span class="n">cuts</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">magazine</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span> <span class="n">tool_life</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">tool_change</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">replacement_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Comma-separated tool:seconds cuts after the base cycle. Tool life counts uses.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">profile</span> <span class="o">=</span> <span class="n">CNC</span><span class="p">(</span><span class="n">cuts</span><span class="o">=</span><span class="s2">"drill:8,finish:6"</span><span class="p">,</span> <span class="n">tool_life</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="cncoperationsself"><code>CNC.operations(self)</code><a class="headerlink" href="#cncoperationsself" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> No public description is available.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">cNC</span><span class="o">.</span><span class="n">operations</span><span class="p">()</span>
+</code></pre></div>
+
+<h2 id="lathe"><code>Lathe</code><a class="headerlink" href="#lathe" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Lathe</span><span class="p">(</span><span class="n">cuts</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">magazine</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span> <span class="n">tool_life</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">tool_change</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">replacement_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">revolutions</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">rpm</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">600</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Turning time adds revolutions divided by spindle RPM.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">profile</span> <span class="o">=</span> <span class="n">Lathe</span><span class="p">(</span><span class="n">revolutions</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">rpm</span><span class="o">=</span><span class="mi">600</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="latheoperationsself"><code>Lathe.operations(self)</code><a class="headerlink" href="#latheoperationsself" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> No public description is available.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">lathe</span><span class="o">.</span><span class="n">operations</span><span class="p">()</span>
+</code></pre></div>
+
+<h2 id="mill"><code>Mill</code><a class="headerlink" href="#mill" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Mill</span><span class="p">(</span><span class="n">cuts</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">magazine</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span> <span class="n">tool_life</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">tool_change</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">replacement_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">path_length</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">feed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Milling time adds tool path length divided by feed in feet per minute.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">profile</span> <span class="o">=</span> <span class="n">Mill</span><span class="p">(</span><span class="n">path_length</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">feed</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="milloperationsself"><code>Mill.operations(self)</code><a class="headerlink" href="#milloperationsself" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> No public description is available.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">mill</span><span class="o">.</span><span class="n">operations</span><span class="p">()</span>
+</code></pre></div>
+
+<h2 id="press"><code>Press</code><a class="headerlink" href="#press" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Press</span><span class="p">(</span><span class="n">strokes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">strokes_per_minute</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">60</span><span class="p">,</span> <span class="n">die_change</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Stroke count and product-dependent die change.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">profile</span> <span class="o">=</span> <span class="n">Press</span><span class="p">(</span><span class="n">strokes</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">strokes_per_minute</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">die_change</span><span class="o">=</span><span class="mi">45</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="injectionmolder"><code>InjectionMolder</code><a class="headerlink" href="#injectionmolder" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">InjectionMolder</span><span class="p">(</span><span class="n">cavities</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">cooling_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>One shot yields a unit from each cavity after cooling.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">profile</span> <span class="o">=</span> <span class="n">InjectionMolder</span><span class="p">(</span><span class="n">cavities</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">cooling_time</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="furnace"><code>Furnace</code><a class="headerlink" href="#furnace" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Furnace</span><span class="p">(</span><span class="n">batch_min</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">batch_max</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">heating_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">cooling_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Batch heating, base soak time and cooling.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">profile</span> <span class="o">=</span> <span class="n">Furnace</span><span class="p">(</span><span class="n">batch_min</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">batch_max</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">heating_time</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="robotcell"><code>RobotCell</code><a class="headerlink" href="#robotcell" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">RobotCell</span><span class="p">(</span><span class="n">robot</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">reach</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">6</span><span class="p">,</span> <span class="n">pick_distance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">place_distance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">pick_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">place_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Shared robot working within a radial reach from the station center.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">profile</span> <span class="o">=</span> <span class="n">RobotCell</span><span class="p">(</span><span class="n">robot</span><span class="o">=</span><span class="s2">"Arm"</span><span class="p">,</span> <span class="n">pick_time</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">place_time</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="welder"><code>Welder</code><a class="headerlink" href="#welder" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Welder</span><span class="p">(</span><span class="n">seam_length</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">weld_speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Add arc time for a seam. Set fixture and consumable on MachineCycle.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">profile</span> <span class="o">=</span> <span class="n">Welder</span><span class="p">(</span><span class="n">seam_length</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">weld_speed</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="gauge"><code>Gauge</code><a class="headerlink" href="#gauge" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Gauge</span><span class="p">(</span><span class="n">dimension</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'dimension'</span><span class="p">,</span> <span class="n">nominal</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">deviation</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">bias</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">drift</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">calibrate_every</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">calibration_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Measure a numeric part attribute with normal error and per-cycle drift.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">profile</span> <span class="o">=</span> <span class="n">Gauge</span><span class="p">(</span><span class="n">nominal</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">.05</span><span class="p">,</span> <span class="n">drift</span><span class="o">=</span><span class="mf">.01</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="packer"><code>Packer</code><a class="headerlink" href="#packer" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Packer</span><span class="p">(</span><span class="n">pack_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Group same-product units in complete packages, preserving individual identity.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">profile</span> <span class="o">=</span> <span class="n">Packer</span><span class="p">(</span><span class="n">pack_size</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="palletizer"><code>Palletizer</code><a class="headerlink" href="#palletizer" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Palletizer</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">columns</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">layers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">layer_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>One pallet cycle groups a complete stack of rectangular layers.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">profile</span> <span class="o">=</span> <span class="n">Palletizer</span><span class="p">(</span><span class="n">rows</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">layers</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="printer3d"><code>Printer3D</code><a class="headerlink" href="#printer3d" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">Printer3D</span><span class="p">(</span><span class="n">tray_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">material_per_part</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">deposition_rate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>A build tray uses material units per part and deposits at a fixed rate.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">profile</span> <span class="o">=</span> <span class="n">Printer3D</span><span class="p">(</span><span class="n">tray_size</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">material_per_part</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">deposition_rate</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="manualstation"><code>ManualStation</code><a class="headerlink" href="#manualstation" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">ManualStation</span><span class="p">(</span><span class="n">learning</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">minimum_factor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.7</span><span class="p">,</span> <span class="n">fatigue_per_hour</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">ergonomic_factor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">rest_after</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">rest_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Per-worker learning, fatigue and mandatory recovery after a work interval.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">profile</span> <span class="o">=</span> <span class="n">ManualStation</span><span class="p">(</span><span class="n">learning</span><span class="o">=</span><span class="mf">.1</span><span class="p">,</span> <span class="n">fatigue_per_hour</span><span class="o">=</span><span class="mf">.04</span><span class="p">)</span>
 </code></pre></div>
 
 <h2 id="manufacturingsimerror"><code>ManufacturingSimError</code><a class="headerlink" href="#manufacturingsimerror" title="Permanent link">&para;</a></h2>
@@ -698,7 +1438,7 @@ before a terminal quality decision.</p>
 </code></pre></div>
 
 <h2 id="plant"><code>Plant</code><a class="headerlink" href="#plant" title="Permanent link">&para;</a></h2>
-<div class="codehilite"><pre><span></span><code><span class="n">Plant</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">distance_method</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'manhattan'</span><span class="p">,</span> <span class="n">clearance</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">6.0</span><span class="p">,</span> <span class="n">output_dir</span><span class="p">:</span> <span class="s1">'str | Path'</span> <span class="o">=</span> <span class="s1">'outputs'</span><span class="p">,</span> <span class="n">shift_schedule</span><span class="p">:</span> <span class="s1">'ShiftSchedule | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">conwip_limit</span><span class="p">:</span> <span class="s1">'int | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">operations</span><span class="p">:</span> <span class="s1">'Operations | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s1">'None'</span>
+<div class="codehilite"><pre><span></span><code><span class="n">Plant</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">distance_method</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'manhattan'</span><span class="p">,</span> <span class="n">clearance</span><span class="p">:</span> <span class="s1">'float'</span> <span class="o">=</span> <span class="mf">6.0</span><span class="p">,</span> <span class="n">output_dir</span><span class="p">:</span> <span class="s1">'str | Path'</span> <span class="o">=</span> <span class="s1">'outputs'</span><span class="p">,</span> <span class="n">shift_schedule</span><span class="p">:</span> <span class="s1">'ShiftSchedule | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">conwip_limit</span><span class="p">:</span> <span class="s1">'int | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">operations</span><span class="p">:</span> <span class="s1">'Operations | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">production_plan</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s1">'None'</span>
 </code></pre></div>
 
 <p>A physical manufacturing system and its simulation configuration.</p>
@@ -1093,7 +1833,7 @@ or a :class:<code>Policy</code> object implementing <code>select_action(obs, val
 </code></pre></div>
 
 <h2 id="separator"><code>Separator</code><a class="headerlink" href="#separator" title="Permanent link">&para;</a></h2>
-<div class="codehilite"><pre><span></span><code><span class="n">Separator</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">processing_time</span><span class="p">:</span> <span class="s1">'Distribution | float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">processing_times</span><span class="p">:</span> <span class="s1">'Mapping[str, Distribution | float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">worker</span><span class="p">:</span> <span class="s1">'Worker | Sequence[Worker] | ResourcePool | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">required_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">setup_times</span><span class="p">:</span> <span class="s1">'Mapping[tuple[str, str], Distribution | float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">setup_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">failure_profile</span><span class="p">:</span> <span class="s1">'FailureProfile | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">shift_schedule</span><span class="p">:</span> <span class="s1">'ShiftSchedule | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">queue_discipline</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'FIFO'</span><span class="p">,</span> <span class="n">outputs</span><span class="p">:</span> <span class="s1">'Sequence[Any] | int'</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">processing_rule</span><span class="p">:</span> <span class="s1">'ProcessingTimeRule | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="codehilite"><pre><span></span><code><span class="n">Separator</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">processing_time</span><span class="p">:</span> <span class="s1">'Distribution | float | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">processing_times</span><span class="p">:</span> <span class="s1">'Mapping[str, Distribution | float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">worker</span><span class="p">:</span> <span class="s1">'Worker | Sequence[Worker] | ResourcePool | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">required_skill</span><span class="p">:</span> <span class="s1">'str | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">setup_times</span><span class="p">:</span> <span class="s1">'Mapping[tuple[str, str], Distribution | float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">setup_worker</span><span class="p">:</span> <span class="s1">'Worker | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">failure_profile</span><span class="p">:</span> <span class="s1">'FailureProfile | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">shift_schedule</span><span class="p">:</span> <span class="s1">'ShiftSchedule | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">queue_discipline</span><span class="p">:</span> <span class="s1">'str'</span> <span class="o">=</span> <span class="s1">'FIFO'</span><span class="p">,</span> <span class="n">outputs</span><span class="p">:</span> <span class="s1">'Sequence[Any] | int'</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cycle</span><span class="p">:</span> <span class="s1">'MachineCycle'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">equipment</span><span class="p">:</span> <span class="s1">'Settings | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">processing_rule</span><span class="p">:</span> <span class="s1">'ProcessingTimeRule | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
 <p>An unpacking/splitting station that splits one incoming Part into multiple outgoing Parts.</p>
@@ -1246,6 +1986,18 @@ exposure separately from good-unit lead time.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">dataframes</span><span class="p">()</span>
 </code></pre></div>
 
+<h3 id="simulationresultdeliveries"><code>SimulationResult.deliveries</code><a class="headerlink" href="#simulationresultdeliveries" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Scheduled and automatic supply commitments including open orders.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">deliveries</span>
+</code></pre></div>
+
+<h3 id="simulationresultdispositions"><code>SimulationResult.dispositions</code><a class="headerlink" href="#simulationresultdispositions" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Staged siblings held, returned, quarantined or scrapped after a kit fails.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">dispositions</span>
+</code></pre></div>
+
 <h3 id="simulationresulteconomicsself-costsnone"><code>SimulationResult.economics(self, costs=None)</code><a class="headerlink" href="#simulationresulteconomicsself-costsnone" title="Permanent link">&para;</a></h3>
 <p><em>Method.</em> Return costs, profit, annual ROI and payback using the supplied Costs or classroom defaults.</p>
 <p><strong>Example</strong></p>
@@ -1288,16 +2040,34 @@ exposure separately from good-unit lead time.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">from_to_matrix</span>
 </code></pre></div>
 
+<h3 id="simulationresultgenealogy"><code>SimulationResult.genealogy</code><a class="headerlink" href="#simulationresultgenealogy" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Part, stock lot, order, consumption and rejection records.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">genealogy</span>
+</code></pre></div>
+
 <h3 id="simulationresultheadline_metrics"><code>SimulationResult.headline_metrics</code><a class="headerlink" href="#simulationresultheadline_metrics" title="Permanent link">&para;</a></h3>
 <p><em>Property.</em> Return headline KPIs as a two-column DataFrame.</p>
 <p><strong>Example</strong></p>
 <div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">headline_metrics</span>
 </code></pre></div>
 
+<h3 id="simulationresultinput_log"><code>SimulationResult.input_log</code><a class="headerlink" href="#simulationresultinput_log" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Planned batches with release counts and actual admission times.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">input_log</span>
+</code></pre></div>
+
 <h3 id="simulationresultinventory"><code>SimulationResult.inventory</code><a class="headerlink" href="#simulationresultinventory" title="Permanent link">&para;</a></h3>
 <p><em>Property.</em> Time-ordered stock events by source, including stockouts and receipts.</p>
 <p><strong>Example</strong></p>
 <div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">inventory</span>
+</code></pre></div>
+
+<h3 id="simulationresultkit_readiness"><code>SimulationResult.kit_readiness</code><a class="headerlink" href="#simulationresultkit_readiness" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Time when all purchased inputs for each finished unit were available.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">kit_readiness</span>
 </code></pre></div>
 
 <h3 id="simulationresultlikely_bottleneck"><code>SimulationResult.likely_bottleneck</code><a class="headerlink" href="#simulationresultlikely_bottleneck" title="Permanent link">&para;</a></h3>
@@ -1316,6 +2086,18 @@ exposure separately from good-unit lead time.</p>
 <p><em>Property.</em> Return utilization, queue, and exact per-slot state accounting for every Machine.</p>
 <p><strong>Example</strong></p>
 <div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">machine_metrics</span>
+</code></pre></div>
+
+<h3 id="simulationresultmachine_phases"><code>SimulationResult.machine_phases</code><a class="headerlink" href="#simulationresultmachine_phases" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Equipment tasks, durations, labor assignments, material lots and measurements.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">machine_phases</span>
+</code></pre></div>
+
+<h3 id="simulationresultmaterial_balance"><code>SimulationResult.material_balance</code><a class="headerlink" href="#simulationresultmaterial_balance" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Reconcile external inputs, stores, transformations and WIP by SKU.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">material_balance</span>
 </code></pre></div>
 
 <h3 id="simulationresultmaximum_wip"><code>SimulationResult.maximum_wip</code><a class="headerlink" href="#simulationresultmaximum_wip" title="Permanent link">&para;</a></h3>
@@ -1358,6 +2140,12 @@ exposure separately from good-unit lead time.</p>
 <p><em>Property.</em> Return one row per Part with terminal and accumulated values.</p>
 <p><strong>Example</strong></p>
 <div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">part_metrics</span>
+</code></pre></div>
+
+<h3 id="simulationresultplanning_metrics"><code>SimulationResult.planning_metrics</code><a class="headerlink" href="#simulationresultplanning_metrics" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Plan attainment, unit fill and on-time in-full fractions for the run.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">planning_metrics</span>
 </code></pre></div>
 
 <h3 id="simulationresultplot_cumulative_productionself-kwargs-any-any"><code>SimulationResult.plot_cumulative_production(self, **kwargs: 'Any') -&gt; 'Any'</code><a class="headerlink" href="#simulationresultplot_cumulative_productionself-kwargs-any-any" title="Permanent link">&para;</a></h3>
@@ -1414,6 +2202,12 @@ exposure separately from good-unit lead time.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">product_metrics</span>
 </code></pre></div>
 
+<h3 id="simulationresultreplay_inputsself"><code>SimulationResult.replay_inputs(self)</code><a class="headerlink" href="#simulationresultreplay_inputsself" title="Permanent link">&para;</a></h3>
+<p><em>Method.</em> Return external injections as a directly reusable list of Arrival records.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">replay_inputs</span><span class="p">()</span>
+</code></pre></div>
+
 <h3 id="simulationresultreportself-pddataframe"><code>SimulationResult.report(self) -&gt; 'pd.DataFrame'</code><a class="headerlink" href="#simulationresultreportself-pddataframe" title="Permanent link">&para;</a></h3>
 <p><em>Method.</em> Print a beginner-friendly KPI table and return its DataFrame.</p>
 <p><strong>Example</strong></p>
@@ -1462,6 +2256,24 @@ exposure separately from good-unit lead time.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">stalls</span>
 </code></pre></div>
 
+<h3 id="simulationresultstock_balance"><code>SimulationResult.stock_balance</code><a class="headerlink" href="#simulationresultstock_balance" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Physical store balances. Issued materials leave stores for WIP.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">stock_balance</span>
+</code></pre></div>
+
+<h3 id="simulationresultstock_transfers"><code>SimulationResult.stock_transfers</code><a class="headerlink" href="#simulationresultstock_transfers" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Physical transfers, one row per unit including capacity waits.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">stock_transfers</span>
+</code></pre></div>
+
+<h3 id="simulationresultsupplier_metrics"><code>SimulationResult.supplier_metrics</code><a class="headerlink" href="#simulationresultsupplier_metrics" title="Permanent link">&para;</a></h3>
+<p><em>Property.</em> Due deliveries, unit fill and on-time in-full delivery by supplier.</p>
+<p><strong>Example</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">supplier_metrics</span>
+</code></pre></div>
+
 <h3 id="simulationresultthroughput"><code>SimulationResult.throughput</code><a class="headerlink" href="#simulationresultthroughput" title="Permanent link">&para;</a></h3>
 <p><em>Property.</em> Alias for scheduled throughput in units/hour.</p>
 <p><strong>Example</strong></p>
@@ -1487,7 +2299,7 @@ exposure separately from good-unit lead time.</p>
 </code></pre></div>
 
 <h3 id="simulationresulttransporter_metrics"><code>SimulationResult.transporter_metrics</code><a class="headerlink" href="#simulationresulttransporter_metrics" title="Permanent link">&para;</a></h3>
-<p><em>Property.</em> Return Forklift and AGV motion and reservation utilization.</p>
+<p><em>Property.</em> Return carrier trips, handling time, motion and reservation utilization.</p>
 <p><strong>Example</strong></p>
 <div class="codehilite"><pre><span></span><code><span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">transporter_metrics</span>
 </code></pre></div>
@@ -1574,7 +2386,7 @@ exposure separately from good-unit lead time.</p>
 </code></pre></div>
 
 <h2 id="source"><code>Source</code><a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
-<div class="codehilite"><pre><span></span><code><span class="n">Source</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">arrivals</span><span class="p">:</span> <span class="s1">'Distribution | float'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">products</span><span class="p">:</span> <span class="s1">'Any'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">product_mix</span><span class="p">:</span> <span class="s1">'Mapping[Any, float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="codehilite"><pre><span></span><code><span class="n">Source</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="s1">'str'</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="s1">'tuple[float, float]'</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="n">arrivals</span><span class="p">:</span> <span class="s1">'Distribution | float'</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">factory</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">:</span> <span class="s1">'int'</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">products</span><span class="p">:</span> <span class="s1">'Any'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">product_mix</span><span class="p">:</span> <span class="s1">'Mapping[Any, float] | None'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">arrival_plan</span><span class="p">:</span> <span class="s1">'Any'</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
 <p>A physical input area that generates Parts.</p>
@@ -1677,6 +2489,38 @@ directly or inferred from Product routes that begin at this Source.</p>
 </nav></article>
 <aside class="contents"><p>On this page</p>
 <nav aria-label="Page sections">
+<a href="#productionplan">ProductionPlan</a>
+
+<a href="#productionorder">ProductionOrder</a>
+
+<a href="#stockitem">StockItem</a>
+
+<a href="#inventory">Inventory</a>
+
+<a href="#billofmaterials">BillOfMaterials</a>
+
+<a href="#arrival">Arrival</a>
+
+<a href="#arrivalschedule">ArrivalSchedule</a>
+
+<a href="#rateschedule">RateSchedule</a>
+
+<a href="#ratewindow">RateWindow</a>
+
+<a href="#calendar">Calendar</a>
+
+<a href="#trigger">Trigger</a>
+
+<a href="#receipt">Receipt</a>
+
+<a href="#supplier">Supplier</a>
+
+<a href="#stockaction">StockAction</a>
+
+<a href="#transfer">Transfer</a>
+
+<a href="#inventorypolicy">InventoryPolicy</a>
+
 <a href="#costs">Costs</a>
 
 <a href="#target">Target</a>
@@ -1696,6 +2540,30 @@ directly or inferred from Product routes that begin at this Source.</p>
 <a href="#inspection">Inspection</a>
 
 <a href="#agv">AGV</a>
+
+<a href="#amr">AMR</a>
+
+<a href="#asrs">ASRS</a>
+
+<a href="#chute">Chute</a>
+
+<a href="#gravityroller">GravityRoller</a>
+
+<a href="#verticallift">VerticalLift</a>
+
+<a href="#electricpallettruck">ElectricPalletTruck</a>
+
+<a href="#handcart">HandCart</a>
+
+<a href="#overheadcrane">OverheadCrane</a>
+
+<a href="#palletjack">PalletJack</a>
+
+<a href="#railguidedvehicle">RailGuidedVehicle</a>
+
+<a href="#robotarm">RobotArm</a>
+
+<a href="#tuggertrain">TuggerTrain</a>
 
 <a href="#buffer">Buffer</a>
 
@@ -1738,6 +2606,34 @@ directly or inferred from Product routes that begin at this Source.</p>
 <a href="#layouterror">LayoutError</a>
 
 <a href="#machine">Machine</a>
+
+<a href="#machinecycle">MachineCycle</a>
+
+<a href="#cnc">CNC</a>
+
+<a href="#lathe">Lathe</a>
+
+<a href="#mill">Mill</a>
+
+<a href="#press">Press</a>
+
+<a href="#injectionmolder">InjectionMolder</a>
+
+<a href="#furnace">Furnace</a>
+
+<a href="#robotcell">RobotCell</a>
+
+<a href="#welder">Welder</a>
+
+<a href="#gauge">Gauge</a>
+
+<a href="#packer">Packer</a>
+
+<a href="#palletizer">Palletizer</a>
+
+<a href="#printer3d">Printer3D</a>
+
+<a href="#manualstation">ManualStation</a>
 
 <a href="#manufacturingsimerror">ManufacturingSimError</a>
 

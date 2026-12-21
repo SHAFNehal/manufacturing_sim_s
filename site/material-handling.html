@@ -1,0 +1,346 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Material handling · Manufacturing Simulator (Small)</title>
+<meta name="description" content="Open-source Python library for manufacturing simulation with customizable rules, 24 hands-on labs and built-in, optional AI support.">
+<link rel="canonical" href="https://SHAFNehal.github.io/manufacturing_sim_s/material-handling.html">
+<link rel="icon" type="image/png" href="assets/library_logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body data-index="search/index.js" data-home="index.html">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a>
+<nav aria-label="Main" id="primary">
+
+<a href="getting-started.html" aria-current="true">Documentation</a>
+
+<a href="examples.html">Examples</a>
+
+<a href="labs.html">Course labs</a>
+
+<a href="api-reference.html">API reference</a>
+
+</nav>
+<div class="tools">
+<button id="search" aria-label="Search documentation" title="Search (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+<a href="https://github.com/SHAFNehal/manufacturing_sim_s" aria-label="GitHub repository" title="GitHub repository"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 22v-3c-4 1-4-2-6-2m14 5v-4a4 4 0 0 0-1-3c4-.5 6-2 6-6a5 5 0 0 0-1.6-4c.5-1 .4-2.4.1-3-1.8 0-3 1-4 1.5a13 13 0 0 0-7 0C7.5 3 6 2 4.5 2c-.4 1-.4 2 .1 3A5 5 0 0 0 3 9c0 4 2 5.5 6 6a4 4 0 0 0-1 3v3"/>
+</svg></a>
+<button id="menu" aria-label="Menu" aria-controls="primary" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+</div>
+</div></header>
+<main id="main">
+
+<div class="wrap reading">
+<aside class="chapters"><details open><summary>Browse documentation</summary>
+<nav aria-label="Documentation">
+
+<p>Documentation</p>
+<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="tutorials/machine-tending.html">Compare machine tending</a><a href="machines.html">Production machines</a><a href="material-handling.html" aria-current="page">Material handling</a><a href="production-planning.html">Production planning</a><a href="inventory.html">Inventory and warehousing</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
+
+<p>Examples</p>
+<a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
+
+<p>Course labs</p>
+<a href="labs.html">All 24 labs</a><a href="student-guide.html">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<p>Reference</p><a href="api-reference.html">API reference</a>
+
+</nav></details></aside>
+<article><h1 id="material-handling">Material handling<a class="headerlink" href="#material-handling" title="Permanent link">&para;</a></h1>
+<h2 id="does-a-milk-run-improve-delivery">Does a milk run improve delivery?<a class="headerlink" href="#does-a-milk-run-improve-delivery" title="Permanent link">&para;</a></h2>
+<p><a href="examples/material_handling.py">Download the two-cell study</a> or run it from the repository root.</p>
+<div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>examples/material_handling.py
+</code></pre></div>
+
+<p>Open <code>outputs/animations/material_handling/comparison.html</code>. Each scenario folder contains a saved plant, replay, report and CSV results.</p>
+<p>Every three minutes, kitting releases two totes for each of two test cells. The four totes are due at shipping before the next wave, including testing and outbound travel. Each rack has four slots and one shuttle. An arm feeds each tester, gravity rollers carry tested totes to pickup, and one AMR serves both cells. The study stops releasing work after ten waves and drains all remaining work.</p>
+<table>
+<thead>
+<tr>
+<th>Feeder</th>
+<th style="text-align: right;">Trips</th>
+<th style="text-align: right;">Total feeder travel (ft)</th>
+<th style="text-align: right;">Handling (s)</th>
+<th style="text-align: right;">Totes shipped</th>
+<th style="text-align: right;">On time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Electric pallet truck</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">5,225.25</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr>
+<td>Four-place tugger</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">1,743</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">11</td>
+</tr>
+</tbody>
+</table>
+<p>Both feeders move at 5 ft/s and spend five seconds per tote at each end. The tugger loads all four before departing, then visits the left rack and the right rack. Fewer trips save distance, but the arrival pattern also changes. At 180 seconds, check the first four totes in the replay. Compare the orders and parts CSV files to see which deliveries missed their deadlines. Try a second outbound AMR or stagger the releases and rerun before deciding which feeder to use. These are illustrative model results.</p>
+<h2 id="assign-an-operator-and-handlers">Assign an operator and handlers<a class="headerlink" href="#assign-an-operator-and-handlers" title="Permanent link">&para;</a></h2>
+<p>Choose the operating mode on each piece of equipment. A worker is shared across all assigned tasks. A worker busy driving a vehicle cannot simultaneously run a machine or load another vehicle.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Worker requirements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>manual</code></td>
+<td>Assign a dedicated <code>operator</code> or provide a connection worker for a mobile carrier. The operator stays reserved through unloading. A lift also calls its operator for the empty return.</td>
+</tr>
+<tr>
+<td><code>semi_automatic</code></td>
+<td>Set <code>loading_worker</code>, <code>unloading_worker</code> or both. Travel is autonomous. Each handler is called at the relevant stop and released after that operation.</td>
+</tr>
+<tr>
+<td><code>automatic</code></td>
+<td>The equipment operates without a crew. Set this mode explicitly for an automated overhead crane.</td>
+</tr>
+</tbody>
+</table>
+<p>Overhead cranes default to manual. Rail-guided vehicles and vertical lifts default to automatic. All three accept every mode. Forklifts, pallet jacks, electric pallet trucks, carts and tuggers always require a driver. AGVs, AMRs and robot arms support automatic and semi-automatic operation. AS/RS, powered conveyors, gravity rollers and chutes run without an operator. Model manual transfers to and from those stages with a worker on the connecting route.</p>
+<h3 id="worked-example-with-one-crane-operator-and-one-rigger">Worked example with one crane operator and one rigger<a class="headerlink" href="#worked-example-with-one-crane-operator-and-one-rigger" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">OverheadCrane</span><span class="p">,</span> <span class="n">Plant</span><span class="p">,</span> <span class="n">Product</span><span class="p">,</span> <span class="n">Sink</span><span class="p">,</span> <span class="n">Source</span><span class="p">,</span> <span class="n">Worker</span>
+
+<span class="n">plant</span> <span class="o">=</span> <span class="n">Plant</span><span class="p">(</span><span class="s2">"Hoist cell"</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
+<span class="n">dock</span> <span class="o">=</span> <span class="n">Source</span><span class="p">(</span><span class="s2">"Dock"</span><span class="p">,</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">arrivals</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">line</span> <span class="o">=</span> <span class="n">Sink</span><span class="p">(</span><span class="s2">"Line"</span><span class="p">,</span> <span class="p">(</span><span class="mi">24</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="n">operator</span> <span class="o">=</span> <span class="n">Worker</span><span class="p">(</span><span class="s2">"Sam"</span><span class="p">,</span> <span class="p">(</span><span class="mf">5.25</span><span class="p">,</span> <span class="mf">11.25</span><span class="p">),</span> <span class="n">skills</span><span class="o">=</span><span class="p">[</span><span class="s2">"crane_operator"</span><span class="p">])</span>
+<span class="n">rigger</span> <span class="o">=</span> <span class="n">Worker</span><span class="p">(</span><span class="s2">"Lee"</span><span class="p">,</span> <span class="p">(</span><span class="mf">5.25</span><span class="p">,</span> <span class="mf">11.25</span><span class="p">),</span> <span class="n">speed</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">skills</span><span class="o">=</span><span class="p">[</span><span class="s2">"rigging"</span><span class="p">])</span>
+<span class="n">bridge</span> <span class="o">=</span> <span class="n">OverheadCrane</span><span class="p">(</span>
+    <span class="s2">"Bridge"</span><span class="p">,</span> <span class="p">(</span><span class="mf">4.5</span><span class="p">,</span> <span class="mf">9.5</span><span class="p">),</span> <span class="n">speed</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">operating_mode</span><span class="o">=</span><span class="s2">"manual"</span><span class="p">,</span>
+    <span class="n">operator</span><span class="o">=</span><span class="n">operator</span><span class="p">,</span> <span class="n">loading_worker</span><span class="o">=</span><span class="n">rigger</span><span class="p">,</span> <span class="n">unloading_worker</span><span class="o">=</span><span class="n">rigger</span><span class="p">,</span>
+    <span class="n">load_time</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">unload_time</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">plant</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">dock</span><span class="p">,</span> <span class="n">line</span><span class="p">,</span> <span class="n">Product</span><span class="p">(</span><span class="s2">"Casting"</span><span class="p">,</span> <span class="p">[</span><span class="n">dock</span><span class="p">,</span> <span class="n">line</span><span class="p">]))</span>
+<span class="n">plant</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">dock</span><span class="p">,</span> <span class="n">line</span><span class="p">,</span> <span class="n">transporter</span><span class="o">=</span><span class="n">bridge</span><span class="p">)</span>
+<span class="n">run</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">event_log</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">run</span><span class="o">.</span><span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">completion_time</span> <span class="o">==</span> <span class="mi">13</span>
+</code></pre></div>
+
+<p>The lift takes two seconds to load. The hook travels 20 feet in four seconds. At discharge, Lee is called again and walks 20 feet in four seconds. Unloading takes three seconds. Sam remains reserved for all 13 seconds, of which nine count as active motion or handling. The operator follows the moving hook in the replay. The simulator does not model separate cab and pendant positions.</p>
+<h3 id="qualifications-and-timing">Qualifications and timing<a class="headerlink" href="#qualifications-and-timing" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A worker with the default <code>skills="all"</code> can perform any role. To enforce qualifications, give workers explicit skill lists. The default operator skills for cranes, rail vehicles and lifts are <code>crane_operator</code>, <code>rail_operator</code> and <code>lift_operator</code>. Crane handlers need <code>rigging</code>. Other handlers need <code>transport</code>.</li>
+<li>Forklifts, manual pallet jacks, electric pallet trucks and tuggers accept <code>forklift_operator</code>, <code>pallet_jack_operator</code>, <code>pallet_truck_operator</code> and <code>tugger_operator</code>, respectively. Existing workers with <code>transport</code> can also drive these vehicles. Hand carts use <code>transport</code>. To require a specific qualification, set <code>operator_skill</code> explicitly on the equipment.</li>
+<li>Use positive <code>load_time</code> and <code>unload_time</code> for the roles you assign. A single person can cover both handling stages. The full-trip operator and a separately assigned handler must be different people. The engine checks for circular dependencies between operators and handlers before running.</li>
+<li>A worker starts a task on shift and finishes it through any break. Each handling call includes travel to the stop. Waiting for a handler increases transport time. The carrier's <code>handling_time</code> counts the actual load and unload durations.</li>
+<li>Saved Python plant JSON from before operating modes retains automatic crane operation. When reviewing an older editable draft with an unspecified crane mode, select <code>automatic</code> to retain that behavior or assign an operator.</li>
+</ul>
+<h2 id="choose-a-carrier">Choose a carrier<a class="headerlink" href="#choose-a-carrier" title="Permanent link">&para;</a></h2>
+<p>A carrier moves between route locations. Connect it using <code>transporter=vehicle</code>. For driver-operated equipment use <code>worker=driver</code> on the connection or <code>operator=driver</code> on the vehicle. The driver walks to the vehicle, then stays assigned through pickup, travel and unloading. A single worker can serve several forklifts, one trip at a time. For a vehicle pool, supply the driver on the connection with <code>pool=fleet, worker=driver</code>.</p>
+<p>A trip can start only when both the driver and vehicle are available. The driver's shift schedule takes precedence over the plant schedule. Without either schedule, the driver can start at any time. A trip already underway finishes through unloading even if a break starts. Optional return-to-home travel requires the driver too. If the driver is busy or off shift at parking time, the vehicle stays where it is.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Driver</th>
+<th style="text-align: right;">Default ft/s</th>
+<th style="text-align: right;">Capacity</th>
+<th style="text-align: right;">Load / unload seconds per part</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Forklift</code></td>
+<td>Yes</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0 / 0</td>
+<td>Shared driver and vehicle reservation</td>
+</tr>
+<tr>
+<td><code>PalletJack</code></td>
+<td>Yes</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8 / 6</td>
+<td>Manual pallet transfers</td>
+</tr>
+<tr>
+<td><code>ElectricPalletTruck</code></td>
+<td>Yes</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4 / 3</td>
+<td>Battery and charger constraints</td>
+</tr>
+<tr>
+<td><code>HandCart</code></td>
+<td>Yes</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2 / 2</td>
+<td>Small batch collection</td>
+</tr>
+<tr>
+<td><code>TuggerTrain</code></td>
+<td>Yes</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5 / 5</td>
+<td>Shared origin, multiple destinations in first-request order</td>
+</tr>
+<tr>
+<td><code>AGV</code></td>
+<td>No</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0 / 0</td>
+<td>Guided transport with battery and traffic</td>
+</tr>
+<tr>
+<td><code>AMR</code></td>
+<td>No</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0 / 0</td>
+<td>Checks the other Manhattan turn when the first is occupied</td>
+</tr>
+<tr>
+<td><code>OverheadCrane</code></td>
+<td>Yes by default</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">15 / 15</td>
+<td>Sequential bridge and trolley motion above floor traffic</td>
+</tr>
+<tr>
+<td><code>RobotArm</code></td>
+<td>No</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1 / 1</td>
+<td>Gripper travels straight between stations within reach of the base</td>
+</tr>
+<tr>
+<td><code>RailGuidedVehicle</code></td>
+<td>Optional</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0 / 0</td>
+<td>Powered straight rail along the x or y axis</td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">TuggerTrain</span><span class="p">,</span> <span class="n">Worker</span>
+
+<span class="n">train</span> <span class="o">=</span> <span class="n">TuggerTrain</span><span class="p">(</span><span class="s2">"Train"</span><span class="p">,</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">capacity</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">dwell_time</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">driver</span> <span class="o">=</span> <span class="n">Worker</span><span class="p">(</span><span class="s2">"Sam"</span><span class="p">,</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">skills</span><span class="o">=</span><span class="p">[</span><span class="s2">"transport"</span><span class="p">])</span>
+<span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="p">(</span><span class="n">left_rack</span><span class="p">,</span> <span class="n">right_rack</span><span class="p">):</span>
+    <span class="n">plant</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">dock</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="n">transporter</span><span class="o">=</span><span class="n">train</span><span class="p">,</span> <span class="n">worker</span><span class="o">=</span><span class="n">driver</span><span class="p">)</span>
+</code></pre></div>
+
+<ul>
+<li>Set <code>capacity</code>, <code>speed</code>, <code>load_time</code> and <code>unload_time</code> to measured values. Capacity counts parts. <code>dwell_time</code> defaults to zero except for the tugger (20 seconds). Simultaneous requests can share a trip. An initially partial load waits the specified collection window. A vehicle collects for one destination unless it supports multiple stops. A tugger returns when the next pickup requires it.</li>
+<li>For fleet batching use a <code>ResourcePool</code> with matching class, capacity and dwell time. Mixed pools dispatch one request per trip. Parts must satisfy downstream reservation rules before joining a load.</li>
+<li>The AMR uses the plant path model. With <code>distance_method="manhattan"</code> it can choose between two equal-length paths before departure. If both are occupied it waits. It does not continuously replan. AGVs, AMRs and electric pallet trucks share the charging policy under <code>Operations</code>.</li>
+<li>The crane includes hoisting in handling time. The robot base is the center of its initial footprint and <code>reach</code> defaults to 10 ft. The rail passes through its initial center and defaults to <code>axis="x"</code>. Stops are checked at station centers. The arm and crane ignore floor traffic. These are 2D timing models without load weight, articulation or swept-volume collision checks.</li>
+<li>Inspect <code>run.transporter_metrics</code> for physical trips, handling time, loaded and empty travel, charging, traffic and reservation utilization. Each trip can contain several part movements. Handling is included in part transport time and excluded from vehicle travel time.</li>
+</ul>
+<h2 id="add-a-fixed-route-stage">Add a fixed route stage<a class="headerlink" href="#add-a-fixed-route-stage" title="Permanent link">&para;</a></h2>
+<p>Place fixed equipment <strong>in</strong> the product route. Use <code>direct=True</code> at adjacent interfaces or assign a carrier for the gap.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Defaults and behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ASRS</code></td>
+<td>Finite buffer with 24 slots. One shared shuttle takes 12 s to store and 10 s to retrieve. Set <code>store_time</code> and <code>retrieve_time</code> for measured cycles. Retrieval starts when downstream routing and reservations permit.</td>
+</tr>
+<tr>
+<td><code>Conveyor</code></td>
+<td>2 ft/s, accumulating, unlimited capacity. Transit time is length divided by speed. Length defaults to the longer footprint dimension.</td>
+</tr>
+<tr>
+<td><code>GravityRoller</code></td>
+<td>Accumulating rollers at an effective average 1.5 ft/s.</td>
+</tr>
+<tr>
+<td><code>Chute</code></td>
+<td>Single-place non-accumulating slide at an effective average 6 ft/s.</td>
+</tr>
+<tr>
+<td><code>VerticalLift</code></td>
+<td>One place, 12 ft rise and 3 ft/s. The empty platform returns before the next load.</td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">Conveyor</span><span class="p">,</span> <span class="n">FailureProfile</span>
+
+<span class="n">belt</span> <span class="o">=</span> <span class="n">Conveyor</span><span class="p">(</span><span class="s2">"Transfer"</span><span class="p">,</span> <span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">capacity</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                <span class="n">accumulating</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">failure_profile</span><span class="o">=</span><span class="n">FailureProfile</span><span class="p">(</span><span class="n">mtbf</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">mttr</span><span class="o">=</span><span class="mi">30</span><span class="p">))</span>
+</code></pre></div>
+
+<p>When a downstream buffer is full, an accumulating belt lets following loads advance to discharge within its capacity. A non-accumulating belt pauses following loads while the outlet waits for space. The model tracks transit and slots, without individual roller spacing. All moving loads share one failure clock and repair. Python accepts busy-time or calendar-time profiles and an optional registered repair worker. Enable <code>event_log=True</code> for repair, store, retrieve, load and unload events.</p>
+<h2 id="desktop-ai-and-extensions">Desktop, AI and extensions<a class="headerlink" href="#desktop-ai-and-extensions" title="Permanent link">&para;</a></h2>
+<p>In <strong>Create plant manually</strong>, select <strong>components</strong> and choose the equipment type. The table shows fields for the types present. Enter dimensions, reach, travel length, speed and times in the selected plant units. Omitted defaults use the physical values above. For conveyor failures enter both MTBF and MTTR in the selected time unit. The editor uses fixed busy-time intervals.</p>
+<p>Enter worker skills as comma-separated names. Choose the operating mode in <strong>components</strong> and reference workers by ID in the operator, loading worker and unloading worker columns. When an operator is already assigned on the equipment, use only the equipment ID in <strong>connections</strong>. Otherwise enter <code>train+driver</code> for a staffed carrier, <code>robot</code> for an autonomous one or <code>direct</code> for an adjacent transfer. Use component IDs. AI and MCP drafts accept the same types and fields. Review inferred values before approving the run.</p>
+<p>For a local <a href="addons.html">add-on</a>, ask the assistant to add three seconds per tote to loading for the feeder and test both loading and unloading. The <code>handling</code> hook receives total default seconds as <code>base</code>, part count as <code>count</code>, simulation time as <code>now</code> and a numeric <code>loading</code> flag. A suitable expression is <code>base + 3 * count if loading else base</code>.</p>
+<p>Python models can also specialize a carrier without modifying the engine.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">manufacturing_sim_s</span><span class="w"> </span><span class="kn">import</span> <span class="n">HandCart</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">LoadedCart</span><span class="p">(</span><span class="n">HandCart</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">travel_seconds</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">distance</span><span class="p">,</span> <span class="n">loaded</span><span class="p">):</span>
+        <span class="n">speed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">speed</span> <span class="o">*</span> <span class="p">(</span><span class="mf">0.75</span> <span class="k">if</span> <span class="n">loaded</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">distance</span> <span class="o">/</span> <span class="n">speed</span>
+</code></pre></div>
+
+<p>Use a subclass of a staffed carrier or an autonomous carrier to inherit the corresponding dispatch behavior. Custom subclasses stay in Python. Saved JSON accepts built-in equipment and project exports retain approved local rules.</p>
+<nav class="paging" aria-label="Previous and next pages">
+<a href="machines.html"><small>← Previous</small>Production machines</a>
+<a href="production-planning.html"><small>Next →</small>Production planning</a>
+</nav></article>
+<aside class="contents"><p>On this page</p>
+<nav aria-label="Page sections">
+<a href="#does-a-milk-run-improve-delivery">Does a milk run improve delivery?</a>
+
+<a href="#assign-an-operator-and-handlers">Assign an operator and handlers</a>
+
+<a href="#choose-a-carrier">Choose a carrier</a>
+
+<a href="#add-a-fixed-route-stage">Add a fixed route stage</a>
+
+<a href="#desktop-ai-and-extensions">Desktop, AI and extensions</a>
+</nav></aside>
+</div>
+
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/library_logo.png" width="132" height="88" alt="Manufacturing Simulator (Small)"></a><span>Open source · MIT license</span><a href="https://github.com/SHAFNehal/manufacturing_sim_s">GitHub <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a><a href="https://github.com/SHAFNehal/manufacturing_sim_s/issues">Report an issue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 19 19 5M6 5h13v13"/>
+</svg></a></div></footer>
+<dialog id="finder" aria-label="Search documentation">
+<form method="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+</svg><input type="search" placeholder="Search pages, classes and methods" aria-label="Search query" autofocus><button>Close</button></form>
+<div id="matches" aria-live="polite"></div>
+</dialog>
+</body></html>

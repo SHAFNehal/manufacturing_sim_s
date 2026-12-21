@@ -46,13 +46,13 @@
 <nav aria-label="Documentation">
 
 <p>Documentation</p>
-<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
+<a href="getting-started.html">Getting started</a><a href="tutorials/index.html">Layout tutorials</a><a href="tutorials/first-layout.html">Build an assembly line</a><a href="tutorials/layout-planning.html">Plan coordinates and clearance</a><a href="tutorials/routing-and-transport.html">Assign material handling</a><a href="tutorials/run-analyze-redesign.html">Compare redesigns</a><a href="tutorials/machine-tending.html">Compare machine tending</a><a href="machines.html">Production machines</a><a href="material-handling.html">Material handling</a><a href="production-planning.html">Production planning</a><a href="inventory.html">Inventory and warehousing</a><a href="advanced-features.html">Advanced features</a><a href="addons.html">Build custom add-ons</a><a href="assistant.html">Desktop and optional AI</a><a href="ai-projects.html">AI projects in Python</a>
 
 <p>Examples</p>
 <a href="examples.html">Example gallery</a><a href="operations-study.html">Operations study</a><a href="plant-drafts.html">Review a plant draft</a>
 
 <p>Course labs</p>
-<a href="labs.html">All 23 labs</a><a href="student-guide.html" aria-current="page">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
+<a href="labs.html">All 24 labs</a><a href="student-guide.html" aria-current="page">Student guide</a><a href="instructor-guide.html">Instructor guide</a>
 <p>Reference</p><a href="api-reference.html">API reference</a>
 
 </nav></details></aside>
@@ -95,7 +95,7 @@
 </tr>
 <tr>
 <td>Staffing</td>
-<td>Assigned operators stay busy throughout processing. Multiple assigned operators divide the base time equally. A forklift needs a driver. An AGV operates independently.</td>
+<td>A generic machine keeps its crew during processing and divides base time by crew size by default. <a href="tutorials/machine-tending.html">Machine tending</a> lets workers leave during automatic cycles. A forklift needs a driver. An AGV operates independently.</td>
 </tr>
 </tbody>
 </table>
@@ -115,7 +115,7 @@
 </tr>
 <tr>
 <td>Where did time go?</td>
-<td><code>result.machine_metrics</code> separates processing, waiting and blocking. Use <code>result.buffer_metrics</code> for time-weighted occupancy.</td>
+<td><code>result.machine_metrics</code> separates processing, waiting and blocking. Use <code>result.machine_phases</code> to check loading, tool changes and shared resource waits on configured stations. Use <code>result.buffer_metrics</code> for time-weighted occupancy.</td>
 </tr>
 <tr>
 <td>Who moved the material?</td>
@@ -190,13 +190,17 @@
 <td>Compare matched lead times and record the search budget, verification runs and feasibility of the target.</td>
 </tr>
 <tr>
+<td><a href="production-planning.html">24 · Assembly orders</a></td>
+<td>Reconcile each SKU and compare unit fill with on-time, in-full delivery.</td>
+</tr>
+<tr>
 <td><a href="labs.html#custom-rules-and-add-ons">21–23 · Custom rules and add-ons</a></td>
 <td>Measure wear and cleaning delays. Show how you tested and approved a copied rule in the second project.</td>
 </tr>
 </tbody>
 </table>
 <nav class="paging" aria-label="Previous and next pages">
-<a href="labs.html"><small>← Previous</small>All 23 labs</a>
+<a href="labs.html"><small>← Previous</small>All 24 labs</a>
 <a href="instructor-guide.html"><small>Next →</small>Instructor guide</a>
 </nav></article>
 <aside class="contents"><p>On this page</p>
