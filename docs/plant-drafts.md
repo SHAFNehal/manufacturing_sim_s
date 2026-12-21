@@ -52,19 +52,21 @@ Approval applies to the current revision. Editing a field or reopening with `Pla
 
 ## Draft format
 
+For [equipment staffing](material-handling.md#assign-an-operator-and-handlers), supply Worker IDs in `operator`, `loading_worker` or `unloading_worker`. Worker `skills` accepts comma-separated names. New cranes default to `manual`. When the operator is assigned on a carrier, use its ID alone on the connection.
+
 Use `from manufacturing_sim_s.ai import PlantDraft, draft_schema`. Call `draft_schema()` for the JSON Schema. Unknown fields are rejected. Omit missing measurements or clear a field with `draft.update(path, None)`.
 
-- Set `draft_version` to 1. The plant needs a name, width and height.
+- Use `draft_version` 2 for [production planning](production-planning.md). Version 1 remains readable. The plant needs a name, width and height.
 - Use `ft` or `m` for length and `s` or `min` for time. Speeds use the selected length per time unit. Explicit measurements convert to feet and seconds. Omitted settings retain simulator defaults, including six feet of clearance, Manhattan distance and the standard mobile resource sizes.
 - Key components by stable IDs such as `mill`. Optional display names can change without rewriting routes. Component positions are lower-left coordinates.
-- Drafts support sources, machines, buffers, sinks, workers and AGVs with constant times. Each product maps to an ordered list of IDs from a source to a sink. Connections use keys such as `input>mill` and values naming a worker or AGV, or `direct` for a zero-time handoff.
+- Drafts support sources, [production machine profiles](machines.md), combiners, separators, conveyors, buffers, sinks, workers, [carriers and fixed handling equipment](material-handling.md) and mobile resource pools. Routes begin at a source, combiner or named-output separator and end at a combiner, named-output separator or sink. Connections use keys such as `input>mill` and values naming a worker, autonomous carrier, vehicle+driver pair or pool, or `direct` for a zero-time handoff.
 - Track evidence by field path in `provenance` or pass `source=` to `update`. Supported values are `observed`, `inferred`, `default`, `supplied` and `confirmed`.
 - Optional `plant.daily_hours` sets the daily machine window in hours. `plant.conwip_limit` caps released work in progress. A machine can specify `queue_discipline`, including FIFO, LIFO, SPT, EDD or PRIORITY.
 - For advanced equipment, distributions and branching routes, continue using the existing Python plant API.
 
 ## Processing-time extensions
 
-Use `draft.update("components.mill.tool_wear_rate", 0.01)` or pass `processing_rule=ToolWear(0.01)` to a Python machine. Import `ToolWear` from `manufacturing_sim_s.extensions`. Configurations containing this rule or a plant shift calendar use schema version 3. Ordinary configurations continue to use version 2.
+Use `draft.update("components.mill.tool_wear_rate", 0.01)` or pass `processing_rule=ToolWear(0.01)` to a Python machine. Import `ToolWear` from `manufacturing_sim_s.extensions`. Production plans, combiners, conveyors and pools use schema 4. Other configurations containing this rule or a plant shift calendar use schema version 3. Ordinary configurations continue to use version 2.
 
 For a trusted custom Python rule, implement `processing_time(self, cycle)` on a copyable object. The engine creates one copy per machine slot per run. The immutable cycle describes the machine, product, slot, number of completed cycles, sampled base time and simulation clock. Return finite nonnegative seconds before collaborative worker adjustment. A batch counts as one cycle.
 

@@ -24,6 +24,7 @@ If a worker must perform the cleaning, specify that requirement when you design 
 
 | Hook | Return value |
 | --- | --- |
+| handling | Total pickup or drop-off seconds for a [carrier](material-handling.md) at this stop |
 | processing | Seconds for the slot before worker adjustment |
 | maintenance | Service seconds after a completed slot cycle, optionally reserving a worker |
 | queue | Numeric rank with the lowest value served first |

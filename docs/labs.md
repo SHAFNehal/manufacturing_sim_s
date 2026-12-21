@@ -1,10 +1,10 @@
 ---
-description: Choose from 23 hands-on manufacturing simulation labs, from a first production line to inventory, optimization and custom equipment rules.
+description: Choose from 24 hands-on manufacturing simulation labs, from a first production line to inventory, optimization and custom equipment rules.
 ---
 
 # Course labs
 
-Choose a topic or start with Lab 01. Each of the 23 Jupyter notebooks includes a working model and an experiment.
+Choose a topic or start with Lab 01. Each of the 24 Jupyter notebooks includes a working model and an experiment.
 
 [Notebook setup](student-guide.md#before-you-start)
 [What to submit](student-guide.md#what-to-submit)
@@ -30,7 +30,7 @@ Choose a topic or start with Lab 01. Each of the 23 Jupyter notebooks includes a
 
 ## Advanced simulation
 
-- [**10** Industrial operations *Test a WIP limit during failures and shift breaks.*](labs/student/Lab_10_Industrial_Operations.ipynb)
+- [**10** Industrial operations *Test work limits, shift breaks and CNC tending.*](labs/student/Lab_10_Industrial_Operations.ipynb)
 - [**11** Fleet optimization *Compare dispatch rules by lead time.*](labs/student/Lab_11_Spatial_Routing_and_Optimization.ipynb)
 - [**12** Policy control *Compare shortest-queue and fixed routing.*](labs/student/Lab_12_ML_and_RL_Control.ipynb)
 
@@ -39,6 +39,8 @@ Choose a topic or start with Lab 01. Each of the 23 Jupyter notebooks includes a
 - [**13** Orders and batches *Meet rush deadlines and avoid partial batches.*](labs/student/Lab_13_Orders_and_Batches.ipynb)
 - [**14** Traffic and charging *Measure the value of a second charging plug.*](labs/student/Lab_14_Traffic_and_Charging.ipynb)
 - [**15** Economics and OEE *Compare costs and OEE across five paired runs.*](labs/student/Lab_15_Economics_and_Assessment.ipynb)
+
+- [**24** Assembly orders *Trace a delivery shortfall through a two-level bill of materials.*](labs/student/Lab_24_Assembly_Orders.ipynb)
 
 ## Guided modeling
 

@@ -53,6 +53,10 @@ plant.connect(receiving, cutting, transporter=agv)
 
 Do not assign a Worker to an AGV connection. A Forklift always requires a Worker. A manually transporting Worker must have the `"transport"` skill.
 
+### Try a multi-stop delivery
+
+Run the [two-cell example](../examples/material_handling.py) and open the comparison. Pause at 180 seconds. Count the deliveries from each test cell and compare feeder distance in the two transporter CSV files. Change the tugger capacity to two, rerun and explain how the order of visits affects deliveries. The [equipment guide](../material-handling.md) covers capacity, loading times, storage racks and shared belt failures.
+
 ### Interpret vehicle delays
 
 AGVs and forklifts reserve intersecting paths by default. AGVs also top up their batteries when a trip would reduce the projected reserve below 10%. These rules apply to older layouts too. In `result.transporter_metrics`, compare `traffic_wait`, `charge_wait` and `charging_time` separately from `travel_time`. [Lab 14](../student-guide.md#operations-labs) tests a second charging plug while holding vehicle speeds fixed.
@@ -75,7 +79,7 @@ cutting = Machine(
 plant.add(operator, cutting)
 ```
 
-The operator is occupied for the full operation. If the same Worker also handles material, machine work and transport compete for that person.
+In this example the operator stays for the full cycle. For automatic cutting, assign load and unload times and set `unattended=True` in [MachineCycle](machine-tending.md). If the same Worker also handles material, machine work and transport compete for that person.
 
 ## Add products with different processing times
 

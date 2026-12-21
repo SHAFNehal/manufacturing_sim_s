@@ -48,9 +48,11 @@ Products are inferred for a Source when their routes begin there. Assign `Source
 
 Set `distance_method="euclidean"` for straight-line travel or `distance_method="astar"` for obstacle-avoiding A* routing around stationary footprints (Manhattan remains the default). Use `plant.add_aisle(...)` to register explicit travel corridors and waypoints.
 
-Group multiple vehicles or workers into a `ResourcePool(name, resources, dispatch_rule="nearest_idle" | "round_robin" | "least_utilized" | Policy)` and attach it to a connection via `plant.connect(origin, dest, pool=fleet)`. Multi-load AGVs support `capacity > 1` with `dwell_time`, and mobile resources can return to idle zones via `home_position` and `return_to_home_after`.
+Group multiple vehicles or workers into a `ResourcePool(name, resources, dispatch_rule="nearest_idle" | "round_robin" | "least_utilized" | Policy)` and attach it to a connection via `plant.connect(origin, dest, pool=fleet)`. [Carriers](material-handling.md) support `capacity > 1` with `dwell_time`, and mobile resources can return to idle zones via `home_position` and `return_to_home_after`.
 
 ## Industrial DES operations
+
+See [production machines](machines.md) for equipment profiles, loading, shared fixtures, shifts and repair crews.
 
 - **Breakdowns**: Attach a `FailureProfile(mtbf=..., mttr=..., mode="busy_time" | "calendar_time", repair_worker=...)` to any `Machine`.
 - **Sequence-dependent changeovers**: Pass `setup_times={("Product A", "Product B"): 120.0}` and an optional `setup_worker` to `Machine`.

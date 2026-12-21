@@ -13,24 +13,24 @@
       "maximum": 73.71428571428571
     },
     "average_lead_time_seconds": {
-      "minimum": 692.8592148730312,
-      "maximum": 692.8592148730312
+      "minimum": 718.5402742171455,
+      "maximum": 718.5402742171455
     },
     "average_waiting_time_seconds": {
-      "minimum": 601.7685430402481,
-      "maximum": 601.7685430402481
+      "minimum": 627.3845748216538,
+      "maximum": 627.3845748216538
     },
     "total_material_travel_feet": {
       "minimum": 2107.0,
       "maximum": 2107.0
     },
     "average_wip": {
-      "minimum": 10.245892453942908,
-      "maximum": 10.245892453942908
+      "minimum": 10.478083550506733,
+      "maximum": 10.478083550506733
     },
     "maximum_wip": {
-      "minimum": 17.0,
-      "maximum": 17.0
+      "minimum": 18.0,
+      "maximum": 18.0
     }
   },
   "likely_bottleneck": "CNC Cell",
@@ -44,10 +44,10 @@
     },
     {
       "machine": "Finishing",
-      "utilization_signal": 0.8914393870626293,
+      "utilization_signal": 0.8852993138222797,
       "queue_signal": 0.0,
       "wait_signal": 0.0,
-      "score": 0.2971464623542098
+      "score": 0.2950997712740932
     }
   ],
   "bottleneck_interpretation": "Breakdowns and changeovers cut effective CNC capacity and inflate queues; CONWIP caps WIP and shortens lead time while protecting downstream flow.",

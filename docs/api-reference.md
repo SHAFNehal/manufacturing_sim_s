@@ -2,9 +2,327 @@
 
 For the optional `manufacturing_sim_s.ai` package, see [AI projects in Python](ai-projects.md), [draft fields](plant-drafts.md#draft-format) and [extension rules](addons.md).
 
+See [production machines](machines.md) for equipment profiles and rates per minute.
+
+See [production planning](production-planning.md) for release schedules, inventory and assemblies.
+
 See the [operations study](operations-study.md) for complete examples, fleet defaults, cost assumptions and assessment formulas.
 
 All names below are importable directly from `manufacturing_sim_s`. Times are seconds, distances are feet, and speeds are feet per second.
+
+## `ProductionPlan`
+
+```python
+ProductionPlan(orders: 'list' = <factory>, bom: 'dict' = <factory>, inventory: 'list' = <factory>, calendars: 'list' = <factory>, triggers: 'list' = <factory>, injections: 'list' = <factory>, receipts: 'list' = <factory>, schedules: 'dict' = <factory>, suppliers: 'list' = <factory>, stock_actions: 'list' = <factory>, transfers: 'list' = <factory>, inventory_policy: 'list' = <factory>) -> None
+```
+
+Configure orders, stock, source schedules, calendars and events together.
+
+**Example**
+
+```python
+plan = ProductionPlan.from_csv("factory_data")
+```
+
+### `ProductionPlan.check_project_limits(self, duration)`
+
+*Method.* Bound generated work before a desktop or assistant job can start.
+
+**Example**
+
+```python
+plan.check_project_limits(3600)
+```
+
+### `ProductionPlan.from_csv(folder)`
+
+*Method.* Read the UTF-8 production tables in a local folder.
+
+**Example**
+
+```python
+plan = ProductionPlan.from_csv("factory_data")
+```
+
+### `ProductionPlan.from_records(records)`
+
+*Method.* Build a validated plan from a mapping of table names to lists of records.
+
+**Example**
+
+```python
+plan = ProductionPlan.from_records({"orders": []})
+```
+
+### `ProductionPlan.inject(self, time, product, quantity=1, **kwargs)`
+
+*Method.* Schedule external demand before simulation. Optional fields include lot, attributes and priority.
+
+**Example**
+
+```python
+plan.inject(120, "Tube", 3)
+```
+
+### `ProductionPlan.policy`
+
+*Property.* Effective warehouse policy including defaults.
+
+**Example**
+
+```python
+value = plan.policy
+```
+
+### `ProductionPlan.to_csv(self, folder)`
+
+*Method.* Write every planning table including headers for empty templates.
+
+**Example**
+
+```python
+plan.to_csv("factory_data")
+```
+
+### `ProductionPlan.to_dict(self)`
+
+*Method.* Return nested configuration data for a saved model.
+
+**Example**
+
+```python
+value = plan.to_dict()
+```
+
+### `ProductionPlan.to_records(self)`
+
+*Method.* Return editable row dictionaries grouped by table name.
+
+**Example**
+
+```python
+value = plan.to_records()
+```
+
+### `ProductionPlan.validate(self, plant)`
+
+*Method.* Check stock references, release conflicts and assembly routes against a plant.
+
+**Example**
+
+```python
+plan.validate(plant)
+```
+
+## `ProductionOrder`
+
+```python
+ProductionOrder(name: 'str', product: 'str', quantity: 'int', due: 'float', release: 'float' = 0, priority: 'int' = 0, customer: 'str' = '', reference: 'str' = '', lot_size: 'int' = 1) -> None
+```
+
+Request a finished product. Larger priorities release first among eligible orders.
+
+**Example**
+
+```python
+order = ProductionOrder("Rush", "Kit", 20, due=3600, priority=2)
+```
+
+## `StockItem`
+
+```python
+StockItem(sku: 'str', location: 'str', initial: 'int' = 0, reorder_point: 'int' = 0, safety_stock: 'int' = 0, lot_size: 'int' = 0, lead_time: 'float' = 0, unit_cost: 'float' = 0, lead_time_max: 'float' = 0, rotation: 'str' = 'fifo', expires: 'float' = 0, shelf_life: 'float' = 0, supplier: 'str' = '', storage: 'str' = '', picker: 'str' = '', pick_time: 'float' = 0) -> None
+```
+
+One account per SKU and location. The first location supplies production. A positive lot size enables replenishment.
+
+**Example**
+
+```python
+item = StockItem("Bearing", "Stores", initial=20)
+```
+
+## `Inventory`
+
+```python
+Inventory(iterable=(), /)
+```
+
+Stock accounts keyed by SKU and location. The first location supplies production.
+
+**Example**
+
+```python
+stock = Inventory([StockItem("Bearing", "Stores", 20)])
+```
+
+## `BillOfMaterials`
+
+```python
+BillOfMaterials
+```
+
+Parent SKU to component quantities.
+
+**Example**
+
+```python
+bom = BillOfMaterials({"Kit": {"Bearing": 2}})
+```
+
+## `Arrival`
+
+```python
+Arrival(time: 'float', product: 'str', quantity: 'int' = 1, lot: 'str' = '', priority: 'int' = 0, attributes: 'dict' = <factory>) -> None
+```
+
+Demand for a named product at an absolute time in seconds.
+
+**Example**
+
+```python
+batch = Arrival(0, "Tube", 20)
+```
+
+## `ArrivalSchedule`
+
+```python
+ArrivalSchedule(rows: 'list[Arrival]', repeat: 'float' = 0, delay: 'float' = 0, max_events: 'int' = 0, max_units: 'int' = 0) -> None
+```
+
+Timed batches in input order. Zero repeat runs the table once.
+
+**Example**
+
+```python
+schedule = ArrivalSchedule([Arrival(0, "Tube", 20)], repeat=600)
+```
+
+## `RateSchedule`
+
+```python
+RateSchedule(rows: 'list[Arrival]', repeat: 'float' = 0, delay: 'float' = 0, max_events: 'int' = 0, max_units: 'int' = 0) -> None
+```
+
+Piecewise Poisson arrival intensity.
+
+**Example**
+
+```python
+schedule = RateSchedule([RateWindow(0, 7200, 45, "Tube")])
+```
+
+## `RateWindow`
+
+```python
+RateWindow(start: 'float', end: 'float', rate_per_hour: 'float', product: 'str' = '', quantity: 'int' = 1) -> None
+```
+
+Poisson batch intensity per hour between start and end.
+
+**Example**
+
+```python
+window = RateWindow(0, 7200, 45, "Tube")
+```
+
+## `Calendar`
+
+```python
+Calendar(source: 'str', start: 'float', end: 'float') -> None
+```
+
+Source admission window from start inclusive to end exclusive.
+
+**Example**
+
+```python
+window = Calendar("Receiving", 300, 3600)
+```
+
+## `Trigger`
+
+```python
+Trigger(event: 'str', target: 'str', product: 'str', quantity: 'int' = 1, threshold: 'int' = 0, max_events: 'int' = 1) -> None
+```
+
+Generate bounded demand after a machine completion, inventory threshold crossing or order fulfillment.
+
+**Example**
+
+```python
+trigger = Trigger("machine", "Press", "Tray", max_events=8)
+```
+
+## `Receipt`
+
+```python
+Receipt(time: 'float', sku: 'str', quantity: 'int', lot: 'str' = '', location: 'str' = '', expires: 'float' = 0, supply: 'str' = 'independent', supplier: 'str' = '', promised: 'float' = 0) -> None
+```
+
+Add a dated external delivery to a stock account.
+
+**Example**
+
+```python
+delivery = Receipt(600, "Bearing", 12)
+```
+
+## `Supplier`
+
+```python
+Supplier(name: 'str', reliability: 'float' = 1, delay: 'float' = 0, fill_rate: 'float' = 1) -> None
+```
+
+Set on-time probability, late delay and the fraction supplied per automatic purchase.
+
+**Example**
+
+```python
+vendor = Supplier("Foundry", reliability=0.9, delay=600)
+```
+
+## `StockAction`
+
+```python
+StockAction(time: 'float', action: 'str', sku: 'str' = '', location: 'str' = '', quantity: 'int' = 0, lot: 'str' = '', order: 'str' = '') -> None
+```
+
+Schedule a count, quarantine, clear, discard or order cancellation.
+
+**Example**
+
+```python
+check = StockAction(60, "count", "Bearing", "Stores", 8)
+```
+
+## `Transfer`
+
+```python
+Transfer(time: 'float', sku: 'str', source: 'str', destination: 'str', quantity: 'int', lot: 'str' = '') -> None
+```
+
+Move free stock between connected storage locations using the assigned transport.
+
+**Example**
+
+```python
+move = Transfer(10, "Bearing", "Stores", "Line", 2)
+```
+
+## `InventoryPolicy`
+
+```python
+InventoryPolicy(dispatch: 'str' = 'ready', rejected_kit: 'str' = 'hold') -> None
+```
+
+Choose ready or fifo dispatch and how to handle rejected kit siblings.
+
+**Example**
+
+```python
+policy = InventoryPolicy(dispatch="ready", rejected_kit="return")
+```
 
 ## `Costs`
 
@@ -40,7 +358,7 @@ target = Target("units_produced", ">=", 14, points=6)
 export_comparison(scenarios, path='outputs/animations/comparison.html', *, metrics=None, costs=None)
 ```
 
-Compare runs or replication groups. Replays use the first run of each group.
+Compare run, planning or economic metrics. Replays use the first run of each group.
 
 **Example**
 
@@ -155,10 +473,10 @@ inspection = Inspection(defect=0.06, detection=0.95)
 ## `AGV`
 
 ```python
-AGV(name: 'str', position: 'tuple[float, float]', width: 'float' = 3.0, depth: 'float' = 5.0, speed: 'float' = 6.0, home_position: 'tuple[float, float] | None' = None, return_to_home_after: 'float | None' = None, capacity: 'int' = 1, dwell_time: 'float' = 0.0) -> None
+AGV(name: 'str', position: 'tuple[float, float]', width: 'float' = 3, depth: 'float' = 5, speed: 'float' = 6, home_position: 'tuple[float, float] | None' = None, return_to_home_after: 'float | None' = None, capacity: 'int' = 1, dwell_time: 'float' = 0.0, *, operating_mode: 'str' = 'automatic', operator: 'Worker | None' = None, loading_worker: 'Worker | None' = None, unloading_worker: 'Worker | None' = None, operator_skill: 'str | None' = None, load_time: 'float' = 0, unload_time: 'float' = 0) -> None
 ```
 
-An autonomous guided vehicle; no Worker is required.
+Autonomous guided vehicle.
 
 **Example**
 
@@ -174,6 +492,624 @@ agv = AGV("AGV 1", position=(5, 5), speed=6.0)
 
 ```python
 value = aGV.center
+```
+
+### `AGV.path(self, plant, start, end, blocked)`
+
+*Method.* Return waypoints and feet. blocked(path) checks current traffic.
+
+**Example**
+
+```python
+points, feet = aGV.path(plant, (2, 2), (6, 2), lambda path: False)
+```
+
+### `AGV.travel_seconds(self, distance, loaded)`
+
+*Method.* Override for application-specific motion.
+
+**Example**
+
+```python
+seconds = aGV.travel_seconds(20, loaded=True)
+```
+
+### `AGV.validate_stop(self, point)`
+
+*Method.* Check a pickup or drop-off center against this carrier's workspace.
+
+**Example**
+
+```python
+aGV.validate_stop(aGV.center)
+```
+
+## `AMR`
+
+```python
+AMR(name: 'str', position: 'tuple[float, float]', width: 'float' = 3, depth: 'float' = 5, speed: 'float' = 6, home_position: 'tuple[float, float] | None' = None, return_to_home_after: 'float | None' = None, capacity: 'int' = 1, dwell_time: 'float' = 0.0, *, operating_mode: 'str' = 'automatic', operator: 'Worker | None' = None, loading_worker: 'Worker | None' = None, unloading_worker: 'Worker | None' = None, operator_skill: 'str | None' = None, load_time: 'float' = 0, unload_time: 'float' = 0) -> None
+```
+
+Choose the free Manhattan elbow when the default turn is occupied.
+
+**Example**
+
+```python
+amr = AMR("Outbound", (5, 5), speed=5)
+```
+
+### `AMR.center`
+
+*Property.* Return the center point of the component footprint in feet.
+
+**Example**
+
+```python
+value = aMR.center
+```
+
+### `AMR.path(self, plant, start, end, blocked)`
+
+*Method.* Return waypoints and feet. blocked(path) checks current traffic.
+
+**Example**
+
+```python
+points, feet = aMR.path(plant, (2, 2), (6, 2), lambda path: False)
+```
+
+### `AMR.travel_seconds(self, distance, loaded)`
+
+*Method.* Override for application-specific motion.
+
+**Example**
+
+```python
+seconds = aMR.travel_seconds(20, loaded=True)
+```
+
+### `AMR.validate_stop(self, point)`
+
+*Method.* Check a pickup or drop-off center against this carrier's workspace.
+
+**Example**
+
+```python
+aMR.validate_stop(aMR.center)
+```
+
+## `ASRS`
+
+```python
+ASRS(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', capacity: int = 24, store_time: float = 12, retrieve_time: float = 10) -> None
+```
+
+Finite automated store with one shared putaway/retrieval shuttle.
+
+**Example**
+
+```python
+rack = ASRS("Rack", (20, 10), 8, 8, capacity=12)
+```
+
+### `ASRS.center`
+
+*Property.* Return the center point of the component footprint in feet.
+
+**Example**
+
+```python
+value = aSRS.center
+```
+
+## `Chute`
+
+```python
+Chute(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', speed: float = 6, length: 'float | None' = None, capacity: int = 1, accumulating: bool = False, failure_profile: 'FailureProfile | None' = None) -> None
+```
+
+Single-file gravity slide at an effective average speed.
+
+**Example**
+
+```python
+slide = Chute("Slide", (20, 10), 12, 4)
+```
+
+### `Chute.center`
+
+*Property.* Return the center point of the component footprint in feet.
+
+**Example**
+
+```python
+value = chute.center
+```
+
+### `Chute.effective_length`
+
+*Property.* Belt length in feet (defaults to ``max(width, depth)``).
+
+**Example**
+
+```python
+value = chute.effective_length
+```
+
+### `Chute.transit_time`
+
+*Property.* Unimpeded transit time across the belt in seconds.
+
+**Example**
+
+```python
+value = chute.transit_time
+```
+
+## `GravityRoller`
+
+```python
+GravityRoller(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', speed: float = 1.5, length: 'float | None' = None, capacity: 'int | None' = None, accumulating: 'bool' = True, failure_profile: 'FailureProfile | None' = None) -> None
+```
+
+Gravity rollers at an effective average speed.
+
+**Example**
+
+```python
+rollers = GravityRoller("Rollers", (20, 10), 12, 4, capacity=4)
+```
+
+### `GravityRoller.center`
+
+*Property.* Return the center point of the component footprint in feet.
+
+**Example**
+
+```python
+value = gravityRoller.center
+```
+
+### `GravityRoller.effective_length`
+
+*Property.* Belt length in feet (defaults to ``max(width, depth)``).
+
+**Example**
+
+```python
+value = gravityRoller.effective_length
+```
+
+### `GravityRoller.transit_time`
+
+*Property.* Unimpeded transit time across the belt in seconds.
+
+**Example**
+
+```python
+value = gravityRoller.transit_time
+```
+
+## `VerticalLift`
+
+```python
+VerticalLift(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', speed: float = 3, length: float = 12, capacity: int = 1, accumulating: 'bool' = True, failure_profile: 'FailureProfile | None' = None, *, operating_mode: 'str' = 'automatic', operator: 'Worker | None' = None, loading_worker: 'Worker | None' = None, unloading_worker: 'Worker | None' = None, operator_skill: 'str | None' = None, load_time: float = 0, unload_time: float = 0) -> None
+```
+
+Single platform. Length is the vertical rise. Return empty before the next load.
+
+**Example**
+
+```python
+lift = VerticalLift("Lift", (20, 10), 6, 6, length=15)
+```
+
+### `VerticalLift.center`
+
+*Property.* Return the center point of the component footprint in feet.
+
+**Example**
+
+```python
+value = verticalLift.center
+```
+
+### `VerticalLift.effective_length`
+
+*Property.* Belt length in feet (defaults to ``max(width, depth)``).
+
+**Example**
+
+```python
+value = verticalLift.effective_length
+```
+
+### `VerticalLift.transit_time`
+
+*Property.* Unimpeded transit time across the belt in seconds.
+
+**Example**
+
+```python
+value = verticalLift.transit_time
+```
+
+## `ElectricPalletTruck`
+
+```python
+ElectricPalletTruck(name: 'str', position: 'tuple[float, float]', width: float = 2.5, depth: float = 5, speed: float = 5, home_position: 'tuple[float, float] | None' = None, return_to_home_after: 'float | None' = None, capacity: 'int' = 1, dwell_time: 'float' = 0.0, load_time: float = 4, unload_time: float = 3, *, operating_mode: 'str' = 'manual', operator: 'Worker | None' = None, loading_worker: 'Worker | None' = None, unloading_worker: 'Worker | None' = None, operator_skill: 'str | None' = None) -> None
+```
+
+Battery-powered pallet truck with an operator.
+
+**Example**
+
+```python
+truck = ElectricPalletTruck("Truck", (5, 5))
+```
+
+### `ElectricPalletTruck.center`
+
+*Property.* Return the center point of the component footprint in feet.
+
+**Example**
+
+```python
+value = electricPalletTruck.center
+```
+
+### `ElectricPalletTruck.path(self, plant, start, end, blocked)`
+
+*Method.* Return waypoints and feet. blocked(path) checks current traffic.
+
+**Example**
+
+```python
+points, feet = electricPalletTruck.path(plant, (2, 2), (6, 2), lambda path: False)
+```
+
+### `ElectricPalletTruck.travel_seconds(self, distance, loaded)`
+
+*Method.* Override for application-specific motion.
+
+**Example**
+
+```python
+seconds = electricPalletTruck.travel_seconds(20, loaded=True)
+```
+
+### `ElectricPalletTruck.validate_stop(self, point)`
+
+*Method.* Check a pickup or drop-off center against this carrier's workspace.
+
+**Example**
+
+```python
+electricPalletTruck.validate_stop(electricPalletTruck.center)
+```
+
+## `HandCart`
+
+```python
+HandCart(name: 'str', position: 'tuple[float, float]', width: float = 2, depth: float = 3, speed: float = 3, home_position: 'tuple[float, float] | None' = None, return_to_home_after: 'float | None' = None, capacity: int = 4, dwell_time: 'float' = 0.0, load_time: float = 2, unload_time: float = 2, *, operating_mode: 'str' = 'manual', operator: 'Worker | None' = None, loading_worker: 'Worker | None' = None, unloading_worker: 'Worker | None' = None, operator_skill: 'str | None' = None) -> None
+```
+
+Small operator-pushed cart.
+
+**Example**
+
+```python
+cart = HandCart("Cart", (5, 5), capacity=3)
+```
+
+### `HandCart.center`
+
+*Property.* Return the center point of the component footprint in feet.
+
+**Example**
+
+```python
+value = handCart.center
+```
+
+### `HandCart.path(self, plant, start, end, blocked)`
+
+*Method.* Return waypoints and feet. blocked(path) checks current traffic.
+
+**Example**
+
+```python
+points, feet = handCart.path(plant, (2, 2), (6, 2), lambda path: False)
+```
+
+### `HandCart.travel_seconds(self, distance, loaded)`
+
+*Method.* Override for application-specific motion.
+
+**Example**
+
+```python
+seconds = handCart.travel_seconds(20, loaded=True)
+```
+
+### `HandCart.validate_stop(self, point)`
+
+*Method.* Check a pickup or drop-off center against this carrier's workspace.
+
+**Example**
+
+```python
+handCart.validate_stop(handCart.center)
+```
+
+## `OverheadCrane`
+
+```python
+OverheadCrane(name: 'str', position: 'tuple[float, float]', width: 'float' = 3, depth: 'float' = 5, speed: float = 3, home_position: 'tuple[float, float] | None' = None, return_to_home_after: 'float | None' = None, capacity: 'int' = 1, dwell_time: 'float' = 0.0, load_time: float = 15, unload_time: float = 15, *, operating_mode: str = 'manual', operator: 'Worker | None' = None, loading_worker: 'Worker | None' = None, unloading_worker: 'Worker | None' = None, operator_skill: 'str | None' = None) -> None
+```
+
+Bridge and trolley move sequentially. Include hoisting in handling times.
+
+**Example**
+
+```python
+crane = OverheadCrane("Bridge", (5, 5), operator=Worker("Sam", (3, 3)))
+```
+
+### `OverheadCrane.center`
+
+*Property.* Return the center point of the component footprint in feet.
+
+**Example**
+
+```python
+value = overheadCrane.center
+```
+
+### `OverheadCrane.path(self, plant, start, end, blocked)`
+
+*Method.* Return waypoints and feet. blocked(path) checks current traffic.
+
+**Example**
+
+```python
+points, feet = overheadCrane.path(plant, (2, 2), (6, 2), lambda path: False)
+```
+
+### `OverheadCrane.travel_seconds(self, distance, loaded)`
+
+*Method.* Override for application-specific motion.
+
+**Example**
+
+```python
+seconds = overheadCrane.travel_seconds(20, loaded=True)
+```
+
+### `OverheadCrane.validate_stop(self, point)`
+
+*Method.* Check a pickup or drop-off center against this carrier's workspace.
+
+**Example**
+
+```python
+overheadCrane.validate_stop(overheadCrane.center)
+```
+
+## `PalletJack`
+
+```python
+PalletJack(name: 'str', position: 'tuple[float, float]', width: float = 2.5, depth: float = 5, speed: float = 3, home_position: 'tuple[float, float] | None' = None, return_to_home_after: 'float | None' = None, capacity: 'int' = 1, dwell_time: 'float' = 0.0, load_time: float = 8, unload_time: float = 6, *, operating_mode: 'str' = 'manual', operator: 'Worker | None' = None, loading_worker: 'Worker | None' = None, unloading_worker: 'Worker | None' = None, operator_skill: 'str | None' = None) -> None
+```
+
+Walk-behind manual jack.
+
+**Example**
+
+```python
+jack = PalletJack("Jack", (5, 5))
+```
+
+### `PalletJack.center`
+
+*Property.* Return the center point of the component footprint in feet.
+
+**Example**
+
+```python
+value = palletJack.center
+```
+
+### `PalletJack.path(self, plant, start, end, blocked)`
+
+*Method.* Return waypoints and feet. blocked(path) checks current traffic.
+
+**Example**
+
+```python
+points, feet = palletJack.path(plant, (2, 2), (6, 2), lambda path: False)
+```
+
+### `PalletJack.travel_seconds(self, distance, loaded)`
+
+*Method.* Override for application-specific motion.
+
+**Example**
+
+```python
+seconds = palletJack.travel_seconds(20, loaded=True)
+```
+
+### `PalletJack.validate_stop(self, point)`
+
+*Method.* Check a pickup or drop-off center against this carrier's workspace.
+
+**Example**
+
+```python
+palletJack.validate_stop(palletJack.center)
+```
+
+## `RailGuidedVehicle`
+
+```python
+RailGuidedVehicle(name: 'str', position: 'tuple[float, float]', width: 'float' = 3, depth: 'float' = 5, speed: 'float' = 6, home_position: 'tuple[float, float] | None' = None, return_to_home_after: 'float | None' = None, capacity: 'int' = 1, dwell_time: 'float' = 0.0, axis: str = 'x', *, operating_mode: 'str' = 'automatic', operator: 'Worker | None' = None, loading_worker: 'Worker | None' = None, unloading_worker: 'Worker | None' = None, operator_skill: 'str | None' = None, load_time: 'float' = 0, unload_time: 'float' = 0) -> None
+```
+
+Powered rail along the x or y axis through the vehicle's initial center.
+
+**Example**
+
+```python
+rail = RailGuidedVehicle("Rail", (5, 5), axis="y")
+```
+
+### `RailGuidedVehicle.center`
+
+*Property.* Return the center point of the component footprint in feet.
+
+**Example**
+
+```python
+value = railGuidedVehicle.center
+```
+
+### `RailGuidedVehicle.path(self, plant, start, end, blocked)`
+
+*Method.* Return waypoints and feet. blocked(path) checks current traffic.
+
+**Example**
+
+```python
+points, feet = railGuidedVehicle.path(plant, (2, 2), (6, 2), lambda path: False)
+```
+
+### `RailGuidedVehicle.travel_seconds(self, distance, loaded)`
+
+*Method.* Override for application-specific motion.
+
+**Example**
+
+```python
+seconds = railGuidedVehicle.travel_seconds(20, loaded=True)
+```
+
+### `RailGuidedVehicle.validate_stop(self, point)`
+
+*Method.* Check a pickup or drop-off center against this carrier's workspace.
+
+**Example**
+
+```python
+railGuidedVehicle.validate_stop(railGuidedVehicle.center)
+```
+
+## `RobotArm`
+
+```python
+RobotArm(name: 'str', position: 'tuple[float, float]', width: float = 2, depth: float = 2, speed: 'float' = 6, home_position: 'tuple[float, float] | None' = None, return_to_home_after: 'float | None' = None, capacity: 'int' = 1, dwell_time: 'float' = 0.0, load_time: float = 1, unload_time: float = 1, reach: float = 10, *, operating_mode: 'str' = 'automatic', operator: 'Worker | None' = None, loading_worker: 'Worker | None' = None, unloading_worker: 'Worker | None' = None, operator_skill: 'str | None' = None) -> None
+```
+
+Fixed base with a moving gripper and circular reach.
+
+**Example**
+
+```python
+arm = RobotArm("Arm", (5, 5), reach=12)
+```
+
+### `RobotArm.center`
+
+*Property.* Return the center point of the component footprint in feet.
+
+**Example**
+
+```python
+value = robotArm.center
+```
+
+### `RobotArm.path(self, plant, start, end, blocked)`
+
+*Method.* Return waypoints and feet. blocked(path) checks current traffic.
+
+**Example**
+
+```python
+points, feet = robotArm.path(plant, (2, 2), (6, 2), lambda path: False)
+```
+
+### `RobotArm.travel_seconds(self, distance, loaded)`
+
+*Method.* Override for application-specific motion.
+
+**Example**
+
+```python
+seconds = robotArm.travel_seconds(20, loaded=True)
+```
+
+### `RobotArm.validate_stop(self, point)`
+
+*Method.* Check a pickup or drop-off center against this carrier's workspace.
+
+**Example**
+
+```python
+robotArm.validate_stop(robotArm.center)
+```
+
+## `TuggerTrain`
+
+```python
+TuggerTrain(name: 'str', position: 'tuple[float, float]', width: 'float' = 4, depth: 'float' = 8, speed: float = 6, home_position: 'tuple[float, float] | None' = None, return_to_home_after: 'float | None' = None, capacity: int = 6, dwell_time: float = 20, load_time: float = 5, unload_time: float = 5, *, operating_mode: 'str' = 'manual', operator: 'Worker | None' = None, loading_worker: 'Worker | None' = None, unloading_worker: 'Worker | None' = None, operator_skill: 'str | None' = None) -> None
+```
+
+Consolidate multiple drop-offs from one origin in request order.
+
+**Example**
+
+```python
+train = TuggerTrain("Train", (5, 5), capacity=4)
+```
+
+### `TuggerTrain.center`
+
+*Property.* Return the center point of the component footprint in feet.
+
+**Example**
+
+```python
+value = tuggerTrain.center
+```
+
+### `TuggerTrain.path(self, plant, start, end, blocked)`
+
+*Method.* Return waypoints and feet. blocked(path) checks current traffic.
+
+**Example**
+
+```python
+points, feet = tuggerTrain.path(plant, (2, 2), (6, 2), lambda path: False)
+```
+
+### `TuggerTrain.travel_seconds(self, distance, loaded)`
+
+*Method.* Override for application-specific motion.
+
+**Example**
+
+```python
+seconds = tuggerTrain.travel_seconds(20, loaded=True)
+```
+
+### `TuggerTrain.validate_stop(self, point)`
+
+*Method.* Check a pickup or drop-off center against this carrier's workspace.
+
+**Example**
+
+```python
+tuggerTrain.validate_stop(tuggerTrain.center)
 ```
 
 ## `Buffer`
@@ -237,7 +1173,7 @@ value = choiceParam.sample()
 ## `Combiner`
 
 ```python
-Combiner(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', processing_time: 'Distribution | float | None' = None, processing_times: 'Mapping[str, Distribution | float] | None' = None, worker: 'Worker | Sequence[Worker] | ResourcePool | None' = None, required_skill: 'str | None' = None, capacity: 'int' = 1, setup_times: 'Mapping[tuple[str, str], Distribution | float] | None' = None, setup_worker: 'Worker | None' = None, failure_profile: 'FailureProfile | None' = None, shift_schedule: 'ShiftSchedule | None' = None, queue_discipline: 'str' = 'FIFO', recipe: 'Mapping[Any, int]' = <factory>, output_product: 'Any' = None, *, processing_rule: 'ProcessingTimeRule | None' = None) -> None
+Combiner(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', processing_time: 'Distribution | float | None' = None, processing_times: 'Mapping[str, Distribution | float] | None' = None, worker: 'Worker | Sequence[Worker] | ResourcePool | None' = None, required_skill: 'str | None' = None, capacity: 'int' = 1, setup_times: 'Mapping[tuple[str, str], Distribution | float] | None' = None, setup_worker: 'Worker | None' = None, failure_profile: 'FailureProfile | None' = None, shift_schedule: 'ShiftSchedule | None' = None, queue_discipline: 'str' = 'FIFO', recipe: 'Mapping[Any, int]' = <factory>, output_product: 'Any' = None, *, cycle: 'MachineCycle' = <factory>, equipment: 'Settings | None' = None, processing_rule: 'ProcessingTimeRule | None' = None) -> None
 ```
 
 An assembly/kitting station that combines required input Parts into one output Product.
@@ -668,10 +1604,10 @@ value = floatParam.sample()
 ## `Forklift`
 
 ```python
-Forklift(name: 'str', position: 'tuple[float, float]', width: 'float' = 4.0, depth: 'float' = 8.0, speed: 'float' = 8.0, home_position: 'tuple[float, float] | None' = None, return_to_home_after: 'float | None' = None, capacity: 'int' = 1, dwell_time: 'float' = 0.0) -> None
+Forklift(name: 'str', position: 'tuple[float, float]', width: 'float' = 4, depth: 'float' = 8, speed: 'float' = 8, home_position: 'tuple[float, float] | None' = None, return_to_home_after: 'float | None' = None, capacity: 'int' = 1, dwell_time: 'float' = 0.0, *, operating_mode: 'str' = 'manual', operator: 'Worker | None' = None, loading_worker: 'Worker | None' = None, unloading_worker: 'Worker | None' = None, operator_skill: 'str | None' = None, load_time: 'float' = 0, unload_time: 'float' = 0) -> None
 ```
 
-Worker-operated transport equipment with configurable carrying capacity.
+Driver-operated equipment.
 
 **Example**
 
@@ -687,6 +1623,36 @@ forklift = Forklift("Forklift 1", position=(5, 5))
 
 ```python
 value = forklift.center
+```
+
+### `Forklift.path(self, plant, start, end, blocked)`
+
+*Method.* Return waypoints and feet. blocked(path) checks current traffic.
+
+**Example**
+
+```python
+points, feet = forklift.path(plant, (2, 2), (6, 2), lambda path: False)
+```
+
+### `Forklift.travel_seconds(self, distance, loaded)`
+
+*Method.* Override for application-specific motion.
+
+**Example**
+
+```python
+seconds = forklift.travel_seconds(20, loaded=True)
+```
+
+### `Forklift.validate_stop(self, point)`
+
+*Method.* Check a pickup or drop-off center against this carrier's workspace.
+
+**Example**
+
+```python
+forklift.validate_stop(forklift.center)
 ```
 
 ## `IntParam`
@@ -757,7 +1723,7 @@ except LayoutError as error:
 ## `Machine`
 
 ```python
-Machine(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', processing_time: 'Distribution | float | None' = None, processing_times: 'Mapping[str, Distribution | float] | None' = None, worker: 'Worker | Sequence[Worker] | ResourcePool | None' = None, required_skill: 'str | None' = None, capacity: 'int' = 1, setup_times: 'Mapping[tuple[str, str], Distribution | float] | None' = None, setup_worker: 'Worker | None' = None, failure_profile: 'FailureProfile | None' = None, shift_schedule: 'ShiftSchedule | None' = None, queue_discipline: 'str' = 'FIFO', *, processing_rule: 'ProcessingTimeRule | None' = None) -> None
+Machine(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', processing_time: 'Distribution | float | None' = None, processing_times: 'Mapping[str, Distribution | float] | None' = None, worker: 'Worker | Sequence[Worker] | ResourcePool | None' = None, required_skill: 'str | None' = None, capacity: 'int' = 1, setup_times: 'Mapping[tuple[str, str], Distribution | float] | None' = None, setup_worker: 'Worker | None' = None, failure_profile: 'FailureProfile | None' = None, shift_schedule: 'ShiftSchedule | None' = None, queue_discipline: 'str' = 'FIFO', *, cycle: 'MachineCycle' = <factory>, equipment: 'Settings | None' = None, processing_rule: 'ProcessingTimeRule | None' = None) -> None
 ```
 
 A processing resource with an automatically managed input queue.
@@ -806,6 +1772,232 @@ distribution = machine.time_for("Product A")
 
 ```python
 value = machine.workers
+```
+
+## `MachineCycle`
+
+```python
+MachineCycle(load_time: float = 0, unload_time: float = 0, clean_time: float = 0, clean_every: int = 1, unattended: bool = False, loader: str = '', unloader: str = '', cleaner: str = '', technician: str = '', fixture: str = '', consumable: str = '', units_per_cycle: int = 1, machine_paced: bool = False) -> None
+```
+
+Optional tasks per slot. Worker and pool references use plant names.
+
+**Example**
+
+```python
+tasks = MachineCycle(load_time=2, unload_time=1, unattended=True)
+```
+
+## `CNC`
+
+```python
+CNC(cuts: str = '', magazine: int = 8, tool_life: int = 0, tool_change: float = 0, replacement_time: float = 0) -> None
+```
+
+Comma-separated tool:seconds cuts after the base cycle. Tool life counts uses.
+
+**Example**
+
+```python
+profile = CNC(cuts="drill:8,finish:6", tool_life=100)
+```
+
+### `CNC.operations(self)`
+
+*Method.* No public description is available.
+
+**Example**
+
+```python
+value = cNC.operations()
+```
+
+## `Lathe`
+
+```python
+Lathe(cuts: str = '', magazine: int = 8, tool_life: int = 0, tool_change: float = 0, replacement_time: float = 0, revolutions: float = 0, rpm: float = 600) -> None
+```
+
+Turning time adds revolutions divided by spindle RPM.
+
+**Example**
+
+```python
+profile = Lathe(revolutions=300, rpm=600)
+```
+
+### `Lathe.operations(self)`
+
+*Method.* No public description is available.
+
+**Example**
+
+```python
+value = lathe.operations()
+```
+
+## `Mill`
+
+```python
+Mill(cuts: str = '', magazine: int = 8, tool_life: int = 0, tool_change: float = 0, replacement_time: float = 0, path_length: float = 0, feed: float = 1) -> None
+```
+
+Milling time adds tool path length divided by feed in feet per minute.
+
+**Example**
+
+```python
+profile = Mill(path_length=2, feed=6)
+```
+
+### `Mill.operations(self)`
+
+*Method.* No public description is available.
+
+**Example**
+
+```python
+value = mill.operations()
+```
+
+## `Press`
+
+```python
+Press(strokes: int = 1, strokes_per_minute: float = 60, die_change: float = 0) -> None
+```
+
+Stroke count and product-dependent die change.
+
+**Example**
+
+```python
+profile = Press(strokes=3, strokes_per_minute=60, die_change=45)
+```
+
+## `InjectionMolder`
+
+```python
+InjectionMolder(cavities: int = 1, cooling_time: float = 0) -> None
+```
+
+One shot yields a unit from each cavity after cooling.
+
+**Example**
+
+```python
+profile = InjectionMolder(cavities=3, cooling_time=8)
+```
+
+## `Furnace`
+
+```python
+Furnace(batch_min: int = 1, batch_max: int = 1, heating_time: float = 0, cooling_time: float = 0) -> None
+```
+
+Batch heating, base soak time and cooling.
+
+**Example**
+
+```python
+profile = Furnace(batch_min=2, batch_max=6, heating_time=60)
+```
+
+## `RobotCell`
+
+```python
+RobotCell(robot: str = '', reach: float = 6, pick_distance: float = 0, place_distance: float = 0, pick_time: float = 0, place_time: float = 0) -> None
+```
+
+Shared robot working within a radial reach from the station center.
+
+**Example**
+
+```python
+profile = RobotCell(robot="Arm", pick_time=1, place_time=2)
+```
+
+## `Welder`
+
+```python
+Welder(seam_length: float = 0, weld_speed: float = 1) -> None
+```
+
+Add arc time for a seam. Set fixture and consumable on MachineCycle.
+
+**Example**
+
+```python
+profile = Welder(seam_length=2, weld_speed=4)
+```
+
+## `Gauge`
+
+```python
+Gauge(dimension: str = 'dimension', nominal: float = 0, tolerance: float = 0, deviation: float = 0, bias: float = 0, drift: float = 0, calibrate_every: int = 0, calibration_time: float = 0) -> None
+```
+
+Measure a numeric part attribute with normal error and per-cycle drift.
+
+**Example**
+
+```python
+profile = Gauge(nominal=20, tolerance=.05, drift=.01)
+```
+
+## `Packer`
+
+```python
+Packer(pack_size: int = 1) -> None
+```
+
+Group same-product units in complete packages, preserving individual identity.
+
+**Example**
+
+```python
+profile = Packer(pack_size=4)
+```
+
+## `Palletizer`
+
+```python
+Palletizer(rows: int = 1, columns: int = 1, layers: int = 1, layer_time: float = 0) -> None
+```
+
+One pallet cycle groups a complete stack of rectangular layers.
+
+**Example**
+
+```python
+profile = Palletizer(rows=2, columns=3, layers=4)
+```
+
+## `Printer3D`
+
+```python
+Printer3D(tray_size: int = 1, material_per_part: int = 1, deposition_rate: float = 1) -> None
+```
+
+A build tray uses material units per part and deposits at a fixed rate.
+
+**Example**
+
+```python
+profile = Printer3D(tray_size=4, material_per_part=2, deposition_rate=6)
+```
+
+## `ManualStation`
+
+```python
+ManualStation(learning: float = 0, minimum_factor: float = 0.7, fatigue_per_hour: float = 0, ergonomic_factor: float = 1, rest_after: float = 0, rest_time: float = 0) -> None
+```
+
+Per-worker learning, fatigue and mandatory recovery after a work interval.
+
+**Example**
+
+```python
+profile = ManualStation(learning=.1, fatigue_per_hour=.04)
 ```
 
 ## `ManufacturingSimError`
@@ -1018,7 +2210,7 @@ value = part.scrap_system_time
 ## `Plant`
 
 ```python
-Plant(name: 'str', width: 'float', height: 'float', distance_method: 'str' = 'manhattan', clearance: 'float' = 6.0, output_dir: 'str | Path' = 'outputs', shift_schedule: 'ShiftSchedule | None' = None, conwip_limit: 'int | None' = None, operations: 'Operations | None' = None) -> 'None'
+Plant(name: 'str', width: 'float', height: 'float', distance_method: 'str' = 'manhattan', clearance: 'float' = 6.0, output_dir: 'str | Path' = 'outputs', shift_schedule: 'ShiftSchedule | None' = None, conwip_limit: 'int | None' = None, operations: 'Operations | None' = None, production_plan=None) -> 'None'
 ```
 
 A physical manufacturing system and its simulation configuration.
@@ -1648,7 +2840,7 @@ value = decision.destinations()
 ## `Separator`
 
 ```python
-Separator(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', processing_time: 'Distribution | float | None' = None, processing_times: 'Mapping[str, Distribution | float] | None' = None, worker: 'Worker | Sequence[Worker] | ResourcePool | None' = None, required_skill: 'str | None' = None, capacity: 'int' = 1, setup_times: 'Mapping[tuple[str, str], Distribution | float] | None' = None, setup_worker: 'Worker | None' = None, failure_profile: 'FailureProfile | None' = None, shift_schedule: 'ShiftSchedule | None' = None, queue_discipline: 'str' = 'FIFO', outputs: 'Sequence[Any] | int' = 2, *, processing_rule: 'ProcessingTimeRule | None' = None) -> None
+Separator(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', processing_time: 'Distribution | float | None' = None, processing_times: 'Mapping[str, Distribution | float] | None' = None, worker: 'Worker | Sequence[Worker] | ResourcePool | None' = None, required_skill: 'str | None' = None, capacity: 'int' = 1, setup_times: 'Mapping[tuple[str, str], Distribution | float] | None' = None, setup_worker: 'Worker | None' = None, failure_profile: 'FailureProfile | None' = None, shift_schedule: 'ShiftSchedule | None' = None, queue_discipline: 'str' = 'FIFO', outputs: 'Sequence[Any] | int' = 2, *, cycle: 'MachineCycle' = <factory>, equipment: 'Settings | None' = None, processing_rule: 'ProcessingTimeRule | None' = None) -> None
 ```
 
 An unpacking/splitting station that splits one incoming Part into multiple outgoing Parts.
@@ -1895,6 +3087,26 @@ value = result.buffer_metrics
 value = result.dataframes()
 ```
 
+### `SimulationResult.deliveries`
+
+*Property.* Scheduled and automatic supply commitments including open orders.
+
+**Example**
+
+```python
+value = result.deliveries
+```
+
+### `SimulationResult.dispositions`
+
+*Property.* Staged siblings held, returned, quarantined or scrapped after a kit fails.
+
+**Example**
+
+```python
+value = result.dispositions
+```
+
 ### `SimulationResult.economics(self, costs=None)`
 
 *Method.* Return costs, profit, annual ROI and payback using the supplied Costs or classroom defaults.
@@ -1965,6 +3177,16 @@ result.export_report("outputs/report.html", targets=[target], costs=costs)
 value = result.from_to_matrix
 ```
 
+### `SimulationResult.genealogy`
+
+*Property.* Part, stock lot, order, consumption and rejection records.
+
+**Example**
+
+```python
+value = result.genealogy
+```
+
 ### `SimulationResult.headline_metrics`
 
 *Property.* Return headline KPIs as a two-column DataFrame.
@@ -1975,6 +3197,16 @@ value = result.from_to_matrix
 value = result.headline_metrics
 ```
 
+### `SimulationResult.input_log`
+
+*Property.* Planned batches with release counts and actual admission times.
+
+**Example**
+
+```python
+value = result.input_log
+```
+
 ### `SimulationResult.inventory`
 
 *Property.* Time-ordered stock events by source, including stockouts and receipts.
@@ -1983,6 +3215,16 @@ value = result.headline_metrics
 
 ```python
 value = result.inventory
+```
+
+### `SimulationResult.kit_readiness`
+
+*Property.* Time when all purchased inputs for each finished unit were available.
+
+**Example**
+
+```python
+value = result.kit_readiness
 ```
 
 ### `SimulationResult.likely_bottleneck`
@@ -2013,6 +3255,26 @@ value = result.little_law()
 
 ```python
 value = result.machine_metrics
+```
+
+### `SimulationResult.machine_phases`
+
+*Property.* Equipment tasks, durations, labor assignments, material lots and measurements.
+
+**Example**
+
+```python
+value = result.machine_phases
+```
+
+### `SimulationResult.material_balance`
+
+*Property.* Reconcile external inputs, stores, transformations and WIP by SKU.
+
+**Example**
+
+```python
+value = result.material_balance
 ```
 
 ### `SimulationResult.maximum_wip`
@@ -2083,6 +3345,16 @@ history = result.part_history("Part-000001")
 
 ```python
 value = result.part_metrics
+```
+
+### `SimulationResult.planning_metrics`
+
+*Property.* Plan attainment, unit fill and on-time in-full fractions for the run.
+
+**Example**
+
+```python
+value = result.planning_metrics
 ```
 
 ### `SimulationResult.plot_cumulative_production(self, **kwargs: 'Any') -> 'Any'`
@@ -2175,6 +3447,16 @@ value = result.plot_wip()
 value = result.product_metrics
 ```
 
+### `SimulationResult.replay_inputs(self)`
+
+*Method.* Return external injections as a directly reusable list of Arrival records.
+
+**Example**
+
+```python
+value = result.replay_inputs()
+```
+
 ### `SimulationResult.report(self) -> 'pd.DataFrame'`
 
 *Method.* Print a beginner-friendly KPI table and return its DataFrame.
@@ -2255,6 +3537,36 @@ value = result.spaghetti_diagram()
 value = result.stalls
 ```
 
+### `SimulationResult.stock_balance`
+
+*Property.* Physical store balances. Issued materials leave stores for WIP.
+
+**Example**
+
+```python
+value = result.stock_balance
+```
+
+### `SimulationResult.stock_transfers`
+
+*Property.* Physical transfers, one row per unit including capacity waits.
+
+**Example**
+
+```python
+value = result.stock_transfers
+```
+
+### `SimulationResult.supplier_metrics`
+
+*Property.* Due deliveries, unit fill and on-time in-full delivery by supplier.
+
+**Example**
+
+```python
+value = result.supplier_metrics
+```
+
 ### `SimulationResult.throughput`
 
 *Property.* Alias for scheduled throughput in units/hour.
@@ -2297,7 +3609,7 @@ value = result.total_material_travel_distance
 
 ### `SimulationResult.transporter_metrics`
 
-*Property.* Return Forklift and AGV motion and reservation utilization.
+*Property.* Return carrier trips, handling time, motion and reservation utilization.
 
 **Example**
 
@@ -2439,7 +3751,7 @@ except SkillError as error:
 ## `Source`
 
 ```python
-Source(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', arrivals: 'Distribution | float' = <factory>, batch_size: 'int' = 1, products: 'Any' = None, product_mix: 'Mapping[Any, float] | None' = None) -> None
+Source(name: 'str', position: 'tuple[float, float]', width: 'float', depth: 'float', arrivals: 'Distribution | float' = <factory>, batch_size: 'int' = 1, products: 'Any' = None, product_mix: 'Mapping[Any, float] | None' = None, arrival_plan: 'Any' = None) -> None
 ```
 
 A physical input area that generates Parts.

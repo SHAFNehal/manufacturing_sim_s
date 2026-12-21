@@ -86,4 +86,4 @@ Faster cutting reduces the time brackets spend waiting. Travel and competition f
 - Travel uses Manhattan distance between centers unless you choose another distance model. Traffic reservations and AGV battery constraints are enabled by default.
 - A unit counts as produced when it reaches a sink. Check `run.stalls` if you expected more shipments.
 
-Next, [build the five-station assembly line](tutorials/first-layout.md) or [choose another experiment](examples.md). The supplied defaults are teaching assumptions. Validate them against measured data before applying the results to a real facility.
+Next, [build the five-station assembly line](tutorials/first-layout.md), [compare operator assignments](tutorials/machine-tending.md) or [choose another experiment](examples.md). The supplied defaults are teaching assumptions. Validate them against measured data before applying the results to a real facility.

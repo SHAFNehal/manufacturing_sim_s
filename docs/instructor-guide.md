@@ -32,7 +32,7 @@ Use exact reference values for deterministic cases. For stochastic work, ask for
 
 Use the [advanced exercises](labs.md#advanced-simulation) to connect operating rules to outcomes. The [feature guide](advanced-features.md) explains the APIs.
 
-- **10 · Industrial operations.** Trace a failure, changeover and shift break on the Gantt chart. Compare work limits after warm-up.
+- **10 · Industrial operations.** Trace a failure, changeover and shift break on the Gantt chart. Compare work limits after warm-up. In the [tending exercise](tutorials/machine-tending.md), ask why a shared jig restores the 20-second finish even though operator labor remains four seconds.
 - **11 · Fleet optimization.** Trace an A* route around equipment. Compare dispatch rules and explain which settings the optimizer explored.
 - **12 · Policy control.** Inspect the available actions in `PlantEnv`. Compare routing policies under the same reward weights and review an exported transition.
 
@@ -42,7 +42,7 @@ Use seed **4380** for the reference checks below. Lab 15 uses five matched seeds
 
 | Lab | Reference evidence | Discussion prompt |
 | --- | --- | --- |
-| 10 | The industrial line completes 43 units after warm-up. The WIP check gives about 10.246 units. | Hold setup time fixed and vary the CONWIP cap. Which delays change? |
+| 10 | The industrial line completes 43 units after warm-up. Average WIP is 10.478 units and mean lead time is 718.54 seconds. | Hold setup time fixed and vary the CONWIP cap. Which delays change? |
 | 11 | The six-candidate search selects two milling slots, round-robin dispatch and an AGV 1 speed near 8.41 ft/s. | Why can scheduled throughput tie while lead times differ? Distinguish the 1,200 s search from the 1,800 s replay. |
 | 12 | With the instructor weights, 44 decisions give about 305.75 reward versus −13.05 for static A. | Students start with a different WIP penalty. Require identical weights within each policy comparison. |
 | 13 | Five groups of three leave one unit. With two per cycle, all 16 ship on time and one preventive service occurs. | Why can a positive defect probability yield zero rejects in this run? |
@@ -59,6 +59,7 @@ Run `uv sync --extra ai` and start a fresh local kernel. The exercises use prepa
 | --- | --- | --- |
 | [16–18 · Guided modeling](labs.md#guided-modeling) | The short shift ships 15 brackets. The mill starts 11 m from the left and 4 m from the bottom. Both provider fixtures return the same draft. | What can identical seeded results tell us about drawing recognition? |
 | [19–20 · Evidence and optimization](labs.md#evidence-and-optimization) | Compare the paired lead times. The search allows nine runs including verification. Only ten parts arrive. | Can the fastest cycle meet a target of eleven shipments? |
+| [24 · Assembly orders](production-planning.md) | 109 of 112 ship. Two of three orders are on time and complete. | Why do three rejects affect one entire order? |
 | [21–23 · Custom rules and add-ons](labs.md#custom-rules-and-add-ons) | The tenth cycle takes 4.05 seconds longer than the first. Two cleaning stops add 180 seconds. Copying a rule preserves its hash. | Why does the second project still need separate approval? |
 
 ## Rebuild and check the course

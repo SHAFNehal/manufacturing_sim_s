@@ -4,6 +4,8 @@ Use a project to keep the draft, review history, saved runs and add-ons together
 
 From the project root, run `uv sync --locked --extra ai` and start `uv run --no-sync python`. Run the Python blocks in order in one session.
 
+Drafts can also use [machine profiles](machines.md#desktop-ai-and-mcp) as component types. For example, a CNC draft uses `"type": "CNC"` and `"cuts": "drill:5,finish:3"`. MCP clients can discover the type list with `get_capabilities` and inspect the fields with `get_plant_schema`.
+
 ## Review a draft
 
 ```python

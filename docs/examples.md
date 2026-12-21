@@ -6,6 +6,16 @@ description: Try four interactive replays in your browser or download Python mod
 
 Start with a question. The replays open in your browser, and each script below downloads a complete Python model.
 
+## Can one operator tend two spindles?
+
+Start with the [two-bracket script](examples/operator_tending.py) and [step-by-step tutorial](tutorials/machine-tending.md) to separate labor time from cutting time.
+
+[Download the machine tending example](examples/machine_tending.py). Compare staffed and unattended cycles with tool replacements, service, dimensional inspection and carton replenishment. [Follow the worked results](machines.md).
+
+## Replenish a machining cell
+
+[Download the warehouse example](examples/warehouse.py) and [reconcile the stock ledger](inventory.md). Follow four blanks from an AS/RS to a line-side buffer and measure the impact of a short delivery.
+
 ## Watch a production line
 
 [Open the assembly replay](demo/assembly.html). One vehicle carries brackets around a U, from Receiving at the upper left to Shipping at the lower left. Pause the run, select a bracket under **Explore run**, and press **Next**. Does the bracket spend more time traveling or waiting? [Build this model step by step](tutorials/first-layout.md).
@@ -19,6 +29,14 @@ Start with a question. The replays open in your browser, and each script below d
 [Open the synchronized comparison](demo/batches.html). Two designs process the same 16-unit order book in batches of two or four. Drag the shared clock to 120 seconds, the rush order deadline. Compare the number of shipments, then scroll down to check mean lead time over five replications.
 
 Read the [operations study](operations-study.md) for the batch rules, quality checks, charging model and cost calculations.
+
+## Compare a pallet truck with a tugger train
+
+[Download the two-cell study](examples/material_handling.py). A driver serves two automated storage racks, robot arms feed testers and one AMR handles shipping. [Investigate why fewer trips can still mean late deliveries](material-handling.md).
+
+## Ship two roller sizes against customer orders
+
+[Download the two-shift factory](examples/roller_orders.py). Follow tubes, bars, rings, seals and bearings through two assembly levels. Compare two supplier delivery times in the [planning guide](production-planning.md). Find out why the same shipment total can hide eight late rollers.
 
 ## Run an eight-hour roller factory
 

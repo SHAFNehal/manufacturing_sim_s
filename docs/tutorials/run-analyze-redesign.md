@@ -115,3 +115,5 @@ print(restored.validate())
 JSON preserves component dimensions, distributions, Products, routes, resource assignments, and movement connections. Generated plots, animations, CSVs, and configurations belong under `outputs/`.
 
 At this point you can replace the tutorial's measurements, process sequence, timing, and material-handling resources with data from your own facility. Re-run the [finished-model checklist](index.md#finished-model-checklist) after each structural change.
+
+Next, [compare machine tending](machine-tending.md) to test a staffing change while keeping the layout fixed.

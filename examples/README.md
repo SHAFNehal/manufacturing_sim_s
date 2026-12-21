@@ -6,6 +6,15 @@ Run each script independently from the repository root after `uv sync`.
 uv run python examples/single_machine.py
 ```
 
+## Production machines and stock
+
+| Run from the repository root | What to check |
+| --- | --- |
+| `uv run python examples/operator_tending.py` | [Trace two brackets](../docs/tutorials/machine-tending.md). Compare the last shipment when an operator stays, leaves or shares one jig. |
+| `uv run python examples/machine_tending.py` | [Compare CNC staffing](../docs/machines.md) with tool replacement, service, inspection and packing in `outputs/animations/machine_tending/comparison.html`. |
+| `uv run python examples/warehouse.py` | [Reconcile stock](../docs/inventory.md) after a short delivery, a count and four transfers. |
+| `uv run python examples/roller_orders.py` | [Follow two assembly levels](../docs/production-planning.md) and check how a delayed seal delivery affects on-time shipments. |
+
 ## Conveyor roller factory
 
 Run `uv run python examples/roller_factory.py` from this checkout. The example uses the buffered assembly fix in this source tree. Times are seconds and positions are in feet. The plant and its costs are illustrative.

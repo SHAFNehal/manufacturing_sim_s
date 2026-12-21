@@ -28,7 +28,7 @@ For [foundations](labs.md#foundations) and [layout exercises](labs.md#layout-and
 | Footprints | Use bottom-left coordinates and keep equipment inside the plant. The default clearance between stationary footprints is six feet. |
 | Routes | Connect each consecutive pair of stations. Run `plant.validate()` to catch missing connections, invalid assignments and skill mismatches. |
 | Manual transport | The worker travels empty to pickup, carries the part and stays at the destination until the next task. Include the empty trip. |
-| Staffing | Assigned operators stay busy throughout processing. Multiple assigned operators divide the base time equally. A forklift needs a driver. An AGV operates independently. |
+| Staffing | A generic machine keeps its crew during processing and divides base time by crew size by default. [Machine tending](tutorials/machine-tending.md) lets workers leave during automatic cycles. A forklift needs a driver. An AGV operates independently. |
 
 ## Interpret output
 
@@ -37,7 +37,7 @@ Start with `result.headline_metrics`. Make a bottleneck prediction before turnin
 | Question | Evidence to inspect |
 | --- | --- |
 | How fast did the plant ship? | Scheduled throughput uses the arrival window. Elapsed throughput includes time spent finishing work after arrivals stop. |
-| Where did time go? | `result.machine_metrics` separates processing, waiting and blocking. Use `result.buffer_metrics` for time-weighted occupancy. |
+| Where did time go? | `result.machine_metrics` separates processing, waiting and blocking. Use `result.machine_phases` to check loading, tool changes and shared resource waits on configured stations. Use `result.buffer_metrics` for time-weighted occupancy. |
 | Who moved the material? | Read `result.worker_metrics` and `result.transporter_metrics` alongside `result.from_to_matrix`. |
 | Which product was affected? | `result.product_metrics` separates good-unit lead time from time to scrap and reports travel, throughput and work in progress (WIP). |
 
@@ -81,4 +81,5 @@ Use the [desktop walkthrough](assistant.md#try-a-guided-example) for the guided 
 | --- | --- |
 | [16–18 · Guided modeling](labs.md#guided-modeling) | Explain the final shipment time, verify a coordinate against the drawing and identify what a provider receives. |
 | [19–20 · Evidence and optimization](labs.md#evidence-and-optimization) | Compare matched lead times and record the search budget, verification runs and feasibility of the target. |
+| [24 · Assembly orders](production-planning.md) | Reconcile each SKU and compare unit fill with on-time, in-full delivery. |
 | [21–23 · Custom rules and add-ons](labs.md#custom-rules-and-add-ons) | Measure wear and cleaning delays. Show how you tested and approved a copied rule in the second project. |

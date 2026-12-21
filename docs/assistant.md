@@ -19,6 +19,10 @@ uv run --no-sync manufacturing-sim-s app
 
 The desktop launcher opens a local browser tab. Use **Open browser** to reopen it, **Project folder** to find saved results and **Quit** to stop the service. In a terminal use Ctrl+C to stop it.
 
+## Build a plant without AI
+
+Choose **Create plant manually**. Enter floor dimensions and equipment coordinates, define products and use **Fill handoffs** in the connections table. Review each direct transfer and assign workers or vehicles where needed. Add [assembly orders and inventory](production-planning.md) before **Save and review**. **Edit plant** reopens the tables. Changing a model requires fresh approval.
+
 ## Try a guided example
 
 Select **Try an example**. The drawing and the initial interpretation are prepared. The simulator runs on your computer, including when disconnected from the internet.
@@ -52,6 +56,10 @@ Try this prompt.
 > Receiving, milling and shipping share one AGV. Parts arrive every minute. The mill takes 45 seconds per part. Use the annotated building dimensions. Ask me about anything unclear.
 
 Inspect the model's interpretation. When scale is missing, supply the width or height of the building. With one dimension the app preserves the floor rectangle's aspect ratio. Perspective photos and approximate sketches can distort travel distances. Check the reconstructed footprints, speeds and route assignments before relying on results.
+
+## Configure production machines
+
+In **Create plant manually**, select a profile such as CNC in **Components**. Enter a base processing time of zero if the cuts already account for all cutting time. Assign a worker ID, enter load and unload times and select **unattended** to let the worker leave during processing. Review [profile fields and units](machines.md#desktop-ai-and-mcp) before approving the draft. Try the [two-spindle comparison](tutorials/machine-tending.md) to check the expected timing.
 
 ## Set the operating window
 
