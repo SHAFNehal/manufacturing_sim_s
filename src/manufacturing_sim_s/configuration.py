@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+from .handling import ASRS, FIXED, VEHICLES, VerticalLift
+from .equipment import PROFILES, MachineCycle
 from .operations import Operations
+from .planning import ProductionPlan, encode_schedule, decode_schedule
+from .components import Combiner, Separator, ResourcePool, Conveyor, Staffing, CREW_ROLES
 from .policies import KanbanLoop, ShiftSchedule
 from typing import Any, Mapping
 
@@ -32,6 +36,7 @@ def plant_to_config(plant: Plant) -> dict[str, Any]:
     connections = [
         {
             "direct": item.direct,
+            "pool": item.pool.name if item.pool else None,
             "origin": item.origin.name,
             "destination": item.destination.name,
             "worker": item.worker.name if item.worker else None,
@@ -40,8 +45,14 @@ def plant_to_config(plant: Plant) -> dict[str, Any]:
         }
         for item in plant.connections
     ]
+    advanced = plant.production_plan is not None or plant.pools or any(
+        isinstance(c, (Combiner, Separator, Conveyor)) or getattr(c, "arrival_plan", None) for c in plant.components)
     return {
-        "schema_version": 3 if plant.shift_schedule or any("processing_rule" in c for c in components) else 2,
+        **({"production_plan": plant.production_plan.to_dict()} if plant.production_plan else {}),
+        "aisles": plant.aisles,
+        "pools": [dict(name=p.name, resources=[r.name for r in p.resources], dispatch_rule=p.dispatch_rule)
+                  for p in plant.pools],
+        "schema_version": 4 if advanced else 3 if plant.shift_schedule or any("processing_rule" in c for c in components) else 2,
         "operations": asdict(plant.operations),
         "kanban": [[k.upstream.name, k.downstream.name, k.cards, k.name] for k in plant.kanban_loops],
         "plant": {
@@ -62,28 +73,51 @@ def plant_to_config(plant: Plant) -> dict[str, Any]:
 
 def plant_from_config(data: Mapping[str, Any]) -> Plant:
     """Recreate a Plant from :func:`plant_to_config` data."""
-    if data.get("schema_version") not in (1, 2, 3):
+    if data.get("schema_version") not in (1, 2, 3, 4):
         raise PlantConfigurationError("Unsupported or missing JSON configuration schema_version.")
     settings = dict(data["plant"])
     if "shift_schedule" in settings:
         settings["shift_schedule"] = ShiftSchedule(**settings["shift_schedule"])
     plant = Plant(**settings)
+    for start, end in data.get("aisles", []):
+        plant.add_aisle(start, end)
+    if "production_plan" in data:
+        plant.production_plan = ProductionPlan(**data["production_plan"])
     records = list(data.get("components", []))
     by_name: dict[str, Any] = {}
     deferred: list[tuple[Any, dict[str, Any]]] = []
-    order = {"Worker": 0, "Forklift": 0, "AGV": 0, "Source": 1, "Buffer": 1, "Sink": 1, "Machine": 2}
-    for record in sorted(records, key=lambda item: order.get(item.get("type", ""), 3)):
+    # Resolve references below so seeded runs retain the original component order.
+    for record in records:
         component, references = _component_from_config(record)
         if component.name in by_name:
             raise PlantConfigurationError(f"Duplicate component name {component.name!r} in JSON.")
         by_name[component.name] = component
         plant.add(component)
         deferred.append((component, references))
+    pools = {}
+    for spec in data.get("pools", []):
+        pool = ResourcePool(spec["name"], [by_name[n] for n in spec["resources"]], spec["dispatch_rule"])
+        plant.add(pool)
+        pools[pool.name] = pool
     for component, references in deferred:
+        for role in CREW_ROLES:
+            if role in references:
+                worker = by_name.get(references[role])
+                if not isinstance(worker, Worker):
+                    raise PlantConfigurationError(f"Invalid {role} for {component.name}.")
+                setattr(component, role, worker)
+        if isinstance(component, (Machine, Conveyor)):
+            if references.get("setup_worker"):
+                component.setup_worker = by_name[references["setup_worker"]]
+            if references.get("repair_pool"):
+                component.failure_profile.repair_worker = pools[references["repair_pool"]]
+            if references.get("repair_workers"):
+                crew = [by_name[n] for n in references["repair_workers"]]
+                component.failure_profile.repair_worker = crew[0] if len(crew) == 1 else crew
         if isinstance(component, Machine):
             names = references.get("workers", [])
             workers = [by_name[name] for name in names]
-            component.worker = workers[0] if len(workers) == 1 else workers or None
+            component.worker = pools[references["worker_pool"]] if references.get("worker_pool") else workers[0] if len(workers) == 1 else workers or None
 
     products: dict[str, Product] = {}
     for record in data.get("products", []):
@@ -110,6 +144,7 @@ def plant_from_config(data: Mapping[str, Any]) -> Plant:
             by_name[record["destination"]],
             worker=by_name.get(record.get("worker")),
             transporter=by_name.get(record.get("transporter")),
+            pool=pools[record["pool"]] if record.get("pool") else None,
             direct=record.get("direct", False),
             name=record.get("name"),
         )
@@ -131,11 +166,51 @@ def _base(component: Any) -> dict[str, Any]:
 
 def _component_config(component: Any) -> dict[str, Any]:
     data = _base(component)
+    if isinstance(component, Staffing):
+        data.update(operating_mode=component.operating_mode, operator_skill=component.operator_skill)
+        for role in CREW_ROLES:
+            worker = getattr(component, role)
+            if worker:
+                data[role] = worker.name
+        if isinstance(component, VerticalLift):
+            data.update(load_time=component.load_time, unload_time=component.unload_time)
+    if isinstance(component, (Worker, Machine)) and component.shift_schedule:
+        data["shift_schedule"] = asdict(component.shift_schedule)
+    if isinstance(component, Machine):
+        if component.cycle != MachineCycle():
+            data["cycle"] = asdict(component.cycle)
+        if component.equipment:
+            data["equipment"] = dict(kind=type(component.equipment).__name__, **asdict(component.equipment))
+        if component.setup_times:
+            data["setup_times"] = [[a, b, value.to_config()] for (a,b), value in component.setup_times.items()]
+        if component.setup_worker:
+            data["setup_worker"] = component.setup_worker.name
+    if isinstance(component, (Machine, Conveyor)):
+        if component.failure_profile:
+            profile = component.failure_profile
+            data["failure_profile"] = dict(mtbf=profile.mtbf.to_config(), mttr=profile.mttr.to_config(),
+                                           mode=profile.mode, preempt=profile.preempt,
+                                           required_skill=profile.required_skill)
+            if profile.repair_worker:
+                team = profile.repair_worker
+                if isinstance(team, ResourcePool):
+                    data["repair_pool"] = team.name
+                else:
+                    data["repair_workers"] = [w.name for w in ([team] if isinstance(team, Worker) else team)]
     if isinstance(component, Worker):
         data.update(speed=component.speed, skills=component.skills)
     elif isinstance(component, (Forklift, AGV)):
-        data.update(speed=component.speed, capacity=component.capacity)
+        if VEHICLES.get(type(component).__name__) is not type(component):
+            raise PlantConfigurationError("Custom carriers require the Python model.")
+        data.update(speed=component.speed, capacity=component.capacity, dwell_time=component.dwell_time,
+                    load_time=component.load_time, unload_time=component.unload_time,
+                    home_position=component.home_position, return_to_home_after=component.return_to_home_after)
+        for key in ("axis", "reach"):
+            if hasattr(component, key):
+                data[key] = getattr(component, key)
     elif isinstance(component, Source):
+        if component.arrival_plan:
+            data["arrival_plan"] = encode_schedule(component.arrival_plan)
         data.update(
             arrivals=component.arrivals.to_config(),
             batch_size=component.batch_size,
@@ -147,6 +222,13 @@ def _component_config(component: Any) -> dict[str, Any]:
             or None,
         )
     elif isinstance(component, Machine):
+        if isinstance(component, Separator):
+            data["outputs"] = component.outputs if isinstance(component.outputs, int) else [
+                getattr(item, "name", item) for item in component.outputs]
+        if isinstance(component, Combiner):
+            data.update(recipe=dict(component.recipe), output_product=getattr(component.output_product, "name", component.output_product))
+        if isinstance(component.worker, ResourcePool):
+            data["worker_pool"] = component.worker.name
         if component.processing_rule is not None:
             if type(component.processing_rule) is not ToolWear:
                 raise PlantConfigurationError(f"Cannot serialize custom processing rule on {component.name}.")
@@ -164,6 +246,11 @@ def _component_config(component: Any) -> dict[str, Any]:
             required_skill=component.required_skill,
             capacity=component.capacity,
         )
+    elif isinstance(component, Conveyor):
+        data.update(speed=component.speed, length=component.length, capacity=component.capacity,
+                    accumulating=component.accumulating)
+    elif isinstance(component, ASRS):
+        data.update(capacity=component.capacity, store_time=component.store_time, retrieve_time=component.retrieve_time)
     elif isinstance(component, Buffer):
         data["capacity"] = component.capacity
     return data
@@ -173,18 +260,50 @@ def _component_from_config(record: Mapping[str, Any]) -> tuple[Any, dict[str, An
     data = dict(record)
     kind = data.pop("type")
     references: dict[str, Any] = {}
+    if "shift_schedule" in data:
+        data["shift_schedule"] = ShiftSchedule(**data["shift_schedule"])
     if kind == "Worker":
         return Worker(**data), references
-    if kind == "Forklift":
-        return Forklift(**data), references
-    if kind == "AGV":
-        return AGV(**data), references
+    if kind in VEHICLES or kind == "VerticalLift":
+        for role in CREW_ROLES:
+            if role in data:
+                references[role] = data.pop(role)
+        if kind == "OverheadCrane":
+            # Before operating modes were recorded all saved cranes were autonomous.
+            data.setdefault("operating_mode", "automatic")
+    if kind in VEHICLES:
+        return VEHICLES[kind](**data), references
+    if kind in FIXED or kind in ("Machine", "Combiner", "Separator"):
+        from .policies import FailureProfile
+        for key in ("repair_workers", "repair_pool"):
+            references[key] = data.pop(key, None)
+        if "failure_profile" in data:
+            profile = dict(data["failure_profile"])
+            for key in ("mtbf", "mttr"):
+                profile[key] = distribution_from_config(profile[key])
+            data["failure_profile"] = FailureProfile(**profile)
+    if kind in FIXED:
+        return FIXED[kind](**data), references
     if kind == "Source":
+        if "arrival_plan" in data:
+            data["arrival_plan"] = decode_schedule(data["arrival_plan"])
         references["products"] = data.pop("products", None)
         references["product_mix"] = data.pop("product_mix", None)
         data["arrivals"] = distribution_from_config(data["arrivals"])
         return Source(**data), references
-    if kind == "Machine":
+    if kind in ("Machine", "Combiner", "Separator"):
+        try:
+            if "cycle" in data:
+                data["cycle"] = MachineCycle(**data["cycle"])
+            if "equipment" in data:
+                spec = dict(data["equipment"])
+                data["equipment"] = PROFILES[spec.pop("kind")](**spec)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise PlantConfigurationError("Invalid machine equipment configuration.") from exc
+        if "setup_times" in data:
+            data["setup_times"] = {(a, b): distribution_from_config(v) for a, b, v in data["setup_times"]}
+        references["setup_worker"] = data.pop("setup_worker", None)
+        references["worker_pool"] = data.pop("worker_pool", None)
         if "processing_rule" in data:
             rule = data["processing_rule"]
             if not isinstance(rule, dict) or set(rule) != {"type", "rate"} or rule["type"] != "ToolWear":
@@ -198,7 +317,7 @@ def _component_from_config(record: Mapping[str, Any]) -> tuple[Any, dict[str, An
                 name: distribution_from_config(value)
                 for name, value in data["processing_times"].items()
             }
-        return Machine(worker=None, **data), references
+        return {"Machine": Machine, "Combiner": Combiner, "Separator": Separator}[kind](worker=None, **data), references
     if kind == "Buffer":
         return Buffer(**data), references
     if kind == "Sink":

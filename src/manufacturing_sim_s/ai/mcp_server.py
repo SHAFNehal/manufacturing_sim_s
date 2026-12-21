@@ -13,7 +13,8 @@ def get_capabilities() -> dict:
     """Discover supported components and units."""
     schema = draft_schema()["properties"]
     return {"components": schema["components"]["additionalProperties"]["properties"]["type"]["enum"],
-            "units": schema["units"], "review": "Use the returned revision after user confirmation."}
+            "production": list(schema["production"]["properties"]),
+            "draft_versions": [1, 2], "units": schema["units"], "review": "Use the returned revision after user confirmation."}
 
 
 @server.tool()
@@ -32,7 +33,7 @@ def create_draft(name: str, draft: dict) -> dict:
 
 @server.tool()
 def update_draft(name: str, changes: dict) -> dict:
-    """Apply changes keyed by dotted field paths."""
+    """Apply dotted field changes. Replace a whole table with e.g. production.orders."""
     return Project.open(name).edit(changes, source="inferred").inspect()
 
 

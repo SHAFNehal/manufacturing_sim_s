@@ -108,6 +108,31 @@ class MachineMetrics:
         if self.state_timeline[-1][1] != aggregate:
             self.state_timeline.append((now_f, aggregate))
 
+    def apply_calendar(self, schedule, end):
+        """Overlay closures on idle and waiting intervals, including unstaffed slots."""
+        changes = []
+        for slot, timeline in enumerate(self.slot_timelines):
+            for index, (start, state) in enumerate(timeline):
+                finish = timeline[index + 1][0] if index + 1 < len(timeline) else end
+                changes.append((start, slot, state))
+                if state in ("PROCESSING", "SETUP"):
+                    continue  # Non-preemptive work may finish in overtime.
+                while start < finish:
+                    if schedule.is_on_shift(start):
+                        changes.append((start, slot, state))
+                        boundary = schedule.next_off_shift(start)
+                    else:
+                        changes.append((start, slot, "OFF_SHIFT"))
+                        boundary = schedule.next_on_shift(start)
+                    if boundary <= start:
+                        break
+                    start = boundary
+        first = self.slot_timelines[0][0][0]
+        self.slot_timelines = [[(first, "STARVED")] for _ in self.slot_timelines]
+        self.state_timeline = [(first, "STARVED")]
+        for time, slot, state in sorted(changes, key=lambda row: row[0]):
+            self.set_slot_state(slot, time, state)
+
     def _aggregate_state(self) -> str:
         states = {tl[-1][1] for tl in self.slot_timelines}
         for priority in (
@@ -159,6 +184,8 @@ class WorkerMetrics:
 
 @dataclass
 class TransporterMetrics:
+    trips: int = 0
+    handling_time: float = 0.0
     charge: float = 1.0
     charges: int = 0
     charging_time: float = 0.0
@@ -175,6 +202,8 @@ class TransporterMetrics:
         self.empty_distance = 0.0
         self.loaded_distance = 0.0
         self.travel_time = 0.0
+        self.trips = 0
+        self.handling_time = 0.0
         self.charges = 0
         self.charging_time = self.charge_wait = self.traffic_wait = 0.0
         self.active_motion_time = 0.0
@@ -208,6 +237,7 @@ class SourceMetrics:
 class MetricsCollector:
     """Central mutable metrics state for one isolated simulation run."""
 
+    station_events: list[dict[str, Any]] = field(default_factory=list)
     ordered_parts: list[Any] = field(default_factory=list)
     inventory: list[dict[str, Any]] = field(default_factory=list)
     stalls: list[str] = field(default_factory=list)

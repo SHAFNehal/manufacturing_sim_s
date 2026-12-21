@@ -33,7 +33,7 @@ iframe{{border:1px solid #dde3e6;flex:1;min-width:min(430px,90%);height:350px}}
 
 
 def export_comparison(scenarios, path="outputs/animations/comparison.html", *, metrics=None, costs=None):
-    """Compare runs or replication groups. Replays use the first run of each group."""
+    """Compare run, planning or economic metrics. Replays use the first run of each group."""
     from .results import ReplicationResult, ScenarioComparison, _t_critical_95
     from .viewer import render_viewer
 
@@ -62,10 +62,14 @@ value="{start}" step="any"><output id="clock"></output></nav><section>"""
         costs = [costs] * len(groups)
     if len(costs) != len(groups):
         raise ValueError("Provide one cost model per scenario.")
+    planning = {r: r.planning_metrics for g in groups for r in g} if metrics else {}
+    planning_keys = {key for values in planning.values() for key in values}
     for metric in metrics or (*ScenarioComparison.DEFAULT_METRICS, "cost_per_unit", "profit"):
-        body += f"<tr><td>{escape(metric.replace('_', ' ').capitalize())}</td>"
+        label = "OTIF" if metric == "otif" else metric.replace("_", " ").capitalize()
+        body += f"<tr><td>{escape(label)}</td>"
         for index, group in enumerate(groups):
-            values = [getattr(r, metric) if metric in ReplicationResult.METRICS
+            values = [planning[r].get(metric) if metric in planning_keys
+                      else getattr(r, metric) if metric in ReplicationResult.METRICS
                       or metric in ("throughput", "scrap_rate") else r.economics(costs[index])[metric]
                       for r in group]
             avg = None if None in values else mean(values)

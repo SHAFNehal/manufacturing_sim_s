@@ -1,6 +1,11 @@
 """Single-user loopback application. All project operations require a launch token."""
 import base64
 import json
+import io
+from ..tables import COLUMNS, EDITOR_COLUMNS, read_table, write_table
+from .draft import PlantDraft
+from .schema import DRIVEN, FIELDS
+from ..handling import VEHICLES
 import secrets
 import time
 from dataclasses import asdict
@@ -66,7 +71,7 @@ def make_app(token, origin):
     def assets(name: str):
         if name == "logo.png":
             return FileResponse(WEB.parent.parent / "library_logo.png")
-        if name in {"app.js", "style.css", "sketch.svg"}:
+        if name in {"app.js", "editor.js", "style.css", "sketch.svg"}:
             return FileResponse(WEB / name)
         return Response(status_code=404)
 
@@ -92,6 +97,7 @@ def make_app(token, origin):
                 except (KeyError, OSError, ValueError):
                     titles[file.parent.name] = "Check project file"
             return {"projects": [f.parent.name for f in files], "titles": titles,
+                    "equipment": FIELDS, "vehicles": list(VEHICLES), "driven": DRIVEN,
                     "profiles": {p.stem: asdict(Profile.load(p.stem)) for p in (HOME / "profiles").glob("*.json")}}
         if action == "detect":
             return local_models()
@@ -104,6 +110,33 @@ def make_app(token, origin):
             profile.save(data["profile"], data["key"])
             result["vision"] = profile.vision
             return result
+        if action == "columns":
+            return COLUMNS
+        if action == "table":
+            key = data["table"]
+            if key not in EDITOR_COLUMNS:
+                raise ValueError("Unknown production table")
+            if "csv" in data:
+                return {"rows": read_table(key, io.StringIO(data["csv"].lstrip("\ufeff")))}
+            stream = io.StringIO()
+            write_table(key, data["rows"], stream)
+            return Response(stream.getvalue(), media_type="text/csv")
+        if action == "manual":
+            draft = PlantDraft(data["draft"])
+            if data.get("name"):
+                project = Project.open(data["name"])
+                if data["revision"] != project.revision:
+                    raise ValueError("Reopen the latest revision before editing.")
+                project.draft = draft
+            else:
+                project = Project(draft)
+            review = project.inspect()
+            if data.get("preview"):
+                return review
+            if not review["ready"]:
+                raise ValueError(review["questions"][0])
+            project.history.append("Edited in the local plant editor")
+            return describe(project.save())
         if action == "demo":
             project = Project(machining_draft())
             project.history.append("Guided example · prepared answers, no connected model")

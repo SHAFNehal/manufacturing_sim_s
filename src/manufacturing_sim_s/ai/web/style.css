@@ -27,3 +27,13 @@ summary{cursor:pointer;font-weight:600}.status,#notice:not(:empty){padding:12px;
 .interpretation{margin-top:20px;border-left:4px solid #147c82}
 .interpretation h3{margin:0 0 6px}.interpretation h4{margin:18px 0 4px}
 .interpretation p{margin:0 0 6px}.interpretation small{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+#grid{overflow:auto;max-height:55vh;margin:16px 0}
+#grid table{border-collapse:collapse;text-align:left}
+#grid th{position:sticky;top:0;background:#f2f7f6;text-transform:capitalize}
+#grid td,#grid th{padding:6px;border-bottom:1px solid #dbe5e4}
+#grid input,#grid select{min-width:138px;margin:0}
+#grid input[type=number]{min-width:90px;width:105px}
+#floor svg{width:100%;max-height:280px;background:#fafcfb;border:1px solid #cadbd9;overflow:visible}
+#floor rect{fill:#c9e6e1;stroke:#146965;stroke-width:.26}
+#feedback{margin-bottom:18px;overflow-wrap:anywhere}

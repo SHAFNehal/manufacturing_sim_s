@@ -14,6 +14,7 @@ from .providers import HOME, identifier, save_json
 
 LIBRARY = HOME / "addons"
 HOOKS = {
+    "handling": ("base", "count", "loading", "now"),
     "processing": ("base", "cycles", "now", "slot", "changed", "random"),
     "maintenance": ("cycles", "now", "slot", "changed", "random"),
     "queue": ("priority", "arrival", "now", "duration"),
@@ -99,7 +100,7 @@ def validate(spec):
             value = number(evaluate({**params, **context}))
         except (KeyError, ArithmeticError) as exc:
             raise ValueError(f"Invalid rule inputs for {spec['name']}: {exc}") from None
-        if spec["hook"] in ("processing", "maintenance") and value < 0:
+        if spec["hook"] in ("processing", "maintenance", "handling") and value < 0:
             raise ValueError("Duration must be nonnegative.")
         if spec["hook"] == "routing" and (not value.is_integer() or not 0 <= value < context["routes"]):
             raise ValueError("Invalid product route index.")
@@ -125,6 +126,8 @@ the hooks, return {"advice":"explain or ask a question"}. Otherwise return a sin
 "hook":"maintenance","parameters":{"interval":5},"expression":"900 if cycles % interval == 0 else 0",
 "tests":[{"inputs":{"cycles":5},"expected":900},{"inputs":{"cycles":4},"expected":0}]}.
 Use existing component IDs. Optional worker ID only for maintenance. Use target plant for metric/report.
+Handling targets a vehicle and returns nonnegative seconds for a pickup (loading=1) or drop-off
+(loading=0). Count is the parts handled at this stop and base is the total default seconds.
 Processing returns seconds replacing base before labor. Maintenance returns seconds AFTER each completed
 slot cycle. changed is 1 on product changes. Queue returns priority, lowest first. Routing returns
 a zero-based index among the source's product routes. Use arithmetic, simple comparisons, ternaries,
@@ -247,7 +250,7 @@ def unpack(project, data):
 def attach(project, plant):
     hooks = {}
     components = {cid: item.get("name", cid) for cid, item in project.draft.to_dict()["components"].items()}
-    from ..components import Machine, Worker, Source
+    from ..components import Carrier, Machine, Worker, Source
     objects = {c.name: c for c in plant.components}
     for name, value in pins(project.root).items():
         spec = read(project.root / "addons", name)
@@ -259,8 +262,13 @@ def attach(project, plant):
             hooks[hook, name] = verify(spec)
             continue
         target = objects.get(components.get(spec["target"]))
-        if not isinstance(target, Source if hook == "routing" else Machine) or (hook, target) in hooks:
+        expected = {"routing": Source, "handling": Carrier}.get(hook, Machine)
+        if not isinstance(target, expected) or (hook, target) in hooks:
             raise ValueError(f"Check the target or duplicate {hook} rule for {name}.")
+        if hook == "routing" and plant.production_plan:
+            plan = plant.production_plan
+            if target.name in plan.controlled or target.name in plan.schedules:
+                raise ValueError("Routing rules cannot override explicit production orders or schedules.")
         if spec.get("worker"):
             worker = objects.get(components.get(spec["worker"]))
             if not isinstance(worker, Worker):

@@ -12,6 +12,48 @@ import manufacturing_sim_s as api
 ROOT = Path(__file__).resolve().parents[1]
 
 CLASS_EXAMPLES = {
+    "MachineCycle": "tasks = MachineCycle(load_time=2, unload_time=1, unattended=True)",
+    "CNC": 'profile = CNC(cuts="drill:8,finish:6", tool_life=100)',
+    "Lathe": "profile = Lathe(revolutions=300, rpm=600)",
+    "Mill": "profile = Mill(path_length=2, feed=6)",
+    "Press": "profile = Press(strokes=3, strokes_per_minute=60, die_change=45)",
+    "InjectionMolder": "profile = InjectionMolder(cavities=3, cooling_time=8)",
+    "Furnace": "profile = Furnace(batch_min=2, batch_max=6, heating_time=60)",
+    "RobotCell": 'profile = RobotCell(robot="Arm", pick_time=1, place_time=2)',
+    "Welder": "profile = Welder(seam_length=2, weld_speed=4)",
+    "Gauge": "profile = Gauge(nominal=20, tolerance=.05, drift=.01)",
+    "Packer": "profile = Packer(pack_size=4)",
+    "Palletizer": "profile = Palletizer(rows=2, columns=3, layers=4)",
+    "Printer3D": "profile = Printer3D(tray_size=4, material_per_part=2, deposition_rate=6)",
+    "ManualStation": "profile = ManualStation(learning=.1, fatigue_per_hour=.04)",
+    "AMR": 'amr = AMR("Outbound", (5, 5), speed=5)',
+    "ASRS": 'rack = ASRS("Rack", (20, 10), 8, 8, capacity=12)',
+    "Chute": 'slide = Chute("Slide", (20, 10), 12, 4)',
+    "ElectricPalletTruck": 'truck = ElectricPalletTruck("Truck", (5, 5))',
+    "GravityRoller": 'rollers = GravityRoller("Rollers", (20, 10), 12, 4, capacity=4)',
+    "HandCart": 'cart = HandCart("Cart", (5, 5), capacity=3)',
+    "OverheadCrane": 'crane = OverheadCrane("Bridge", (5, 5), operator=Worker("Sam", (3, 3)))',
+    "PalletJack": 'jack = PalletJack("Jack", (5, 5))',
+    "RailGuidedVehicle": 'rail = RailGuidedVehicle("Rail", (5, 5), axis="y")',
+    "RobotArm": 'arm = RobotArm("Arm", (5, 5), reach=12)',
+    "TuggerTrain": 'train = TuggerTrain("Train", (5, 5), capacity=4)',
+    "VerticalLift": 'lift = VerticalLift("Lift", (20, 10), 6, 6, length=15)',
+    "ProductionPlan": 'plan = ProductionPlan.from_csv("factory_data")',
+    "ProductionOrder": 'order = ProductionOrder("Rush", "Kit", 20, due=3600, priority=2)',
+    "Arrival": 'batch = Arrival(0, "Tube", 20)',
+    "ArrivalSchedule": 'schedule = ArrivalSchedule([Arrival(0, "Tube", 20)], repeat=600)',
+    "RateSchedule": 'schedule = RateSchedule([RateWindow(0, 7200, 45, "Tube")])',
+    "RateWindow": 'window = RateWindow(0, 7200, 45, "Tube")',
+    "Calendar": 'window = Calendar("Receiving", 300, 3600)',
+    "Trigger": 'trigger = Trigger("machine", "Press", "Tray", max_events=8)',
+    "StockItem": 'item = StockItem("Bearing", "Stores", initial=20)',
+    "Receipt": 'delivery = Receipt(600, "Bearing", 12)',
+    "Supplier": 'vendor = Supplier("Foundry", reliability=0.9, delay=600)',
+    "Transfer": 'move = Transfer(10, "Bearing", "Stores", "Line", 2)',
+    "StockAction": 'check = StockAction(60, "count", "Bearing", "Stores", 8)',
+    "InventoryPolicy": 'policy = InventoryPolicy(dispatch="ready", rejected_kit="return")',
+    "Inventory": 'stock = Inventory([StockItem("Bearing", "Stores", 20)])',
+    "BillOfMaterials": 'bom = BillOfMaterials({"Kit": {"Bearing": 2}})',
     "Operations": 'rules = Operations(batches={"Oven": Batch(2, 4)}, chargers=2)',
     "Order": 'order = Order("Rush", "Plate", quantity=4, due=120, priority=5)',
     "Stock": 'stock = Stock(initial=6, reorder_point=1, safety_stock=1, lot=6, lead_time=45)',
@@ -70,6 +112,7 @@ CLASS_EXAMPLES = {
 }
 
 VARIABLE_NAMES = {
+    "ProductionPlan": "plan",
     "Plant": "plant",
     "SimulationResult": "result",
     "ReplicationResult": "replications",
@@ -99,6 +142,19 @@ def signature(obj: object) -> str:
 
 def documentation(obj: object) -> str:
     notes = {
+        "ProductionPlan": "Configure orders, stock, source schedules, calendars and events together.",
+        "ProductionOrder": "Request a finished product. Larger priorities release first among eligible orders.",
+        "Arrival": "Demand for a named product at an absolute time in seconds.",
+        "ArrivalSchedule": "Timed batches in input order. Zero repeat runs the table once.",
+        "RateWindow": "Poisson batch intensity per hour between start and end.",
+        "Calendar": "Source admission window from start inclusive to end exclusive.",
+        "Trigger": "Generate bounded demand after a machine completion, inventory threshold crossing or order fulfillment.",
+        "StockItem": "One account per SKU and location. The first location supplies production. A positive lot size enables replenishment.",
+        "Receipt": "Add a dated external delivery to a stock account.",
+        "Supplier": "Set on-time probability, late delay and the fraction supplied per automatic purchase.",
+        "Transfer": "Move free stock between connected storage locations using the assigned transport.",
+        "StockAction": "Schedule a count, quarantine, clear, discard or order cancellation.",
+        "InventoryPolicy": "Choose ready or fifo dispatch and how to handle rejected kit siblings.",
         "Operations": "Plant-wide fleet constraints and named production rules. Traffic reservations and AGV charging default to enabled.",
         "Order": "Request a product quantity with absolute release and due times in seconds. Larger priorities release first.",
         "Stock": "Source inventory replenishment. The trigger is reorder point plus safety stock.",
@@ -141,7 +197,19 @@ def example(name: str, member_name: str | None = None, *, property_: bool = Fals
     variable = VARIABLE_NAMES.get(name, name[:1].lower() + name[1:])
     if property_:
         return f"value = {variable}.{member_name}"
+    if member_name == "travel_seconds":
+        return f"seconds = {variable}.travel_seconds(20, loaded=True)"
+    if member_name == "validate_stop":
+        return f"{variable}.validate_stop({variable}.center)"
+    if member_name == "path" and name != "Plant":
+        return f"points, feet = {variable}.path(plant, (2, 2), (6, 2), lambda path: False)"
     special = {
+        ("ProductionPlan", "from_csv"): 'plan = ProductionPlan.from_csv("factory_data")',
+        ("ProductionPlan", "from_records"): 'plan = ProductionPlan.from_records({"orders": []})',
+        ("ProductionPlan", "to_csv"): 'plan.to_csv("factory_data")',
+        ("ProductionPlan", "inject"): 'plan.inject(120, "Tube", 3)',
+        ("ProductionPlan", "validate"): 'plan.validate(plant)',
+        ("ProductionPlan", "check_project_limits"): 'plan.check_project_limits(3600)',
         ("Operations", "from_dict"): 'rules = Operations.from_dict({"chargers": 2})',
         ("Operations", "validate"): "rules.validate(plant)",
         ("SimulationResult", "assess"): "score = result.assess([target], costs)",
@@ -188,6 +256,10 @@ def main() -> None:
         "",
         "For the optional `manufacturing_sim_s.ai` package, see [AI projects in Python](ai-projects.md), "
         "[draft fields](plant-drafts.md#draft-format) and [extension rules](addons.md).",
+        "",
+        "See [production machines](machines.md) for equipment profiles and rates per minute.",
+        "",
+        "See [production planning](production-planning.md) for release schedules, inventory and assemblies.",
         "",
         "See the [operations study](operations-study.md) for complete examples, fleet defaults, cost assumptions and assessment formulas.",
         "",

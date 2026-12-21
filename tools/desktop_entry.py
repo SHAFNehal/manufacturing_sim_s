@@ -18,7 +18,7 @@ if __name__ == "__main__":
             from manufacturing_sim_s.ai.desktop import launch
             import tkinter
             make_app("test", "http://127.0.0.1:8080")
-            for path in [WEB / "index.html", WEB / "app.js", WEB.parent.parent / "library_logo.png"]:
+            for path in [WEB / "index.html", WEB / "app.js", WEB / "editor.js", WEB.parent.parent / "library_logo.png"]:
                 if not path.is_file():
                     raise FileNotFoundError(path)
             p = Project(machining_draft()).edit({"components.mill.processing_time": .75})

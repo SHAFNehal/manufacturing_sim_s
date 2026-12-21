@@ -8,6 +8,7 @@ from math import inf
 from typing import Any, Iterable, Mapping, Sequence
 
 from .distributions import Constant, Distribution, as_distribution
+from .equipment import MachineCycle, Settings
 from .exceptions import PlantConfigurationError
 from .extensions import ProcessingTimeRule
 from .policies import VALID_QUEUE_DISCIPLINES, FailureProfile, ShiftSchedule
@@ -84,45 +85,85 @@ class Worker(MobileResource):
         """Return whether this Worker has ``skill``; ``skills='all'`` is universal."""
         if skill is None or self.skills == "all":
             return True
-        return skill.casefold() in {item.casefold() for item in self.skills}
+        skills = [self.skills] if isinstance(self.skills, str) else self.skills
+        return skill.casefold() in {item.casefold() for item in skills}
+
+
+CREW_ROLES = ("operator", "loading_worker", "unloading_worker")
+MODES = ("manual", "semi_automatic", "automatic")
+
+
+@dataclass(eq=False, kw_only=True)
+class Staffing:
+    """Workers assigned to equipment by reference, shared with all other plant tasks."""
+    operating_mode: str = "automatic"
+    operator: Worker | None = None
+    loading_worker: Worker | None = None
+    unloading_worker: Worker | None = None
+    operator_skill: str | None = None
+    allowed_modes = MODES
+    default_skill = "transport"
+    handling_skill = "transport"
+
+    def _driver_for(self, fallback=None):
+        if self.operating_mode == "manual":
+            return self.operator or fallback
+        return None
 
 
 @dataclass(eq=False)
-class Forklift(MobileResource):
-    """Worker-operated transport equipment with configurable carrying capacity."""
+class Carrier(MobileResource, Staffing):
+    """Shared travel and per-part handling contract for powered and manual equipment."""
 
-    width: float = 4.0
-    depth: float = 8.0
-    speed: float = 8.0
     capacity: int = 1
     dwell_time: float = 0.0
+    load_time: float = field(default=0, kw_only=True)
+    unload_time: float = field(default=0, kw_only=True)
+    allowed_modes = ("automatic", "semi_automatic")
+    battery_powered = False
+    floor_traffic = True
+    multi_stop = False
 
-    def __post_init__(self) -> None:
+    def __post_init__(self):
         super().__post_init__()
-        if not isinstance(self.capacity, int) or self.capacity < 1:
+        if type(self.capacity) is not int or self.capacity < 1:
             raise PlantConfigurationError(f"{self.name} capacity must be at least 1.")
-        self.dwell_time = float(self.dwell_time)
-        if self.dwell_time < 0:
-            raise PlantConfigurationError(f"{self.name} dwell_time must be nonnegative.")
+        for key in ("speed", "dwell_time", "load_time", "unload_time"):
+            value = float(getattr(self, key))
+            if not 0 <= value < inf:
+                raise PlantConfigurationError(f"{self.name} invalid {key}.")
+            setattr(self, key, value)
+
+    def validate_stop(self, point):
+        """Check a pickup or drop-off center against this carrier's workspace."""
+
+    def path(self, plant, start, end, blocked):
+        """Return waypoints and feet. blocked(path) checks current traffic."""
+        return plant.path(start, end)
+
+    def travel_seconds(self, distance, loaded):
+        """Override for application-specific motion."""
+        return distance / self.speed
 
 
 @dataclass(eq=False)
-class AGV(MobileResource):
-    """An autonomous guided vehicle; no Worker is required."""
+class Forklift(Carrier):
+    """Driver-operated equipment."""
+    operating_mode: str = field(default="manual", kw_only=True)
+    allowed_modes = ("manual",)
+    default_skill = "forklift_operator"
+    width: float = 4
+    depth: float = 8
+    speed: float = 8
 
-    width: float = 3.0
-    depth: float = 5.0
-    speed: float = 6.0
-    capacity: int = 1
-    dwell_time: float = 0.0
 
-    def __post_init__(self) -> None:
-        super().__post_init__()
-        if not isinstance(self.capacity, int) or self.capacity < 1:
-            raise PlantConfigurationError(f"{self.name} capacity must be at least 1.")
-        self.dwell_time = float(self.dwell_time)
-        if self.dwell_time < 0:
-            raise PlantConfigurationError(f"{self.name} dwell_time must be nonnegative.")
+@dataclass(eq=False)
+class AGV(Carrier):
+    """Autonomous guided vehicle."""
+    width: float = 3
+    depth: float = 5
+    speed: float = 6
+    battery_powered = True
 
 
 @dataclass(eq=False)
@@ -164,6 +205,7 @@ class Source(PhysicalComponent):
     batch_size: int = 1
     products: Any = None
     product_mix: Mapping[Any, float] | None = None
+    arrival_plan: Any = None
 
     def __post_init__(self) -> None:
         super().__post_init__()
@@ -190,6 +232,8 @@ class Machine(PhysicalComponent):
     failure_profile: FailureProfile | None = None
     shift_schedule: ShiftSchedule | None = None
     queue_discipline: str = "FIFO"
+    cycle: MachineCycle = field(default_factory=MachineCycle, kw_only=True)
+    equipment: Settings | None = field(default=None, kw_only=True)
     processing_rule: ProcessingTimeRule | None = field(default=None, kw_only=True)
 
     def __post_init__(self) -> None:

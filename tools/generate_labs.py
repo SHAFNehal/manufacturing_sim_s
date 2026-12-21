@@ -937,6 +937,41 @@ def make_notebook(
         nbf.v4.new_code_cell(ANALYZE),
         nbf.v4.new_markdown_cell(f"## Engineering question\n\n> {question}\n\nState a hypothesis, cite evidence, and write an engineering conclusion."),
     ])
+    if lab_number == 10:
+        # Embed the model so a downloaded notebook needs no examples folder.
+        model = (ROOT / "examples/operator_tending.py").read_text(encoding="utf-8").split(
+            'if __name__ == "__main__":')[0].strip()
+        cells.extend([
+            nbf.v4.new_markdown_cell(
+                "## Can one operator tend two CNC spindles?\n\n"
+                "In this separate cell, two brackets arrive together. Each needs one second to load, "
+                "eight seconds to cut and one second to unload. Predict the last shipment time "
+                "if Lee can leave during cutting. Keep the earlier industrial line as your baseline."
+            ),
+            nbf.v4.new_code_cell(model),
+            nbf.v4.new_code_cell(
+                'attended = run_cell(False)\nunattended = run_cell(True)\n'
+                'display(pd.DataFrame({"Attended": summarize(attended), '
+                '"Unattended": summarize(unattended)}).T)\n'
+                'display(unattended.machine_phases[["slot", "phase", "start", "end"]])'
+            ),
+            nbf.v4.new_markdown_cell(
+                '### Test a shared fixture\n\nRun `run_cell(True, "Jig")`. Compare the last shipment, '
+                "operator seconds and processing seconds. Which resource prevents overlap? "
+                "Cite one phase interval to support your answer."
+            ),
+            nbf.v4.new_code_cell(
+                'shared = run_cell(True, "Jig")\nprint(summarize(shared))\n'
+                'display(shared.machine_phases[shared.machine_phases.phase == "shared resource wait"])'
+                if instructor else '# Run the shared-fixture case and explain your findings here.'
+            ),
+        ])
+        if instructor:
+            cells.append(nbf.v4.new_markdown_cell(
+                "The last shipment moves from second 20 to 11 when Lee can leave, then back to 20 "
+                "with one fixture. The second slot waits from 0 to 10 for the jig. Lee works 20, 4 "
+                "and 4 seconds. Both jobs still require 16 total cutting seconds."
+            ))
     if lab_number >= 13:
         cells.insert(3, nbf.v4.new_markdown_cell("## Student experiment\n\n" + STUDENT_TASKS[lab_number]))
         cells.append(nbf.v4.new_markdown_cell("## Test your conclusion"))

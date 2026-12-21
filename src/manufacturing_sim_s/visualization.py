@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from math import dist
 from typing import Any
 
 import matplotlib
@@ -13,13 +14,14 @@ from matplotlib.animation import FFMpegWriter, FuncAnimation, PillowWriter
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, Patch, Rectangle
 
-from .components import AGV, Buffer, Forklift, Machine, PhysicalComponent, Sink, Source, Worker
+from .components import AGV, Buffer, Conveyor, Forklift, Machine, PhysicalComponent, Sink, Source, Worker
 
 
 COMPONENT_COLORS = {
     Source: "#8dd3c7",
     Machine: "#80b1d3",
     Buffer: "#fdb462",
+    Conveyor: "#b3c7cd",
     Sink: "#b3de69",
     Worker: "#bc80bd",
     Forklift: "#fccde5",
@@ -111,14 +113,10 @@ def visualize_plant(
         )
         ax.add_patch(arrow)
     if show_legend:
-        kinds = [
-            kind
-            for kind in COMPONENT_COLORS
-            if any(isinstance(component, kind) for component in plant.components)
-        ]
+        colors = {type(component).__name__: _color(component) for component in plant.components}
         handles = [
-            Patch(facecolor=COMPONENT_COLORS[kind], edgecolor="#333333", label=kind.__name__)
-            for kind in kinds
+            Patch(facecolor=color, edgecolor="#333333", label=kind)
+            for kind, color in colors.items()
         ]
         if routes:
             handles.append(Line2D([0], [0], color="#444444", lw=1.5, label="Product route"))
@@ -375,6 +373,15 @@ def _part_position(result: Any, part: Any, at: float) -> tuple[float, float]:
         if at >= end:
             position = destination
         elif start <= at < end:
+            if event.get("legs"):
+                position = origin
+                for depart, arrive, points in event["legs"]:
+                    if at < depart:
+                        break
+                    if at < arrive:
+                        return _along_path(points, (at - depart) / (arrive - depart))
+                    position = points[-1]
+                return position
             fraction = (at - start) / (end - start) if end > start else 1.0
             return _interpolate(origin, destination, fraction)
         else:
@@ -395,13 +402,23 @@ def _resource_position_state(
         elif path["start"] <= at < path["end"]:
             fraction = (at - path["start"]) / (path["end"] - path["start"])
             return (
-                _interpolate(tuple(path["from_position"]), tuple(path["to_position"]), fraction),
+                _along_path(path.get("waypoints") or [path["from_position"], path["to_position"]], fraction),
                 bool(path["loaded"]),
                 bool(path.get("combined_with")),
             )
         else:
             break
     return position, False, False
+
+
+def _along_path(points, fraction):
+    lengths = [dist(a, b) for a, b in zip(points, points[1:])]
+    remaining = sum(lengths) * fraction
+    for a, b, length in zip(points, points[1:], lengths):
+        if length and remaining <= length:
+            return _interpolate(a, b, remaining / length)
+        remaining -= length
+    return points[-1]
 
 
 def _interpolate(a: tuple[float, float], b: tuple[float, float], fraction: float) -> tuple[float, float]:

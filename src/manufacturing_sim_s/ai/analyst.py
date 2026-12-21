@@ -14,7 +14,7 @@ def metrics(first, replications=None, costs=None):
     def rows(table):
         return json.loads(table.to_json(orient="records"))
 
-    return {"headline": rows(first.headline_metrics), "machines": rows(first.machine_metrics),
+    return {"planning": first.planning_metrics, "headline": rows(first.headline_metrics), "machines": rows(first.machine_metrics),
             "workers": rows(first.worker_metrics), "transporters": rows(first.transporter_metrics),
             "bottlenecks": rows(first.bottleneck_analysis()), "economics": first.economics(costs),
             "statistics": rows(replications.summary) if replications is not None else [],
@@ -24,7 +24,7 @@ def metrics(first, replications=None, costs=None):
 def evidence(snapshot):
     values = {}
     for table in ("headline", "machines", "statistics", "economics", "bottlenecks",
-                  "transporters", "workers", "custom"):
+                  "transporters", "workers", "custom", "planning"):
         rows = snapshot.get(table)
         if isinstance(rows, dict):
             values.update({f"{table}.{key}": val for key, val in rows.items()})

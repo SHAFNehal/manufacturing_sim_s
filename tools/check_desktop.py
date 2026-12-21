@@ -77,6 +77,66 @@ def main():
                     raise RuntimeError("The local server exited.")
                 time.sleep(.1)
             page.goto(origin + "/#check")
+            page.click("#manual")
+            page.select_option("#sheet", "components")
+            for i, kind in enumerate(["Source", "Combiner", "Sink", "AMR", "Worker", "CNC"], 1):
+                page.click("#addRow")
+                row = page.locator("#grid tbody tr").last
+                row.locator("select").first.select_option(kind)
+                def fill(key, value):
+                    row.get_by_label(f"{key} row {i}", exact=True).fill(str(value))
+                fill("id", f"s{i}")
+                fill("x", min(i*25, 110))
+                fill("y", 40 if kind == "CNC" else 20)
+                if kind == "CNC":
+                    fill("processing_time", 1)
+                    fill("cuts", "drill:2,finish:1")
+                    fill("loader", "s5")
+                    fill("load_time", 1)
+                    row.get_by_label(f"unattended row {i}", exact=True).select_option("true")
+                if kind == "AMR":
+                    fill("speed", 10)
+                    fill("load_time", 1)
+                    row.get_by_label(f"operating_mode row {i}", exact=True).select_option("semi_automatic")
+                    fill("loading_worker", "s5")
+                if kind == "Worker":
+                    fill("skills", "transport")
+                if i == 2:
+                    fill("processing_time", 5)
+                    fill("output_product", "Kit")
+            for sheet, rows in {
+                "products": [dict(id="Bolt", route="s1,s2"), dict(id="Kit", route="s2,s6,s3")],
+                "bom": [dict(parent="Kit", component="Bolt", quantity=2)],
+                "orders": [dict(name="Batch", product="Kit", quantity=3, due=45)],
+                "inventory": [dict(sku="Bolt", location="Stores", initial=4, rotation="fefo")],
+                "receipts": [dict(time=1, sku="Bolt", quantity=2, supply="confirmed")],
+                "inventory_policy": [dict(dispatch="ready", rejected_kit="quarantine")],
+            }.items():
+                page.select_option("#sheet", sheet)
+                for i, values in enumerate(rows, 1):
+                    page.click("#addRow")
+                    for k, v in values.items():
+                        field = page.get_by_label(f"{k} row {i}", exact=True)
+                        if k in ("rotation", "supply", "dispatch", "rejected_kit"):
+                            field.select_option(v)
+                        else:
+                            field.fill(str(v))
+            page.select_option("#sheet", "connections")
+            page.click("#links")
+            page.get_by_label("handler row 2", exact=True).fill("s4")
+            page.click("#savePlant")
+            page.wait_for_selector("#approve", timeout=6000)
+            page.fill("#hours", "0.25")
+            page.check("#approve")
+            page.click("#run")
+            page.locator("#watch").wait_for(timeout=20000)
+            page.click("#watch")
+            frame = page.frame_locator("iframe")
+            assert "CNC" in frame.locator("#machine").text_content()
+            frame.locator("#planning summary").click()
+            frame.get_by_text("Batch shipped", exact=False).wait_for()
+            page.click(".close")
+            page.click("#home")
             page.click("#demo")
             page.click("#prepared")
             assert page.is_disabled("#analyze")
@@ -100,7 +160,8 @@ def main():
             page.click("#best")
             page.check("#approve")
             page.click("#compare")
-            page.locator("#paired").wait_for()
+            page.wait_for_selector("#paired, #notice.error", timeout=60000)
+            assert page.locator("#paired").count(), (page.locator("#notice").inner_text(), errors)
             page.click("#addons")
             page.click("#example")
             page.check("#trust")

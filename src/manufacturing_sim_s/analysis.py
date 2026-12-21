@@ -7,6 +7,8 @@ from math import isfinite
 
 import pandas as pd
 
+from .components import Source
+
 
 @dataclass(frozen=True)
 class Costs:
@@ -51,11 +53,36 @@ def economics(run, costs=None):
             ("WAITING_FOR_WORKER", row.waiting_for_worker_time), ("IDLE", row.idle_time)
         ):
             kwh += seconds * c.state_kw.get(state, c.idle_kw) / 3600
+    materials = c.material * sum(x.units_released for x in run._metrics.sources.values())
+    stored_hours = 0
+    if run._metrics.production and run._metrics.production.accounts:
+        accounts = run._metrics.production.bins
+        issues = run.inventory
+        supplies = issues[(issues.time >= run.warm_up) & (issues.action == "consumed")]
+        materials += sum(accounts[r.sku, r.location].item.unit_cost * r.quantity for r in supplies.itertuples())
+        issues = issues[(issues.time >= run.warm_up) & issues.action.isin(["issued", "shipped"])]
+        for row in run.stock_balance.itertuples():
+            item = accounts[row.sku, row.location].item
+            stored_hours += row.observed_unit_hours
+            if item.unit_cost:
+                quantity = issues.loc[(issues.sku == row.sku) & (issues.location == row.location), "quantity"].sum()
+                materials += item.unit_cost * quantity
+                if any(p.name == row.sku and isinstance(p.route[0], Source) for p in run.plant.products):
+                    materials -= c.material * quantity
+        # Reverse only issues charged in this observation window. A staged
+        # sibling returned to inventory can be issued again to a later order.
+        for part in run._lifecycle():
+            if part.created_time < run.warm_up or not part.attributes.get("_returned"):
+                continue
+            location = part.attributes.get("stock_location")
+            if location:
+                price = accounts[part.product.name, location].item.unit_cost
+                materials -= price or (c.material if isinstance(part.product.route[0], Source) else 0)
     expenses = dict(
-        materials=c.material * sum(x.units_released for x in run._metrics.sources.values()),
+        materials=materials,
         labor=c.wage * len(run._metrics.workers) * hours,
         handling=c.handling * sum(t.travel_time for t in run._metrics.transporters.values()) / 3600,
-        holding=c.holding * run.average_wip * hours,
+        holding=c.holding * (run.average_wip * hours + stored_hours),
         scrap=c.scrap * run.units_scrapped,
         rework=c.rework * sum(sum(p.rework_counts.values()) for p in run.parts),
         energy=c.electricity * kwh, maintenance=c.maintenance * down,
@@ -217,6 +244,11 @@ def export_report(run, path, *, costs=None, ideal_cycles=None, targets=(), analy
             ["count", "mean", "sum"]).reset_index()
     for name, frame in [
         ("Criteria", pd.DataFrame(grade["criteria"])), ("Production", run.headline_metrics),
+        ("Plan and actuals", pd.DataFrame([run.planning_metrics]) if run.planning_metrics else pd.DataFrame()),
+        ("Machine phases", run.machine_phases),
+        ("Stock balance", run.stock_balance), ("Supplier performance", run.supplier_metrics),
+        ("Kit dispositions", run.dispositions), ("Stock transfers", run.stock_transfers),
+        ("Material balance", run.material_balance if run._metrics.production else pd.DataFrame()),
         ("Orders", run.order_metrics), ("Equipment effectiveness", effectiveness(run, ideal_cycles)),
         ("Bottleneck evidence", run.bottleneck_analysis()), ("Fleet", run.transporter_metrics),
         ("Economics · USD", pd.Series(economics(run, costs)).rename_axis("metric").reset_index(name="value")),

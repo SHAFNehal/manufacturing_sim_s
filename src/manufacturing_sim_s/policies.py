@@ -5,7 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Protocol, Sequence, runtime_checkable
 
-from .distributions import Distribution, as_distribution
+from math import isfinite
+
+from .distributions import Constant, Distribution, as_distribution
 from .exceptions import PlantConfigurationError
 
 VALID_QUEUE_DISCIPLINES = frozenset({"FIFO", "LIFO", "SPT", "EDD", "PRIORITY"})
@@ -57,6 +59,10 @@ class FailureProfile:
     def __post_init__(self) -> None:
         self.mtbf = as_distribution(self.mtbf)
         self.mttr = as_distribution(self.mttr)
+        if isinstance(self.mtbf, Constant) and not 0 < self.mtbf.value < float("inf"):
+            raise PlantConfigurationError("MTBF must be positive and finite.")
+        if isinstance(self.mttr, Constant) and not isfinite(self.mttr.value):
+            raise PlantConfigurationError("MTTR must be finite.")
         self.mode = self.mode.casefold()
         if self.mode not in {"busy_time", "calendar_time"}:
             raise PlantConfigurationError("FailureProfile mode must be 'busy_time' or 'calendar_time'.")

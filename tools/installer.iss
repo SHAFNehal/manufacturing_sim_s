@@ -1,6 +1,6 @@
 [Setup]
 AppName=Manufacturing Simulator (Small)
-AppVersion=2.1.0
+AppVersion=2.2.0a1
 DefaultDirName={localappdata}\ManufacturingSimulator
 PrivilegesRequired=lowest
 OutputDir=..\dist

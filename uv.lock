@@ -1262,7 +1262,7 @@ wheels = [
 
 [[package]]
 name = "manufacturing-sim-s"
-version = "2.1.0"
+version = "2.2.0a1"
 source = { editable = "." }
 dependencies = [
     { name = "imageio-ffmpeg" },

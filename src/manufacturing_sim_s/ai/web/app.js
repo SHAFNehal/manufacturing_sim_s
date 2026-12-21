@@ -28,12 +28,12 @@ function connection(){
 async function refresh(){home=await api("home");connection()}
 async function welcome(){
  project=null;await refresh();
- view.innerHTML='<div class="hero"><div class="tag">Local workspace</div><h1>What would you like to simulate?</h1>Start with a sketch, describe a production line or try the guided example.</div>'+
- '<div class="cards">'+[["upload","Upload a layout","Use a photo, sketch or floor plan."],["describe","Describe a plant","Tell the assistant about your process."],["demo","Try an example","Review a machining line. No model or API key needed."],["import","Open a project","Restore an exported project ZIP."]].map(([id,title,hint])=>
+ view.innerHTML='<div class="hero"><div class="tag">Local workspace</div><h1>What would you like to simulate?</h1>Build a plant with coordinates and tables, try an example or connect an optional assistant.</div>'+
+ '<div class="cards">'+[["manual","Create plant manually","Build a layout, assembly routes and production orders offline."],["upload","Upload a layout","Use a photo, sketch or floor plan."],["describe","Describe a plant","Tell the assistant about your process."],["demo","Try an example","Review a machining line. No model or API key needed."],["import","Open a project","Restore an exported project ZIP."]].map(([id,title,hint])=>
  '<button class="card" id="'+id+'">'+title+' ↗<small>'+hint+'</small></button>').join("")+'</div>'+
  '<h2>Saved projects</h2><div class="row">'+(home.projects.map((id,i)=>'<button id="project'+i+'">'+esc(home.titles[id]||id)+'<small>'+esc(id)+'</small></button>').join("")||"Your projects will appear here.")+'</div>';
  home.projects.forEach((name,i)=>on("project"+i,async()=>show(await api("open",{name}))));
- on("demo",async()=>show(await api("demo")));on("upload",()=>create(true));on("describe",()=>create(false));
+ on("manual",()=>editor());on("demo",async()=>show(await api("demo")));on("upload",()=>create(true));on("describe",()=>create(false));
  on("import",()=>{modal('<h2>Restore a project</h2><p>Opens the draft for fresh review. Original run files remain in your ZIP.</p><input type=file id=archive accept=".zip"><button id=restore>Restore</button>');on("restore",async()=>show(await api("import",{file:await fileData($("#archive").files[0])})))});
 }
 function configure(){
@@ -58,7 +58,19 @@ function create(image){
  notice("Reading your plant…");await show(await api("create",{file,text:$("#prompt").value}))});
 }
 function inputFor(issue){
- const path=issue.path, k=path.split(".").pop(), options=k==="length"?["ft","m"]:k==="time"?["s","min"]:path.startsWith("connections.")?["direct",...Object.keys(project.draft.components||{}).filter(id=>["Worker","AGV"].includes(project.draft.components[id].type))]:null;
+ const path=issue.path, k=path.split(".").pop(), components=project.draft.components||{};
+ const workers=Object.keys(components).filter(id=>components[id].type==="Worker");
+ const handlers=["direct",...workers];
+ const needsDriver=c=>c&&!c.operator&&(c.operating_mode?c.operating_mode==="manual":home.driven.includes(c.type));
+ for(const [id,c] of Object.entries(components)){
+   if(home.vehicles.includes(c.type)&&needsDriver(c))handlers.push(...workers.map(w=>id+"+"+w));
+   else if(home.vehicles.includes(c.type))handlers.push(id);
+ }
+ for(const [id,ids] of Object.entries(project.draft.pools||{})){
+   if(ids.some(m=>needsDriver(components[m])))handlers.push(...workers.map(w=>id+"+"+w));
+   else handlers.push(id);
+ }
+ const options=["operator","loading_worker","unloading_worker"].includes(k)?workers:path==="units.length"?["ft","m"]:path==="units.time"?["s","min"]:path.startsWith("connections.")?handlers:null;
  const current=path.split(".").reduce((a,b)=>a?.[b],project.draft);
  const attrs=' data-path="'+esc(path)+'"';
  if(options)return '<select'+attrs+'><option value="">Choose…</option>'+options.map(x=>'<option>'+esc(x)+'</option>').join("")+'</select>';
@@ -73,7 +85,7 @@ function parse(s){try{return JSON.parse(s)}catch{return s}}
 async function show(p){
  dialog.close();notice("");project=p;
  const demo=p.history[0]?.startsWith("Guided example"), issues=p.issues.filter(i=>i.level!=="info").sort((a,b)=>(b.level==="blocking")-(a.level==="blocking"));
- view.innerHTML='<div class="tag">Clarify → Review → Simulate → Results</div><h1>'+esc(p.draft.plant?.name||p.name)+'</h1><div class="row"><small>Saved locally · '+esc(p.name)+'</small><button id=export>Export project</button><button id=addons>Add-ons</button></div>'+
+ view.innerHTML='<div class="tag">Clarify → Review → Simulate → Results</div><h1>'+esc(p.draft.plant?.name||p.name)+'</h1><div class="row"><small>Saved locally · '+esc(p.name)+'</small><button id=editor>Edit plant</button><button id=export>Export project</button><button id=addons>Add-ons</button></div>'+
  '<div class="split"><div class=panel><h2>Review the details</h2>'+
  (demo?'<div class=status>Guided example · prepared interpretation. Try a 0.75 minute cycle with one slot at [11, 4].</div>':'')+
  p.history.map(x=>'<div class=line>'+esc(x)+'</div>').join("")+
@@ -91,7 +103,7 @@ async function show(p){
  on("limits",()=>edit({"plant.daily_hours":+$("#daily").value,"plant.conwip_limit":$("#limit").value?+$("#limit").value:null}));
  on("answer",()=>edit(Object.fromEntries([...view.querySelectorAll("[data-path]")].filter(e=>e.value).map(e=>[e.dataset.path,parse(e.value)]))));
  on("change",()=>edit({[$("#path").value]:parse($("#value").value)}));
- on("prepared",()=>edit({"components.mill.position":[11,4],"components.mill.capacity":1,"components.mill.processing_time":.75}));
+ on("editor",()=>editor(p.draft));on("prepared",()=>edit({"components.mill.position":[11,4],"components.mill.capacity":1,"components.mill.processing_time":.75}));
  on("chat",async()=>{notice("Reviewing changes…");await show(await api("chat",{text:$("#message").value}))});
  on("export",()=>{modal('<h2>Portable project</h2><label><input id=draw type=checkbox> Include drawing</label><label><input type=checkbox id=history> Include conversation</label><button id=zip>Download ZIP</button>');on("zip",async()=>{download(await api("export",{drawing:$("#draw").checked,conversation:$("#history").checked},true),p.name+".zip");dialog.close()})});
  async function layout(original){

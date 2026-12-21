@@ -113,6 +113,8 @@ class Project:
         if not isinstance(seed, int) or seed < 0 or type(replications) is not int:
             raise ValueError("Seed and replication count must be nonnegative integers.")
         plant = self.draft.build()
+        if plant.production_plan:
+            plant.production_plan.check_project_limits(duration)
         for component in plant.components:
             if getattr(component, "capacity", None) and component.capacity > 10000:
                 raise ValueError("Capacity exceeds the project limit of 10000.")

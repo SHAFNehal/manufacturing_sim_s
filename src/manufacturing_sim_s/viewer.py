@@ -19,6 +19,11 @@ def build_viewer_payload(result: Any) -> dict[str, Any]:
     mobile = []
     comp_by_name = {c.name: c for c in plant.components}
 
+    phases = {}
+    for row in result._metrics.station_events:
+        if row["end"] > row["start"]:
+            phases.setdefault(row["machine"], {}).setdefault(row["slot"], []).extend([
+                [row["start"], row["phase"]], [row["end"], ""]])
     for comp in plant.components:
         if comp.is_stationary:
             kind = type(comp).__name__
@@ -34,6 +39,9 @@ def build_viewer_payload(result: Any) -> dict[str, Any]:
             }
             if isinstance(comp, Machine):
                 m = result._metrics.machines[comp.name]
+                entry["profile"] = type(comp.equipment).__name__ if comp.equipment else ""
+                entry["phases"] = [[[0, ""], *sorted(rows, key=lambda x: x[0])]
+                                   for rows in phases.get(comp.name, {}).values()]
                 entry["capacity"] = comp.capacity
                 entry["state_timeline"] = [[round(t, 3), s] for t, s in m.state_timeline]
                 entry["queue_timeline"] = [[round(t, 3), int(v)] for t, v in m.queue.timeline]
@@ -102,10 +110,18 @@ def build_viewer_payload(result: Any) -> dict[str, Any]:
                 else part.attributes.get("_consumed_at", result.elapsed_time)
             )
         )
-        start_comp = part.product.route[0]
+        start_comp = part.product.route[-1] if ("stock_lot" in part.attributes and
+                                                isinstance(part.product.route[0], Combiner)) else part.product.route[0]
+        if part.attributes.get("_converted") and part.history:
+            start_comp = comp_by_name.get(part.history[0].get("resource"), start_comp)
         moves = []
         for ev in part.history:
             if ev["event_type"] == "transport_end":
+                if ev.get("legs"):
+                    for start, end, waypoints in ev["legs"]:
+                        points = [[round(x, 2), round(y, 2)] for x, y in waypoints]
+                        moves.append([round(start, 3), round(end, 3), *points[0], *points[-1], points])
+                    continue
                 end_t = float(ev["timestamp"])
                 start_t = end_t - float(ev["duration"])
                 o_comp = comp_by_name.get(ev["from_location"])
@@ -128,6 +144,8 @@ def build_viewer_payload(result: Any) -> dict[str, Any]:
         parts_data.append(
             {
                 "id": part.part_id,
+                "lineage": " · ".join(str(x) for x in (part.attributes.get("order"), part.attributes.get("lot"),
+                    part.attributes.get("stock_lot"), part.attributes.get("container"), *part.attributes.get("from_parts", [])) if x),
                 "product": part.product.name,
                 "t0": round(float(part.created_time), 3),
                 "t1": round(float(terminal), 3),
@@ -155,7 +173,17 @@ def build_viewer_payload(result: Any) -> dict[str, Any]:
         for d in getattr(result._metrics, "decision_log", [])
     ]
 
+    planning = []
+    if result._metrics.production:
+        for o in result._metrics.production.orders.values():
+            times = sorted(p.completion_time for p in result._lifecycle()
+                           if p.completion_time is not None and p.attributes.get("order") == o.name)
+            planning.append([o.name + " shipped", [[0, 0]] + [[t, i+1] for i, t in enumerate(times)], f"/{o.quantity}"])
+        for sku, location in result._metrics.production.bins:
+            timeline = [[r["time"], r["available"]] for r in result._metrics.inventory if r["sku"] == sku and r["location"] == location]
+            planning.append([sku + " available · " + location, timeline, ""])
     return {
+        "planning": planning,
         "name": result.scenario_name,
         "width": float(plant.width),
         "height": float(plant.height),
@@ -544,6 +572,8 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
     </div>
     <div class="card">
+      <details id="planning" hidden><summary>Orders and stock</summary>
+        <div id="balances" style="white-space:pre-line"></div></details>
       <details id="analysis">
         <summary>Explore run</summary>
         <label>Product routes and parts<select id="product"><option value="">All products</option></select></label>
@@ -792,7 +822,7 @@ const product = byId("product"), parts = byId("part"), machine = byId("machine")
 let tracked = null, heatCells = null, events = null;
 for (const name of new Set([...DATA.edges.map(e=>e.product), ...DATA.parts.map(p=>p.product)]))
   product.add(new Option(name,name));
-for (const m of machines) machine.add(new Option(m.name,m.name));
+for (const m of machines) machine.add(new Option(m.profile ? m.name+" · "+m.profile : m.name,m.name));
 if (!machines.length) {
   machine.add(new Option("No machines",""));
   byId("timeline").hidden = true;
@@ -817,7 +847,7 @@ byId("analysis").ontoggle = () => {
 parts.onchange = () => {
   tracked = DATA.parts.find(p=>p.id===parts.value);
   if (tracked) seekReplay(tracked.t0);
-  byId("history").textContent = tracked ? tracked.events.map(
+  byId("history").textContent = tracked ? (tracked.lineage ? tracked.lineage+"\n" : "") + tracked.events.map(
     ([t,kind,where])=>t+" s · "+kind.replaceAll("_"," ")+" "+where).join("\n") : "";
 };
 function seekReplay(t) {
@@ -1017,7 +1047,7 @@ function draw() {
     const sw = c.w * cam.scale, sh = c.h * cam.scale;
     const style = c.state_timeline
       ? (T.states[valueAt(c.state_timeline, simTime)] || T.kinds.Machine)
-      : (T.kinds[c.kind] || T.kinds.Conveyor);
+      : (T.kinds[c.kind] || (c.kind === "ASRS" ? T.kinds.Buffer : T.kinds.Conveyor));
     const state = c.state_timeline ? valueAt(c.state_timeline, simTime) : null;
 
     ctx.fillStyle = style.bg;
@@ -1040,7 +1070,9 @@ function draw() {
     if (state) {
       ctx.fillStyle = style.bd;
       ctx.font = `700 ${Math.max(9, Math.min(12, cam.scale * 1.5))}px sans-serif`;
-      ctx.fillText(stateLabel(state), sx + sw / 2, sy + sh / 2 + 8);
+      const phase = c.phases?.map(t => valueAt(t,simTime)).find(Boolean);
+      const label = phase && ["SETUP","PROCESSING"].includes(state) ? phase : stateLabel(state);
+      ctx.fillText(label, sx + sw / 2, sy + sh / 2 + 8, Math.max(1,sw-6));
       const q = valueAt(c.queue_timeline, simTime);
       if (q > 0) {
         const bwq = 28, bhq = 16;
@@ -1165,6 +1197,11 @@ function draw() {
   ctx.textAlign = "left"; ctx.textBaseline = "bottom";
   ctx.fillText("20 ft", sbX, sbY - 5);
 
+  if (DATA.planning?.length) {
+    byId("planning").hidden = false;
+    if (byId("planning").open) byId("balances").textContent = DATA.planning.map(
+      ([label, timeline, suffix])=>label+" · "+valueAt(timeline,simTime)+suffix).join("\n");
+  }
   // Sync live KPIs
   document.getElementById("kProd").textContent = valueAt(DATA.completed_timeline, simTime);
   document.getElementById("kWip").textContent = valueAt(DATA.wip_timeline, simTime);

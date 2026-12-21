@@ -1,5 +1,23 @@
 """A beginner-friendly manufacturing simulation framework built on SimPy."""
 
+from .equipment import (
+    MachineCycle, CNC, Lathe, Mill, Press, InjectionMolder, Furnace, RobotCell,
+    Welder, Gauge, Packer, Palletizer, Printer3D, ManualStation,
+)
+from .handling import (
+    AMR,
+    ASRS,
+    Chute,
+    GravityRoller,
+    VerticalLift,
+    ElectricPalletTruck,
+    HandCart,
+    OverheadCrane,
+    PalletJack,
+    RailGuidedVehicle,
+    RobotArm,
+    TuggerTrain,
+)
 from .analysis import Costs, Target
 from .dashboard import export_comparison
 from .components import (
@@ -38,6 +56,7 @@ from .experiments import (
     Optimizer,
 )
 from .operations import Operations, Order, Batch, Stock, Maintenance, Inspection
+from .planning import ProductionPlan, ProductionOrder, StockItem, Inventory, BillOfMaterials, Arrival, ArrivalSchedule, RateSchedule, RateWindow, Calendar, Trigger, Receipt, Supplier, StockAction, Transfer, InventoryPolicy
 from .plant import Plant
 from .policies import FailureProfile, KanbanLoop, Policy, ShiftSchedule
 from .results import (
@@ -59,12 +78,26 @@ from .routing import (
 )
 from .spatial import NavGraph
 
-__version__ = "2.1.0"
+__version__ = "2.2.0a1"
 
 __all__ = [
+    "ProductionPlan", "ProductionOrder", "StockItem", "Inventory", "BillOfMaterials", "Arrival", "ArrivalSchedule", "RateSchedule", "RateWindow", "Calendar", "Trigger", "Receipt", "Supplier", "StockAction", "Transfer", "InventoryPolicy",
     "Costs", "Target", "export_comparison",
     "Operations", "Order", "Batch", "Stock", "Maintenance", "Inspection",
     "AGV",
+    "AMR",
+    "ASRS",
+    "Chute",
+    "GravityRoller",
+    "VerticalLift",
+    "ElectricPalletTruck",
+    "HandCart",
+    "OverheadCrane",
+    "PalletJack",
+    "RailGuidedVehicle",
+    "RobotArm",
+    "TuggerTrain",
+
     "Buffer",
     "ChoiceParam",
     "Combiner",
@@ -85,6 +118,21 @@ __all__ = [
     "KanbanLoop",
     "LayoutError",
     "Machine",
+    "MachineCycle",
+    "CNC",
+    "Lathe",
+    "Mill",
+    "Press",
+    "InjectionMolder",
+    "Furnace",
+    "RobotCell",
+    "Welder",
+    "Gauge",
+    "Packer",
+    "Palletizer",
+    "Printer3D",
+    "ManualStation",
+
     "ManufacturingSimError",
     "NavGraph",
     "Normal",

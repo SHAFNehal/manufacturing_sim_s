@@ -315,3 +315,81 @@ def test_optional_analyst_uses_recorded_evidence_and_preserves_results(line, tmp
     assert "Executive summary" in path.read_text(encoding="utf-8") and "single simulation run" in path.read_text(encoding="utf-8")
     original.export_report(path)
     assert "AI interpretation" not in path.read_text(encoding="utf-8")
+
+
+def test_handling_draft_and_local_rule(line):
+    from manufacturing_sim_s.ai import PlantDraft, Project, addons
+
+    line["units"] = {"length": "m", "time": "min"}
+    line["components"].update({
+        "truck": dict(type="ElectricPalletTruck", position=[1, 1], speed=60, load_time=0.25),
+        "driver": dict(type="Worker", position=[1, 1]),
+        "b": dict(type="GravityRoller", position=[21, 2], width=3, depth=3,
+                  length=6, speed=60, mtbf=2, mttr=0.5, accumulating=False),
+    })
+    line["connections"]["a>b"] = "truck"
+    review = PlantDraft(line).review()
+    assert not review.ready
+    assert any(i.path == "connections.a>b" and "Who drives truck" in i.message for i in review.issues)
+    line["connections"]["a>b"] = "truck+driver"
+    project = Project(PlantDraft(line), "handling").save()
+    spec = dict(name="scan", version=1, target="truck", hook="handling",
+                description="Scan at pickup", expression="base + 3 * count if loading else base",
+                tests=[dict(inputs=dict(base=15, count=1, loading=1), expected=18)])
+    info = addons.manage(project, "create", spec=spec)
+    addons.manage(project, "enable", "scan", approved_hash=info["hash"])
+    project.approve()
+    run = project.run(1)
+    assert run.transporter_metrics.iloc[0].handling_time == 21
+    assert run.parts[0].transport_time == pytest.approx(21 + 20 + 6)
+
+
+def test_equipment_crew_draft(line):
+    from manufacturing_sim_s.ai import PlantDraft
+
+    line["components"].update({
+        "bridge": dict(type="OverheadCrane", position=[1, 1], speed=5),
+        "sam": dict(type="Worker", position=[2, 2], skills="crane_operator, transport"),
+        "lee": dict(type="Worker", position=[2, 2], skills="rigging"),
+        "b": dict(type="VerticalLift", position=[21, 2], width=3, depth=3,
+                  operating_mode="semi_automatic", loading_worker="sam", load_time=2),
+    })
+    line["connections"]["a>b"] = "bridge"
+    draft = PlantDraft(line)
+    assert not draft.review().ready
+    draft.update("components.bridge.operator", "sam")
+    draft.update("components.bridge.loading_worker", "lee")
+    draft.approve()
+    run = draft.build().run(1)
+    assert run.units_produced == 1
+    assert run.worker_metrics.set_index("worker").loc["lee", "operating_machine_time"] == 15
+    draft.update("components.bridge.operator", "unknown")
+    assert not draft.review().ready
+    draft.update("components.bridge.operator", None)
+    draft.update("components.bridge.loading_worker", None)
+    draft.update("components.bridge.operating_mode", "automatic")
+    assert draft.review().ready
+
+
+def test_warehouse_tables_and_transfer_edge(line, tmp_path):
+    from manufacturing_sim_s.ai import PlantDraft
+    line["draft_version"] = 2
+    line["components"].update({
+        "rack": dict(type="ASRS", name="Rack", position=[2, 24], width=5, depth=5),
+        "feed": dict(type="Buffer", position=[24, 24], width=5, depth=5, capacity=3),
+        "lee": dict(type="Worker", position=[2, 20], skills="transport"),
+    })
+    line["production"] = dict(
+        inventory=[dict(sku="Plate", location="Line", storage="feed"),
+                   dict(sku="Plate", location="Main", storage="Rack", initial=1,
+                        picker="lee", pick_time=2, rotation="fefo")],
+        injections=[dict(time=0, product="Plate")],
+        transfers=[dict(time=1, sku="Plate", source="Main", destination="Line", quantity=1)],
+        inventory_policy=[dict(dispatch="ready", rejected_kit="quarantine")])
+    draft = PlantDraft(line)
+    assert any(i.path == "connections.rack>feed" for i in draft.review().issues)
+    draft.update("connections.rack>feed", "lee")
+    draft = draft.with_tables(draft.export_tables(tmp_path))
+    draft.approve()
+    run = draft.build().run(100)
+    assert run.units_produced == 1 and not run.material_balance.difference.any()

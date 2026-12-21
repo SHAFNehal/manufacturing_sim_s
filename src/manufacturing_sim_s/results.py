@@ -206,7 +206,11 @@ class SimulationResult:
             machine = machines[name]
             capacity_time = obs_elapsed * machine.capacity
             state_totals: dict[str, float] = {}
+            scheduled_work = 0.0
             for slot_tl in values.slot_timelines:
+                scheduled_work += integrate_state_timeline(
+                    slot_tl, self.warm_up, min(self.elapsed_time, self.scheduled_duration)
+                ).get("PROCESSING", 0.0)
                 slot_sum = integrate_state_timeline(slot_tl, self.warm_up, self.elapsed_time)
                 for state, dur in slot_sum.items():
                     state_totals[state] = state_totals.get(state, 0.0) + dur
@@ -224,6 +228,7 @@ class SimulationResult:
                 {
                     "machine": name,
                     "capacity": machine.capacity,
+                    "equipment": type(machine.equipment).__name__ if machine.equipment else type(machine).__name__,
                     "processing_time": processing,
                     "setup_time": setup,
                     "down_time": down,
@@ -232,7 +237,7 @@ class SimulationResult:
                     "starved_time": starved,
                     "waiting_for_worker_time": waiting_worker,
                     "idle_time": idle,
-                    "scheduled_utilization": processing / (obs_scheduled * machine.capacity)
+                    "scheduled_utilization": scheduled_work / (obs_scheduled * machine.capacity)
                     if obs_scheduled
                     else 0.0,
                     "elapsed_utilization": processing / capacity_time
@@ -270,13 +275,15 @@ class SimulationResult:
 
     @property
     def transporter_metrics(self) -> pd.DataFrame:
-        """Return Forklift and AGV motion and reservation utilization."""
+        """Return carrier trips, handling time, motion and reservation utilization."""
         rows = []
         obs_elapsed = self.observation_elapsed
         for name, values in self._metrics.transporters.items():
             rows.append(
                 {
                     "transporter": name,
+                    "trips": values.trips,
+                    "handling_time": values.handling_time,
                     "traffic_wait": values.traffic_wait,
                     "battery_fraction": values.charge,
                     "charges": values.charges,
@@ -433,11 +440,17 @@ class SimulationResult:
         print(frame.to_string(index=False, formatters={"value": lambda value: f"{value:,.3f}"}))
         return frame
 
+    @property
+    def machine_phases(self):
+        """Equipment tasks, durations, labor assignments, material lots and measurements."""
+        return pd.DataFrame(self._metrics.station_events)
+
     def dataframes(self) -> dict[str, pd.DataFrame]:
         """Return every standard table using stable export names."""
         frames = {
             "headline": self.headline_metrics,
             "machines": self.machine_metrics,
+            "machine_phases": self.machine_phases,
             "workers": self.worker_metrics,
             "transporters": self.transporter_metrics,
             "buffers": self.buffer_metrics,
@@ -446,7 +459,18 @@ class SimulationResult:
             "parts": self.part_metrics,
             "from_to": self.from_to_matrix,
         }
-        if self.plant.operations.orders:
+        if self._metrics.production:
+            frames["planning"] = pd.DataFrame([self.planning_metrics])
+            frames["stock_balance"] = self.stock_balance
+            frames["deliveries"] = self.deliveries
+            frames["stock_transfers"] = self.stock_transfers
+            frames["supplier_metrics"] = self.supplier_metrics
+            frames["dispositions"] = self.dispositions
+            frames["material_balance"] = self.material_balance
+            frames["inputs"] = self.input_log
+            frames["genealogy"] = self.genealogy
+            frames["kits"] = self.kit_readiness
+        if self.plant.operations.orders or (self._metrics.production and self._metrics.production.orders):
             frames["orders"] = self.order_metrics
         if self._metrics.inventory:
             frames["inventory"] = self.inventory
@@ -510,8 +534,203 @@ class SimulationResult:
         return pd.DataFrame(self._metrics.inventory)
 
     @property
+    def input_log(self):
+        """Planned batches with release counts and actual admission times."""
+        production = self._metrics.production
+        if not production:
+            return pd.DataFrame()
+        return pd.DataFrame([dict(row, blocked_by=production.blocked.get(row["source"], "")
+                                  if row["released"] < row["quantity"] else "")
+                             for row in production.inputs])
+
+    def replay_inputs(self):
+        """Return external injections as a directly reusable list of Arrival records."""
+        from .planning import Arrival
+        production = self._metrics.production
+        return [Arrival(**{key: row[key] for key in Arrival.__dataclass_fields__})
+                for row in production.inputs if row["cause"] == "injection"] if production else []
+
+    @property
+    def kit_readiness(self):
+        """Time when all purchased inputs for each finished unit were available."""
+        production = self._metrics.production
+        if not production:
+            return pd.DataFrame()
+        return pd.DataFrame([dict(order=k["order"], unit=k["unit"], lot=k["lot"],
+                                  inputs=len(k["requests"]), ready=k["ready"],
+                                  waiting=sum(j.stock is not None and not j.stock.triggered
+                                              for j in k["requests"]))
+                             for k in production.kits.values()])
+
+    @property
+    def stock_transfers(self):
+        """Physical transfers, one row per unit including capacity waits."""
+        production = self._metrics.production
+        return pd.DataFrame(production.moves if production else [])
+
+    @property
+    def deliveries(self):
+        """Scheduled and automatic supply commitments including open orders."""
+        production = self._metrics.production
+        return pd.DataFrame(production.deliveries if production else [])
+
+    @property
+    def supplier_metrics(self):
+        """Due deliveries, unit fill and on-time in-full delivery by supplier."""
+        deliveries = self.deliveries
+        if deliveries.empty:
+            return deliveries
+        rows = []
+        for name, group in deliveries.groupby("supplier"):
+            due = group[group.due < min(self.elapsed_time, self.scheduled_duration)]
+            rows.append(dict(supplier=name or "Unspecified", due=len(due),
+                             pending=int(group.actual.isna().sum()), ordered=due.ordered.sum(),
+                             received=due.received.sum(),
+                             fill_rate=due.received.sum()/due.ordered.sum() if len(due) else None,
+                             otif=(due.status == "on time").mean() if len(due) else None))
+        return pd.DataFrame(rows)
+
+    @property
+    def dispositions(self):
+        """Staged siblings held, returned, quarantined or scrapped after a kit fails."""
+        production = self._metrics.production
+        return pd.DataFrame(production.dispositions if production else [])
+
+    def _lifecycle(self):
+        production = self._metrics.production
+        return production.archive + self.parts if production and production.archive else self.parts
+
+    @property
+    def material_balance(self):
+        """Reconcile external inputs, stores, transformations and WIP by SKU."""
+        from collections import Counter
+        counts = {p.name: Counter() for p in self.plant.products}
+        for row in self.stock_balance.itertuples():
+            counts.setdefault(row.sku, Counter()).update(consumed=row.consumed, opening=row.opening, receipts=row.received, stores=row.closing,
+                                   gains=row.gain, losses=row.loss + row.expired + row.discard,
+                                   in_transit=row.transfer_out-row.transfer_in)
+        for part in self._lifecycle():
+            count = counts[part.product.name]
+            if part.attributes.get("_converted"):
+                count["produced"] += 1
+            elif "stock_lot" not in part.attributes:
+                count["receipts" if isinstance(part.product.route[0], Source) else "produced"] += 1
+            if part.completion_time is not None:
+                count["shipped"] += 1
+            elif part.scrapped_time is not None:
+                count["scrapped"] += 1
+            elif part.attributes.get("_returned"):
+                continue
+            elif "_consumed_at" in part.attributes:
+                count["consumed"] += 1
+            else:
+                count["wip"] += 1
+        keys = "opening receipts produced gains consumed shipped scrapped stores wip losses in_transit".split()
+        return pd.DataFrame([dict(sku=k, **{field: values[field] for field in keys},
+                                  difference=sum(values[x] for x in keys[:4])-sum(values[x] for x in keys[4:]))
+                             for k, values in counts.items()])
+
+    @property
+    def stock_balance(self):
+        """Physical store balances. Issued materials leave stores for WIP."""
+        frame = self.inventory
+        if "sku" not in frame:
+            return pd.DataFrame()
+        balances = []
+        for (sku, location), group in frame.groupby(["sku", "location"], sort=False):
+            totals = group.groupby("action").quantity.sum().to_dict()
+            last = group.iloc[-1]
+            group = group.drop_duplicates("time", keep="last")
+            end = min(self.elapsed_time, self.scheduled_duration)
+            seconds = (group.time.shift(-1).fillna(end).clip(upper=end) - group.time).clip(lower=0)
+            observed = (group.time.shift(-1).fillna(end).clip(upper=end)
+                        - group.time.clip(lower=self.warm_up)).clip(lower=0)
+            empty = (group.available == 0) & (seconds > 0)
+            balances.append(dict(sku=sku, location=location, opening=totals["opening"],
+                                 **{k: totals.get(k, 0) for k in ("transfer_in", "transfer_out", "gain",
+                                    "loss", "expired", "discard", "returned")},
+                                 quarantined=last.quarantined, waiting=last.waiting,
+                                 consumed=totals.get("consumed", 0), received=totals.get("received", 0), issued=totals.get("issued", 0),
+                                 shipped=totals.get("shipped", 0), closing=last.on_hand,
+                                 reserved=last.reserved, available=last.available, on_order=last.on_order,
+                                 stockouts=int((empty & ~empty.shift(fill_value=False)).sum()),
+                                 stockout_seconds=seconds[empty].sum(), closing_value=last.value,
+                                 unit_hours=(group.on_hand * seconds).sum()/3600,
+                                 observed_unit_hours=(group.on_hand * observed).sum()/3600,
+                                 value_hours=(group.value * seconds).sum()/3600))
+        return pd.DataFrame(balances)
+
+    @property
+    def planning_metrics(self):
+        """Plan attainment, unit fill and on-time in-full fractions for the run."""
+        production = self._metrics.production
+        if not production:
+            return {}
+        rows = [r for r in self.order_metrics.to_dict("records") if r["status"] != "cancelled"]
+        due = [r for r in rows if r["due"] <= self.scheduled_duration]
+        requested = sum(r["requested"] for r in rows)
+        scheduled = sum(r["requested"] for r in due)
+        inputs = [r for r in production.inputs if r["order"] not in production.cancelled]
+        demand = sum(r["quantity"] for r in inputs)
+        released = sum(r["released"] for r in inputs)
+        inspected = len(self.scrapped_parts) + len(self.completed_parts)
+        return dict(requested=requested, shipped=sum(r["completed"] for r in rows),
+                    outstanding=sum(r["outstanding"] for r in rows),
+                    pending_releases=demand-released,
+                    release_attainment=released/demand if demand else None,
+                    fill_rate=sum(r["completed"] for r in rows)/requested if requested else None,
+                    on_time_units=sum(r["on_time"] for r in due),
+                    schedule_attainment=sum(r["scheduled_completed"] for r in due)/scheduled if scheduled else None,
+                    otif=sum(r["on_time"] == r["requested"] for r in due)/len(due) if due else None,
+                    terminal_yield=len(self.completed_parts)/inspected if inspected else None)
+
+    @property
+    def genealogy(self):
+        """Part, stock lot, order, consumption and rejection records."""
+        return pd.DataFrame([dict(part=p.part_id, product=p.product.name,
+                                  order=p.attributes.get("order"), unit=p.attributes.get("_unit"),
+                                  lot=p.attributes.get("lot"), stock_lot=p.attributes.get("stock_lot"),
+                                  stock_location=p.attributes.get("stock_location"), returned=p.attributes.get("_returned", False),
+                                  surplus_for=p.attributes.get("surplus_for"),
+                                  container=p.attributes.get("container"), position=p.attributes.get("pallet_position"),
+                                  measurement=p.attributes.get("measurement"),
+                                  components=p.attributes.get("from_parts", []), created=p.created_time,
+                                  consumed=p.attributes.get("_consumed_at"), shipped=p.completion_time,
+                                  scrapped=p.scrapped_time, rejection=p.scrap_reason) for p in self._lifecycle()])
+
+    @property
     def order_metrics(self):
         rows = []
+        production = self._metrics.production
+        if production and production.orders:
+            from collections import defaultdict
+            groups = defaultdict(list)
+            for p in self._lifecycle():
+                groups[p.attributes.get("order")].append(p)
+            for o in production.orders.values():
+                parts = groups[o.name]
+                completed = [p.completion_time for p in parts if p.completion_time is not None]
+                started = {p.attributes["_unit"] for p in parts if "_unit" in p.attributes}
+                rejected = {p.attributes["_unit"] for p in parts if p.scrapped_time is not None}
+                first = min((p.created_time for p in parts), default=None)
+                done = len(completed)
+                short = o.quantity - done
+                status = ("fulfilled" if not short else "closed with shortfall" if short == len(rejected)
+                          else "partial" if done else "in production" if started
+                          else "planned" if o.release >= self.scheduled_duration else "waiting")
+                if short and o.name in production.cancelled:
+                    status = "cancelled"
+                rows.append(dict(order=o.name, product=o.product, customer=o.customer, reference=o.reference,
+                                 requested=o.quantity, released=len(started), completed=done, due=o.due,
+                                 on_time=sum(t <= o.due for t in completed), outstanding=0 if status == "cancelled" else short,
+                                 rejected_units=len(rejected), status=status,
+                                 overdue=bool(short and status != "cancelled" and self.elapsed_time > o.due),
+                                 scheduled_completed=sum(t <= self.scheduled_duration for t in completed),
+                                 tardiness=sum(max(0, t-o.due) for t in completed),
+                                 release_delay=None if first is None else first-o.release,
+                                 lead_time=None if short else max(completed)-o.release,
+                                 manufacturing_time=None if short else max(completed)-first))
+            return pd.DataFrame(rows)
         for o in self.plant.operations.orders:
             parts = [p for p in self._metrics.ordered_parts if p.attributes.get("order") == o.name]
             completed = [p.completion_time for p in parts if p.completion_time is not None]

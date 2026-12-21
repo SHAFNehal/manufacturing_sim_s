@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 import simpy
 
-from .components import AGV, Machine, Source
+from .components import Machine, Source
 from .exceptions import PlantConfigurationError, SimulationError
 
 
@@ -128,10 +128,10 @@ class Fleet:
         self.active = {}
         self.changed = env.event()
 
-    def prepare(self, engine, vehicle, destination, distance):
+    def prepare(self, engine, vehicle, destination, distance, driver=None):
         """Top up at pickup or make an empty round trip to a fixed charging station."""
         r = self.rules
-        if not isinstance(vehicle, AGV) or not r.battery or not distance:
+        if not vehicle.battery_powered or not r.battery or not distance:
             return
         stats = self.metrics.transporters[vehicle.name]
         origin = engine.positions[vehicle]
@@ -146,7 +146,7 @@ class Fleet:
             if out > stats.charge + 1e-10 or inbound + need > 1 + 1e-10:
                 raise SimulationError(f"{vehicle.name} cannot reach charger and complete leg.")
             if out:
-                yield from engine._move_transporter_raw(vehicle, station, loaded=False, detour=True)
+                yield from engine._move_transporter(vehicle, station, loaded=False, driver=driver, detour=True)
             start = self.env.now
             with self.chargers.request() as request:
                 yield request
@@ -159,18 +159,21 @@ class Fleet:
                 stats.charging_time += duration
                 stats.charge = 1
             if inbound:
-                yield from engine._move_transporter_raw(vehicle, origin, loaded=False, detour=True)
+                yield from engine._move_transporter(vehicle, origin, loaded=False, driver=driver, detour=True)
+
+    def blocked(self, path):
+        return any(_crosses(a, b, c, d) for held in self.active.values()
+                   for c, d in held for a, b in zip(path, path[1:]))
 
     def enter(self, vehicle, path, distance):
         r = self.rules
         stats = self.metrics.transporters[vehicle.name]
-        if isinstance(vehicle, AGV) and r.battery:
+        if vehicle.battery_powered and r.battery:
             stats.charge = max(0, stats.charge - distance / r.range_ft)
-        if r.traffic and distance:
+        if r.traffic and vehicle.floor_traffic and distance:
             start = self.env.now
             segments = list(zip(path, path[1:]))
-            while any(_crosses(a,b,c,d) for held in self.active.values()
-                      for c,d in held for a,b in segments):
+            while self.blocked(path):
                 yield self.changed
             self.active[vehicle] = segments
             if self.env.now > start:

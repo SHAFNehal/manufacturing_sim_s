@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Generator, Mapping
-from copy import deepcopy
+from copy import copy, deepcopy
 from typing import Any
 
 import numpy as np
@@ -28,7 +28,11 @@ from .components import (
     reset_part_ids,
 )
 from .distributions import Constant, Distribution, Exponential, Normal, Triangular, Uniform
-from .operations import Fleet
+from .operations import Fleet, Batch
+from .equipment import InjectionMolder, MachineCycle, batch_sizes, output_factor
+from .stations import Stations, StationCycle
+from .belts import BeltClock
+from .handling import ASRS, VerticalLift
 from .exceptions import RoutingError, SimulationError
 from .extensions import Cycle, ProcessingTimeRule, apply_rule
 from .metrics import (
@@ -105,16 +109,20 @@ class SimulationEngine:
         self.completed: list[Part] = []
         self.scrapped: list[Part] = []
         self.worker_resources: dict[Worker, simpy.Resource] = {}
+        self._labor_started: dict[Worker, float] = {}
         self.transporter_resources: dict[AGV | Forklift, simpy.Resource] = {}
         self.machine_resources: dict[Machine, simpy.PriorityResource] = {}
         self.machine_free_slots: dict[Machine, list[int]] = {}
         self.processing_rules: dict[tuple[Machine, int], ProcessingTimeRule] = {}
         self.completed_cycles: dict[tuple[Machine, int], int] = {}
         self.machine_last_product: dict[Machine, list[str | None]] = {}
-        self.machine_busy_ttf: dict[Machine, float] = {}
+        self.machine_busy_ttf: dict[tuple[Machine, int], float] = {}
         self.machine_down: dict[Machine, bool] = {}
         self.machine_repaired_event: dict[Machine, simpy.events.Event] = {}
+        self._failure_ticks = set()
         self.machine_active_procs: dict[Machine, set[simpy.events.Process]] = {}
+        self.belts = {}
+        self.shuttles = {}
         self.conveyor_resources: dict[Conveyor, simpy.Resource | None] = {}
         self.combiner_staging: dict[Combiner, dict[str, list[Part]]] = {}
         self.buffer_spaces: dict[Buffer, simpy.Container | None] = {}
@@ -124,19 +132,22 @@ class SimulationEngine:
         self.preacquired_machines: dict[Part, tuple[Machine, Any, int]] = {}
         self.buffer_entry_times: dict[tuple[Part, Buffer], float] = {}
         self._pool_rr: dict[ResourcePool, int] = {}
-        self._pending_batches: dict[
-            tuple[PhysicalComponent, PhysicalComponent, AGV | Forklift],
-            list[tuple[Part, simpy.events.Event]],
-        ] = {}
-        self._active_batch_leaders: set[
-            tuple[PhysicalComponent, PhysicalComponent, AGV | Forklift]
-        ] = set()
+        self._pending_batches = {}
         self._activity_tokens: dict[MobileResource, int] = {}
         self._resource_freed: simpy.events.Event = self.env.event()
         self._queue_seq = 0
         self._started = False
         self._finished = False
         self.rules = plant.operations
+        self.stations = Stations(self)
+        self.default_cycle = MachineCycle()
+        self.metrics.station_events = self.stations.events
+        self.batches = dict(self.rules.batches)
+        for m in plant.components:
+            if isinstance(m, Machine):
+                sizes = batch_sizes(m.equipment)
+                if sizes[1] > 1:
+                    self.batches[m.name] = Batch(*sizes)
         self.fleet = Fleet(self.env, self.rules, self.metrics)
         self.rng_quality = np.random.default_rng(seed_seq.spawn(1)[0])
         self.extensions = getattr(plant, "extension_hooks", {})
@@ -145,6 +156,11 @@ class SimulationEngine:
         self.held_cards = {}
         self.next_service = {}
         self._initialize_runtime()
+        self.production = None
+        if plant.production_plan or any(getattr(c, "arrival_plan", None) for c in plant.components):
+            from .production import Production
+            self.production = Production(self, [np.random.default_rng(s) for s in seed_seq.spawn(2)])
+        self.metrics.production = self.production
 
     def _initialize_runtime(self) -> None:
         reset_part_ids()
@@ -182,9 +198,8 @@ class SimulationEngine:
                 self.machine_repaired_event[component].succeed()
                 self.machine_active_procs[component] = set()
                 if component.failure_profile and component.failure_profile.mode == "busy_time":
-                    self.machine_busy_ttf[component] = float(
-                        component.failure_profile.mtbf.sample(self.rng_failures)
-                    )
+                    for slot in range(component.capacity):
+                        self.machine_busy_ttf[component, slot] = self._uptime(component)
                 self.metrics.machines[component.name] = MachineMetrics.for_capacity(
                     component.capacity
                 )
@@ -193,12 +208,15 @@ class SimulationEngine:
                         name: [] for name in component.recipe
                     }
             elif isinstance(component, Conveyor):
+                self.belts[component] = BeltClock(self, component)
                 self.conveyor_resources[component] = (
                     None
                     if component.capacity is None
                     else simpy.Resource(self.env, capacity=component.capacity)
                 )
             elif isinstance(component, Buffer):
+                if isinstance(component, ASRS):
+                    self.shuttles[component] = simpy.Resource(self.env)
                 tracker = TimeWeightedValue(capacity=component.capacity)
                 self.metrics.buffers[component.name] = BufferMetrics(tracker)
                 self.buffer_spaces[component] = (
@@ -226,8 +244,11 @@ class SimulationEngine:
         self.env.process(self._mark_scheduled_cutoff())
         if self.warm_up > 0:
             self.env.process(self._handle_warmup())
-        for source in sources:
-            self.env.process(self._generate(source))
+        if self.production:
+            self.production.start(sources)
+        else:
+            for source in sources:
+                self.env.process(self._generate(source))
         for component in self.plant.components:
             if (
                 isinstance(component, Machine)
@@ -347,11 +368,27 @@ class SimulationEngine:
         if self.metrics.stalls:
             self.metrics.log(elapsed, "possible_deadlock", parts=self.metrics.stalls)
         self.metrics.wip.finalize(elapsed, record_timeline=self.record_traces)
-        for values in self.metrics.machines.values():
+        for machine in self.machine_resources:
+            values = self.metrics.machines[machine.name]
+            schedule = machine.shift_schedule or self.plant.shift_schedule
+            if schedule:
+                values.apply_calendar(schedule, elapsed)
             values.queue.finalize(elapsed, record_timeline=self.record_traces)
         for values in self.metrics.buffers.values():
             values.occupancy.finalize(elapsed, record_timeline=self.record_traces)
         from .results import SimulationResult
+
+        # A step_until snapshot can land inside a staffed operation. Credit
+        # elapsed work on a copy so resuming still posts the full segment once.
+        metrics = self.metrics
+        if not self.is_finished:
+            metrics = copy(self.metrics)
+            metrics.workers = {name: copy(stats) for name, stats in self.metrics.workers.items()}
+            for worker, start in self._labor_started.items():
+                seconds = max(0, elapsed - max(self.warm_up, start))
+                stats = metrics.workers[worker.name]
+                stats.operating_time += seconds
+                stats.active_time += seconds
 
         return SimulationResult(
             plant=self.plant,
@@ -362,7 +399,7 @@ class SimulationEngine:
             parts=self.parts,
             completed_parts=self.completed,
             scrapped_parts=self.scrapped,
-            metrics=self.metrics,
+            metrics=metrics,
             event_log_enabled=self.event_log_enabled,
             simpy_environment=self.env,
             simpy_resources={
@@ -402,11 +439,9 @@ class SimulationEngine:
 
         while True:
             if all(res.count < res.capacity for res in unique):
-                acquired: list[tuple[simpy.Resource, simpy.resources.resource.Request]] = []
-                for res in unique:
-                    req = res.request()
+                acquired = [(res, res.request()) for res in unique]
+                for _, req in acquired:
                     yield req
-                    acquired.append((res, req))
                 return acquired
             yield self._resource_freed
 
@@ -426,6 +461,10 @@ class SimulationEngine:
         self.metrics.reset_for_warmup(self.env.now)
         self.completed = []
         self.scrapped = []
+        if self.production:
+            self.production.archive.extend(
+                p for p in self.parts if p.completion_time is not None or p.scrapped_time is not None
+                or "_consumed_at" in p.attributes)
         self.parts = [
             part
             for part in self.parts
@@ -437,6 +476,8 @@ class SimulationEngine:
     def _mark_scheduled_cutoff(self) -> Generator[Any, Any, None]:
         """Keep the clock open through the schedule and mark inactive Machine slots IDLE."""
         yield self.env.timeout(self.duration)
+        if self.production:
+            self.production.cutoff.succeed()
         for values in self.metrics.machines.values():
             for slot_idx, slot_tl in enumerate(values.slot_timelines):
                 if slot_tl[-1][1] == "STARVED":
@@ -452,8 +493,14 @@ class SimulationEngine:
 
     def _no_drainable_work(self) -> bool:
         """Do not keep scheduling failures for a plant left with incomplete batches."""
+        # A shortage or blocked transfer can leave only failure clocks on the
+        # event queue. A new breakdown cannot make that work progress.
+        if self.env.now >= self.duration and all(event in self._failure_ticks
+                                                 for _, _, _, event in self.env._queue):
+            return True
         waiting = sum(len(queue) for (machine, _), queue in self.batch_queues.items()
-                      if len(queue) < self.rules.batches[machine.name].minimum)
+                      if len(queue) < self.batches[machine.name].minimum)
+        waiting += sum(len(q) for staging in self.combiner_staging.values() for q in staging.values())
         return self.metrics.wip.value <= waiting
 
     def _calendar_failure_loop(
@@ -461,12 +508,13 @@ class SimulationEngine:
     ) -> Generator[Any, Any, None]:
         values = self.metrics.machines[machine.name]
         while True:
-            ttf = float(profile.mtbf.sample(self.rng_failures))
-            if ttf <= 0:
-                ttf = 1e-6
+            ttf = self._uptime(machine)
             if self.env.now + ttf >= self.duration and self._no_drainable_work():
                 return
-            yield self.env.timeout(ttf)
+            tick = self.env.timeout(ttf)
+            self._failure_ticks.add(tick)
+            yield tick
+            self._failure_ticks.remove(tick)
             if self.env.now >= self.duration and self._no_drainable_work():
                 return
             self.machine_down[machine] = True
@@ -475,6 +523,9 @@ class SimulationEngine:
                 for proc in list(self.machine_active_procs[machine]):
                     if proc.is_alive:
                         proc.interrupt("breakdown")
+            else:
+                while self.machine_active_procs[machine]:
+                    yield self._resource_freed
             free_snapshot = list(self.machine_free_slots[machine])
             for slot_idx in free_snapshot:
                 self._set_slot_state(values, slot_idx, "DOWN")
@@ -488,23 +539,84 @@ class SimulationEngine:
             for slot_idx in self.machine_free_slots[machine]:
                 self._set_slot_state(values, slot_idx, "STARVED")
 
-    def _perform_repair_work(
-        self, machine: Machine, profile: FailureProfile
-    ) -> Generator[Any, Any, None]:
-        acquired: list[tuple[simpy.Resource, simpy.resources.resource.Request]] = []
-        repair_worker = profile.repair_worker
-        if isinstance(repair_worker, Worker):
-            acquired = yield from self._acquire_resources([self.worker_resources[repair_worker]])
-            yield from self._move_worker_raw(repair_worker, machine.center, loaded=False)
-        mttr = float(profile.mttr.sample(self.rng_failures))
-        if mttr > 0:
-            yield self.env.timeout(mttr)
-            if isinstance(repair_worker, Worker):
-                stats = self.metrics.workers[repair_worker.name]
-                stats.operating_time += mttr
-                stats.active_time += mttr
+    def _uptime(self, machine):
+        value = float(machine.failure_profile.mtbf.sample(self.rng_failures))
+        if not 0 < value < float("inf"):
+            raise SimulationError(f"{machine.name} needs positive finite time between failures.")
+        return value
+
+    def _staff_station(self, assignment, machine, part=None, skill=None, schedule=None):
+        """Claim a qualified on-shift pool member or a complete fixed crew."""
+        if assignment is None:
+            return [], []
+        pool = isinstance(assignment, ResourcePool)
+        people = assignment.resources if pool else (
+            [assignment] if isinstance(assignment, Worker) else list(assignment))
+        calendars = {w: w.shift_schedule or self.plant.shift_schedule for w in people}
+        for _ in range(10000):
+            now = self.env.now
+            if schedule and not schedule.is_on_shift(now):
+                yield self.env.timeout(schedule.next_on_shift(now) - now)
+                continue
+            if pool:
+                chosen, pair = yield from self._acquire_from_pool(
+                    assignment, machine.center, part, staffed=True, skill=skill)
+                crew, acquired = [chosen], [pair]
+            else:
+                closed = [c for c in calendars.values() if c and not c.is_on_shift(now)]
+                if closed:
+                    yield self.env.timeout(max(c.next_on_shift(now) for c in closed) - now)
+                    continue
+                crew = people
+                acquired = yield from self._acquire_resources([self.worker_resources[w] for w in crew])
+            shifts = [calendars[w] for w in crew] + [schedule]
+            if all(not c or c.is_on_shift(self.env.now) for c in shifts):
+                for w in crew:
+                    self._activity_tokens[w] = self._activity_tokens.get(w, 0) + 1
+                yield self.env.all_of([self.env.process(
+                    self._move_worker(w, machine.center, loaded=False, part=part) if part else
+                    self._move_worker_raw(w, machine.center, loaded=False)) for w in crew])
+                if part and self.machine_down.get(machine):
+                    self._release_resources(acquired)
+                    yield self.machine_repaired_event[machine]
+                    continue
+                if all(not c or c.is_on_shift(self.env.now) for c in shifts):
+                    return crew, acquired
+            self._release_resources(acquired)
+        raise SimulationError(f"No common shift for the crew at {machine.name}.")
+
+    def _finish_staff(self, crew, acquired):
+        for worker in crew:
+            self._schedule_home_return(worker)
         if acquired:
             self._release_resources(acquired)
+
+    def _perform_repair_work(self, machine, profile):
+        crew, acquired = yield from self._staff_station(
+            profile.repair_worker, machine, skill=profile.required_skill)
+        mttr = float(profile.mttr.sample(self.rng_failures))
+        if not 0 <= mttr < float("inf"):
+            raise SimulationError(f"Invalid repair duration for {machine.name}.")
+        if mttr:
+            yield from self._work_for(crew, mttr)
+        self._finish_staff(crew, acquired)
+
+    def _station_open(self, machine, slot, part, schedules):
+        values = self.metrics.machines[machine.name]
+        for _ in range(10000):
+            start = self.env.now
+            closed = [c for c in schedules if c and not c.is_on_shift(start)]
+            if closed:
+                self._set_slot_state(values, slot, "OFF_SHIFT")
+                yield self.env.timeout(max(c.next_on_shift(start) for c in closed) - start)
+                self._add_wait(part, "off_shift", self.env.now - start, machine.name)
+            elif self.machine_down[machine]:
+                self._set_slot_state(values, slot, "DOWN")
+                yield self.machine_repaired_event[machine]
+                self._add_wait(part, "breakdown", self.env.now - start, machine.name)
+            else:
+                return
+        raise SimulationError(f"No common operating window at {machine.name}.")
 
     # ------------------------------------------------------------------
     # Queue priority & Kanban helpers
@@ -661,7 +773,9 @@ class SimulationEngine:
                                key=lambda row: (-row[0].priority, row[0].due))
                     order = line[0]
                     product = catalog[order.product]
-                    line[1] -= 1
+                    width = output_factor(product.route)
+                    claimed = min(line[1], width)
+                    line[1] -= claimed
                     if not line[1]:
                         orders.remove(line)
                 else:
@@ -693,6 +807,8 @@ class SimulationEngine:
                     self.metrics.ordered_parts.append(part)
                     part.priority, part.due_time = order.priority, order.due
                     part.attributes["order"] = order.name
+                    if width > 1:
+                        part.attributes["_targets"] = [None] * claimed
                 part.route_index = product.route.index(source)
                 if self.record_traces:
                     part.record(self.env.now, "created", resource=source.name, product=product.name)
@@ -820,6 +936,9 @@ class SimulationEngine:
                     return
             elif isinstance(current, Machine):
                 pending, buffer_reserved = yield from self._process_machine(part, current)
+                if (isinstance(current.equipment, InjectionMolder) and current.equipment.cavities > 1
+                        and self._spawn_separator_outputs(part, current, pending)):
+                    return
             elif isinstance(current, Conveyor):
                 pending, buffer_reserved = yield from self._process_conveyor(part, current)
             else:
@@ -830,7 +949,7 @@ class SimulationEngine:
                     buffer_reserved = yield from self._reserve_buffer(part, destination)
                 elif (isinstance(current, Buffer) and isinstance(destination, Machine)
                       and not isinstance(destination, Combiner)
-                      and destination.name not in self.rules.batches):
+                      and destination.name not in self.batches):
                     # Assembly and batch slots belong to complete groups, never individual inputs.
                     yield from self._reserve_machine_from_buffer(part, current, destination)
             destination, destination_index = pending
@@ -848,6 +967,8 @@ class SimulationEngine:
                     resource=current.name,
                 )
                 continue
+            if isinstance(current, ASRS):
+                yield from self._shuttle(part, current, "retrieve")
             yield from self._transport(part, current, destination)
             self._return_cards(part, current)
             part.current_location = destination
@@ -855,6 +976,8 @@ class SimulationEngine:
             if isinstance(destination, Buffer):
                 if not buffer_reserved:
                     yield from self._reserve_buffer(part, destination)
+                if isinstance(destination, ASRS):
+                    yield from self._shuttle(part, destination, "store")
                 tracker = self.metrics.buffers[destination.name].occupancy
                 tracker.update(
                     self.env.now, tracker.value + 1, record_timeline=self.record_traces
@@ -872,18 +995,26 @@ class SimulationEngine:
                 )
 
     def _stage_at_combiner(self, part: Part, combiner: Combiner) -> Part | None:
+        if self.production and part.attributes.get("_unit") in self.production.failed:
+            self.production.recover(part)
+            return None
         staging = self.combiner_staging[combiner]
         if part.product.name not in staging:
             raise SimulationError(
                 f"Combiner {combiner.name} received unexpected Product {part.product.name!r}."
             )
         staging[part.product.name].append(part)
-        if not all(len(staging[name]) >= qty for name, qty in combiner.recipe.items()):
-            return None
+        kit = part.attributes.get("_kit")
         consumed: list[Part] = []
         for name, qty in combiner.recipe.items():
-            for _ in range(qty):
-                consumed.append(staging[name].pop(0))
+            matches = [p for p in staging[name] if p.attributes.get("_kit") == kit][:qty]
+            if len(matches) < qty:
+                return None
+            consumed.extend(matches)
+        for item in consumed:
+            staging[item.product.name].remove(item)
+        if self.conwip_tokens is not None and len(consumed) > 1:
+            self.conwip_tokens.put(len(consumed) - 1)
         for item in consumed:
             self._return_cards(item)
             item.attributes["_consumed_at"] = float(self.env.now)
@@ -902,6 +1033,11 @@ class SimulationEngine:
                 else None
             ),
         )
+        assembled.attributes["from_parts"] = [p.part_id for p in consumed]
+        if kit and self.production:
+            assembled.attributes.update(order=part.attributes["order"], lot=part.attributes["lot"],
+                                        _kit=self.production.parents[kit], _unit=part.attributes["_unit"])
+            assembled.priority, assembled.due_time = part.priority, part.due_time
         assembled.route_index = out_prod.route.index(combiner)
         if self.record_traces:
             assembled.record(
@@ -920,64 +1056,58 @@ class SimulationEngine:
         )
         return assembled
 
-    def _spawn_separator_outputs(
-        self,
-        part: Part,
-        separator: Separator,
-        pending: tuple[PhysicalComponent | None, int],
-    ) -> bool:
-        """Spawn additional child Parts after Separator processing.
-
-        Returns True if the original parent part was consumed (sequence of output Products).
-        """
-        if isinstance(separator.outputs, int):
-            for _ in range(separator.outputs - 1):
-                child = Part(
-                    product=part.product,
-                    created_time=self.env.now,
-                    current_location=separator,
-                    attributes=dict(part.attributes),
-                    priority=part.priority,
-                    due_time=part.due_time,
-                    route_index=part.route_index,
-                )
-                if self.record_traces:
-                    child.record(self.env.now, "separated", resource=separator.name)
-                self.parts.append(child)
-                self.metrics.wip.update(
-                    self.env.now, self.metrics.wip.value + 1, record_timeline=self.record_traces
-                )
-                self.env.process(self._dispatch_separated(child, separator, pending))
+    def _spawn_separator_outputs(self, part, separator, pending):
+        """Consume the parent once and issue a conversion record for each child."""
+        outputs = (separator.outputs if isinstance(separator, Separator)
+                   else separator.equipment.cavities)
+        same = isinstance(outputs, int)
+        if same and pending[0] is None:
             return False
-
-        # Sequence of explicit output Products: consume parent, emit each output Product
+        products = [part.product] * outputs if same else [self._resolve_product(o) for o in outputs]
         self._return_cards(part)
-        part.attributes["_consumed_at"] = float(self.env.now)
+        part.attributes["_consumed_at"] = self.env.now
         if self.record_traces:
             part.record(self.env.now, "separated_consumed", resource=separator.name)
-        self.metrics.wip.update(
-            self.env.now,
-            max(0.0, self.metrics.wip.value - 1 + len(separator.outputs)),
-            record_timeline=self.record_traces,
-        )
-        for out_prod in separator.outputs:
-            child = Part(
-                product=out_prod,
-                created_time=self.env.now,
-                current_location=separator,
-                attributes=dict(out_prod.attributes),
-                priority=int(out_prod.priority),
-                due_time=(
-                    float(self.env.now) + float(out_prod.due_time_offset)
-                    if out_prod.due_time_offset is not None
-                    else None
-                ),
-            )
-            child.route_index = out_prod.route.index(separator)
+        self.metrics.wip.update(self.env.now, self.metrics.wip.value - 1 + len(products),
+                                record_timeline=self.record_traces)
+        targets = part.attributes.get("_targets")
+        stride = output_factor(part.product.route[part.route_index+1:]) if targets else 1
+        legacy = targets and "_unit" not in part.attributes
+        if legacy:
+            self.metrics.ordered_parts.remove(part)
+        for index, product in enumerate(products):
+            attrs = dict(product.attributes)
+            if same:
+                attrs.update({k: v for k, v in part.attributes.items()
+                              if not k.startswith("_") and k not in ("stock_lot", "stock_location")})
+            for k in ("order", "lot", "_unit", "_kit"):
+                if k in part.attributes:
+                    attrs[k] = part.attributes[k]
+            if targets:
+                subset = targets[index * stride:(index + 1) * stride]
+                if subset:
+                    if stride > 1:
+                        attrs["_targets"] = subset
+                    if not legacy:
+                        unit = subset[0]
+                        attrs["_unit"] = unit
+                        self.production.kits.setdefault(unit, dict(
+                            order=attrs["order"], unit=unit, lot=attrs["lot"], requests=[], ready=self.env.now))
+                else:
+                    attrs["surplus_for"] = attrs.pop("order")
+                    attrs.pop("_unit", None)
+            attrs.update(from_parts=[part.part_id], _converted=True)
+            child = Part(product, self.env.now, separator, attributes=attrs,
+                         priority=part.priority if same else product.priority,
+                         due_time=part.due_time if same or product.due_time_offset is None else
+                         self.env.now + product.due_time_offset,
+                         route_index=part.route_index if same else 0)
             if self.record_traces:
                 child.record(self.env.now, "separated", resource=separator.name)
             self.parts.append(child)
-            self.env.process(self._dispatch_separated(child, separator, None))
+            if legacy and "order" in attrs:
+                self.metrics.ordered_parts.append(child)
+            self.env.process(self._dispatch_separated(child, separator, pending if same else None))
         return True
 
     def _dispatch_separated(
@@ -1001,10 +1131,38 @@ class SimulationEngine:
         if isinstance(destination, Buffer):
             if not buffer_reserved:
                 yield from self._reserve_buffer(child, destination)
+            if isinstance(destination, ASRS):
+                yield from self._shuttle(child, destination, "store")
             tracker = self.metrics.buffers[destination.name].occupancy
             tracker.update(self.env.now, tracker.value + 1, record_timeline=self.record_traces)
             self.buffer_entry_times[(child, destination)] = float(self.env.now)
         yield from self._flow(child)
+
+    def _shuttle(self, part, rack, action):
+        start = self.env.now
+        with self.shuttles[rack].request() as request:
+            yield request
+            self._add_wait(part, "shuttle", self.env.now - start, rack.name)
+            duration = rack.store_time if action == "store" else rack.retrieve_time
+            if self.record_traces:
+                part.record(self.env.now, action, resource=rack.name, duration=duration)
+            self.metrics.log(self.env.now, action, resource=rack.name,
+                             part_id=part.part_id, duration=duration)
+            yield self.env.timeout(duration)
+            part.transport_time += duration
+
+    def _return_lift(self, conveyor, res, req):
+        if conveyor.operator:
+            acquired = yield from self._call_worker(conveyor.operator, conveyor.center)
+        arrived, released = self.belts[conveyor].enter()
+        yield arrived
+        released.succeed()
+        if conveyor.operator:
+            self._labor(conveyor.operator, conveyor.transit_time)
+            self._release_resources(acquired)
+            self._schedule_home_return(conveyor.operator)
+        res.release(req)
+        self._notify_resource_freed()
 
     def _process_conveyor(
         self, part: Part, conveyor: Conveyor
@@ -1018,19 +1176,42 @@ class SimulationEngine:
             wait = self.env.now - wait_start
             if wait > 0:
                 self._add_wait(part, "conveyor", wait, conveyor.name)
+        if isinstance(conveyor, VerticalLift):
+            start = self.env.now
+            if conveyor.operator:
+                acquired = yield from self._call_worker(conveyor.operator, conveyor.center)
+            yield from self._handle_load(conveyor, conveyor.operator, 1, True)
+            part.transport_time += self.env.now - start
+        belt = self.belts[conveyor]
+        start = self.env.now
+        while not belt.ready.triggered:
+            yield belt.ready
+        self._add_wait(part, "conveyor", self.env.now - start, conveyor.name)
+        start = self.env.now
         transit = conveyor.transit_time
         if self.record_traces:
             part.record(self.env.now, "conveyor_enter", resource=conveyor.name, duration=transit)
-        if transit > 0:
-            yield self.env.timeout(transit)
+        arrived, released = belt.enter()
+        yield arrived
+        self._add_wait(part, "belt_stopped", max(0, self.env.now - start - transit), conveyor.name)
         part.transport_time += transit
         part.travel_distance += conveyor.effective_length
+        if isinstance(conveyor, VerticalLift):
+            start = self.env.now
+            yield from self._handle_load(conveyor, conveyor.operator, 1, False)
+            part.transport_time += self.env.now - start
+            if conveyor.operator:
+                self._labor(conveyor.operator, transit)
+                self._release_resources(acquired)
         pending = yield from self._resolve_next_gen(part)
         buffer_reserved = False
         destination, _ = pending
         if isinstance(destination, Buffer):
             buffer_reserved = yield from self._reserve_buffer(part, destination)
-        if res is not None and req is not None:
+        released.succeed()
+        if isinstance(conveyor, VerticalLift):
+            self.env.process(self._return_lift(conveyor, res, req))
+        elif res is not None and req is not None:
             res.release(req)
             self._notify_resource_freed()
         if self.record_traces:
@@ -1088,7 +1269,7 @@ class SimulationEngine:
     ) -> Generator[Any, Any, tuple[tuple[PhysicalComponent | None, int], bool]]:
         resource = self.machine_resources[machine]
         values = self.metrics.machines[machine.name]
-        batch = self.rules.batches.get(machine.name)
+        batch = self.batches.get(machine.name)
         members = [part]
         if batch:
             # A single leader requests the slot. Followers join at slot acquisition.
@@ -1102,8 +1283,8 @@ class SimulationEngine:
                 queue[0][1].succeed(None)
             group = yield admitted
             if group is not None:
-                yield group
-                return (yield from self._after_cycle(part, machine))
+                slot = yield group
+                return (yield from self._after_cycle(part, machine, slot))
             yield self.env.timeout(0)
         preacquired = self.preacquired_machines.pop(part, None)
         if preacquired is not None:
@@ -1158,35 +1339,23 @@ class SimulationEngine:
 
         service = self.rules.maintenance.get(machine.name)
         key = (machine, slot_index)
+        task = StationCycle(self, machine, slot_index, part, members)
         if service and self.env.now >= self.next_service.get(key, service.interval):
             self._set_slot_state(values, slot_index, "DOWN")
             self.metrics.log(self.env.now, "maintenance", resource=machine.name,
                              duration=service.duration)
-            yield self.env.timeout(service.duration)
+            yield from task.task("maintenance", service.duration,
+                                 self.stations.resources.get(machine.cycle.technician), "DOWN")
             values.services += 1
             values.down_time += service.duration
             self.next_service[key] = self.env.now + service.interval
-            self._add_wait(part, "maintenance", service.duration, machine.name)
 
-        # Wait for shift window if machine or plant is currently off-shift
         schedule = machine.shift_schedule or self.plant.shift_schedule
-        if schedule is not None and not schedule.is_on_shift(self.env.now):
-            off_start = self.env.now
-            self._set_slot_state(values, slot_index, "OFF_SHIFT")
-            resume_at = schedule.next_on_shift(self.env.now)
-            yield self.env.timeout(resume_at - self.env.now)
-            off_dur = self.env.now - off_start
-            values.off_shift_time += off_dur
-            self._add_wait(part, "off_shift", off_dur, machine.name)
-
-        # Wait if machine is currently down from calendar failure
-        if self.machine_down[machine]:
-            down_start = self.env.now
-            self._set_slot_state(values, slot_index, "DOWN")
-            yield self.machine_repaired_event[machine]
-            down_dur = self.env.now - down_start
-            values.down_time += down_dur
-            self._add_wait(part, "breakdown", down_dur, machine.name)
+        yield from self._station_open(machine, slot_index, part, [schedule])
+        fp = machine.failure_profile
+        if fp and fp.mode == "busy_time" and self.machine_busy_ttf[key] <= 0:
+            yield from self._busy_repair(machine, slot_index, part)
+            yield from self._station_open(machine, slot_index, part, [schedule])
 
         # Sequence-dependent setup / changeover
         prev_product = self.machine_last_product[machine][slot_index]
@@ -1194,15 +1363,10 @@ class SimulationEngine:
         if setup_dist is not None:
             setup_dur = float(setup_dist.sample(self.rng_processing))
             if setup_dur > 0:
-                setup_acq: list[tuple[simpy.Resource, simpy.resources.resource.Request]] = []
-                if machine.setup_worker is not None:
-                    self._set_slot_state(values, slot_index, "WAITING_FOR_WORKER")
-                    setup_acq = yield from self._acquire_resources(
-                        [self.worker_resources[machine.setup_worker]]
-                    )
-                    yield from self._move_worker(
-                        machine.setup_worker, machine.center, loaded=False, part=part
-                    )
+                self._set_slot_state(values, slot_index, "WAITING_FOR_WORKER")
+                setup_team, setup_acq = yield from self._staff_station(
+                    machine.setup_worker, machine, part, schedule=schedule)
+                yield from self._station_open(machine, slot_index, part, [schedule])
                 self._set_slot_state(values, slot_index, "SETUP")
                 if self.record_traces:
                     part.record(
@@ -1213,57 +1377,23 @@ class SimulationEngine:
                         to_product=part.product.name,
                         duration=setup_dur,
                     )
-                yield self.env.timeout(setup_dur)
+                yield from self._work_for(setup_team, setup_dur)
                 values.setup_time += setup_dur
                 self._add_wait(part, "setup", setup_dur, machine.name)
-                if machine.setup_worker is not None:
-                    stats = self.metrics.workers[machine.setup_worker.name]
-                    stats.operating_time += setup_dur
-                    stats.active_time += setup_dur
-                    self._release_resources(setup_acq)
+                self._finish_staff(setup_team, setup_acq)
         self.machine_last_product[machine][slot_index] = part.product.name
-
-        # Operator acquisition (supports fixed workers or a dynamic ResourcePool)
-        acquired_workers: list[tuple[simpy.Resource, simpy.resources.resource.Request]] = []
-        workers = machine.workers
+        yield from task.prepare(prev_product)
+        assignment = None if machine.cycle.unattended else machine.worker
+        yield from self._station_open(machine, slot_index, part, [schedule])
         worker_wait_start = self.env.now
-        if isinstance(machine.worker, ResourcePool):
+        if assignment:
             self._set_slot_state(values, slot_index, "WAITING_FOR_WORKER")
-            chosen, req_pair = yield from self._acquire_from_pool(
-                machine.worker, machine.center, part
-            )
-            assert isinstance(chosen, Worker)
-            workers = [chosen]
-            acquired_workers = [req_pair]
-            resource_wait = self.env.now - worker_wait_start
-            if resource_wait:
-                self._add_wait(part, "worker", resource_wait, machine.name)
-            before_travel = self.env.now
-            yield from self._move_worker(chosen, machine.center, loaded=False, part=part)
-            approach = self.env.now - before_travel
-            if approach:
-                self._add_wait(part, "worker_approach", approach, machine.name)
-            values.waiting_for_worker_time += self.env.now - worker_wait_start
-        elif workers:
-            self._set_slot_state(values, slot_index, "WAITING_FOR_WORKER")
-            worker_res_list = [self.worker_resources[w] for w in workers]
-            acquired_workers = yield from self._acquire_resources(worker_res_list)
-            resource_wait = self.env.now - worker_wait_start
-            if resource_wait:
-                self._add_wait(part, "worker", resource_wait, machine.name)
-            travel_processes = [
-                self.env.process(
-                    self._move_worker(worker, machine.center, loaded=False, part=part)
-                )
-                for worker in workers
-            ]
-            if travel_processes:
-                before_travel = self.env.now
-                yield simpy.events.AllOf(self.env, travel_processes)
-                approach = self.env.now - before_travel
-                if approach:
-                    self._add_wait(part, "worker_approach", approach, machine.name)
-            values.waiting_for_worker_time += self.env.now - worker_wait_start
+        workers, acquired_workers = yield from self._staff_station(
+            assignment, machine, part, machine.required_skill, schedule)
+        if self.env.now > worker_wait_start:
+            self._add_wait(part, "worker", self.env.now - worker_wait_start, machine.name)
+        yield from self._station_open(machine, slot_index, part, [schedule] +
+                                      [w.shift_schedule or self.plant.shift_schedule for w in workers])
 
         base_time = machine.time_for(part.product.name).sample(self.rng_processing)
         rule = self.processing_rules.get((machine, slot_index))
@@ -1277,7 +1407,8 @@ class SimulationEngine:
             base_time = processing(base=base_time, cycles=self.completed_cycles.get(key, 0),
                                    now=self.env.now, slot=slot_index, changed=changed,
                                    random=self.rng_extensions.random())
-        processing_time = base_time / max(1, len(workers))
+        stages = task.steps(base_time, workers)
+        processing_time = sum(t for _, t in stages)
         self._set_slot_state(values, slot_index, "PROCESSING")
         start = self.env.now
         if self.record_traces:
@@ -1300,9 +1431,9 @@ class SimulationEngine:
         for member in members[1:]:
             if self.record_traces:
                 member.record(start, "processing_start", resource=machine.name, duration=processing_time)
-        yield from self._run_processing_with_interrupts(
-            machine, slot_index, part, processing_time, values, workers, schedule
-        )
+        yield from task.run(stages, workers)
+        self._finish_staff(workers, acquired_workers)
+        yield from task.finish()
 
         values.cycles += 1
         self.completed_cycles[key] = self.completed_cycles.get(key, 0) + 1
@@ -1315,7 +1446,7 @@ class SimulationEngine:
             if self.record_traces:
                 member.record(self.env.now, "processing_end", resource=machine.name)
         if batch:
-            done.succeed()
+            done.succeed(slot_index)
         if self.record_traces:
             part.record(self.env.now, "processing_end", resource=machine.name)
         self.metrics.log(
@@ -1325,10 +1456,6 @@ class SimulationEngine:
             product=part.product.name,
             resource=machine.name,
         )
-        if acquired_workers:
-            self._release_resources(acquired_workers)
-            for w in workers:
-                self._schedule_home_return(w)
 
         maintenance = self.extensions.get(("maintenance", machine))
         if maintenance:
@@ -1342,21 +1469,24 @@ class SimulationEngine:
                     acquired = yield from self._acquire_resources([self.worker_resources[technician]])
                     yield from self._move_worker_raw(technician, machine.center, loaded=False)
                 self.metrics.log(self.env.now, "maintenance", resource=machine.name, duration=delay)
-                yield self.env.timeout(delay)
+                yield from self._work_for([technician] if technician else [], delay)
                 if technician:
-                    stats = self.metrics.workers[technician.name]
-                    stats.operating_time += delay
-                    stats.active_time += delay
                     self._release_resources(acquired)
                 values.services += 1
                 values.down_time += self.env.now - start_service
                 self._add_wait(part, "maintenance", self.env.now - start_service, machine.name)
-        pending = self._inspect(part, machine)
+        if self.production:
+            self.production.signal("machine", machine.name)
+        pending = self._inspect(part, machine, slot_index)
+        if isinstance(machine, Separator) and isinstance(machine.outputs, list):
+            pending = (None, part.route_index)
         if pending is None:
             pending = yield from self._resolve_next_gen(part)
         buffer_reserved = False
         destination, _ = pending
-        if isinstance(destination, Buffer):
+        splits = isinstance(machine, Separator) or (
+            isinstance(machine.equipment, InjectionMolder) and machine.equipment.cavities > 1)
+        if isinstance(destination, Buffer) and not splits:
             spaces = self.buffer_spaces[destination]
             will_block = spaces is not None and spaces.level < 1
             block_start = self.env.now
@@ -1372,7 +1502,11 @@ class SimulationEngine:
         self._notify_resource_freed()
         return pending, buffer_reserved
 
-    def _inspect(self, part, machine):
+    def _inspect(self, part, machine, slot=0):
+        if self.stations.measure(machine, slot, part):
+            self.metrics.machines[machine.name].rejects += 1
+            part.scrap_reason = f"Out of tolerance at {machine.name}"
+            return None, part.route_index
         rule = self.rules.inspection.get(machine.name)
         if rule and self.rng_quality.random() < rule.defect:
             stats = self.metrics.machines[machine.name]
@@ -1387,8 +1521,10 @@ class SimulationEngine:
             part.attributes["escaped_defect"] = True
         return None
 
-    def _after_cycle(self, part, machine):
-        pending = self._inspect(part, machine)
+    def _after_cycle(self, part, machine, slot):
+        if self.production:
+            self.production.signal("machine", machine.name)
+        pending = self._inspect(part, machine, slot)
         if pending is None:
             pending = yield from self._resolve_next_gen(part)
         reserved = False
@@ -1396,107 +1532,50 @@ class SimulationEngine:
             reserved = yield from self._reserve_buffer(part, pending[0])
         return pending, reserved
 
-    def _run_processing_with_interrupts(
-        self,
-        machine: Machine,
-        slot_index: int,
-        part: Part,
-        processing_time: float,
-        values: MachineMetrics,
-        workers: list[Worker],
-        schedule: Any,
-    ) -> Generator[Any, Any, None]:
-        """Execute processing while handling busy-time/calendar breakdowns and preemptive shifts."""
+    def _busy_repair(self, machine, slot, part):
+        start = self.env.now
+        self._set_slot_state(self.metrics.machines[machine.name], slot, "DOWN")
+        yield from self._perform_repair_work(machine, machine.failure_profile)
+        self._add_wait(part, "breakdown", self.env.now - start, machine.name)
+        self.machine_busy_ttf[machine, slot] = self._uptime(machine)
+
+    def _run_processing_with_interrupts(self, machine, slot_index, part, processing_time,
+                                        values, workers, schedule):
+        """Only the actual cutting interval may be interrupted by a calendar failure."""
         remaining = float(processing_time)
         fp = machine.failure_profile
+        key = machine, slot_index
+        shifts = [schedule] + [w.shift_schedule or self.plant.shift_schedule for w in workers]
+        preemptive = [c for c in shifts if c and c.preempt]
         proc = self.env.active_process
-        if proc is not None:
-            self.machine_active_procs[machine].add(proc)
-        try:
-            while remaining > 1e-9:
-                if self.machine_down[machine]:
-                    down_start = self.env.now
-                    self._set_slot_state(values, slot_index, "DOWN")
-                    yield self.machine_repaired_event[machine]
-                    down_dur = self.env.now - down_start
-                    values.down_time += down_dur
-                    self._add_wait(part, "breakdown", down_dur, machine.name)
-                    self._set_slot_state(values, slot_index, "PROCESSING")
-
-                step = remaining
-                busy_trigger = False
-                shift_trigger = False
-                if fp is not None and fp.mode == "busy_time":
-                    ttf = self.machine_busy_ttf[machine]
-                    if ttf <= step:
-                        step = max(0.0, ttf)
-                        busy_trigger = True
-                if schedule is not None and schedule.preempt:
-                    if not schedule.is_on_shift(self.env.now):
-                        off_start = self.env.now
-                        self._set_slot_state(values, slot_index, "OFF_SHIFT")
-                        yield self.env.timeout(schedule.next_on_shift(self.env.now) - self.env.now)
-                        off_dur = self.env.now - off_start
-                        values.off_shift_time += off_dur
-                        self._add_wait(part, "off_shift", off_dur, machine.name)
-                        self._set_slot_state(values, slot_index, "PROCESSING")
-                    until_off = max(0.0, schedule.next_off_shift(self.env.now) - self.env.now)
-                    if until_off < step:
-                        step = until_off
-                        shift_trigger = True
-                        busy_trigger = False
-
-                seg_start = self.env.now
-                try:
-                    if step > 0:
-                        yield self.env.timeout(step)
-                except simpy.Interrupt:
-                    elapsed = self.env.now - seg_start
-                    remaining -= elapsed
-                    values.processing_time += elapsed
-                    part.processing_time += elapsed
-                    for w in workers:
-                        ws = self.metrics.workers[w.name]
-                        ws.operating_time += elapsed
-                        ws.active_time += elapsed
-                    if fp is not None and fp.mode == "busy_time":
-                        self.machine_busy_ttf[machine] = max(
-                            0.0, self.machine_busy_ttf[machine] - elapsed
-                        )
-                    continue
-
-                remaining -= step
-                values.processing_time += step
-                part.processing_time += step
-                for w in workers:
-                    ws = self.metrics.workers[w.name]
-                    ws.operating_time += step
-                    ws.active_time += step
-                if fp is not None and fp.mode == "busy_time":
-                    self.machine_busy_ttf[machine] = max(
-                        0.0, self.machine_busy_ttf[machine] - step
-                    )
-                    if busy_trigger and self.machine_busy_ttf[machine] <= 1e-9:
-                        down_start = self.env.now
-                        self._set_slot_state(values, slot_index, "DOWN")
-                        yield from self._perform_repair_work(machine, fp)
-                        down_dur = self.env.now - down_start
-                        values.down_time += down_dur
-                        self._add_wait(part, "breakdown", down_dur, machine.name)
-                        self.machine_busy_ttf[machine] = float(fp.mtbf.sample(self.rng_failures))
-                        if remaining > 1e-9:
-                            self._set_slot_state(values, slot_index, "PROCESSING")
-                if shift_trigger and remaining > 1e-9:
-                    off_start = self.env.now
-                    self._set_slot_state(values, slot_index, "OFF_SHIFT")
-                    yield self.env.timeout(schedule.next_on_shift(self.env.now) - self.env.now)
-                    off_dur = self.env.now - off_start
-                    values.off_shift_time += off_dur
-                    self._add_wait(part, "off_shift", off_dur, machine.name)
-                    self._set_slot_state(values, slot_index, "PROCESSING")
-        finally:
-            if proc is not None:
-                self.machine_active_procs[machine].discard(proc)
+        active = self.machine_active_procs[machine]
+        while remaining > 1e-9:
+            yield from self._station_open(machine, slot_index, part, preemptive)
+            step = remaining
+            if fp and fp.mode == "busy_time" and fp.preempt:
+                step = min(step, self.machine_busy_ttf[key])
+            start = self.env.now
+            for c in preemptive:
+                step = min(step, c.next_off_shift(start) - start)
+            self._set_slot_state(values, slot_index, "PROCESSING")
+            active.add(proc)
+            try:
+                yield from self._work_for(workers, step)
+            except simpy.Interrupt as exc:
+                if exc.cause != "breakdown":
+                    raise
+            finally:
+                active.discard(proc)
+                if fp and not fp.preempt:
+                    self._notify_resource_freed()
+            elapsed = self.env.now - start
+            remaining -= elapsed
+            values.processing_time += elapsed
+            part.processing_time += elapsed
+            if fp and fp.mode == "busy_time":
+                self.machine_busy_ttf[key] -= elapsed
+                if fp.preempt and self.machine_busy_ttf[key] <= 1e-9 and remaining > 1e-9:
+                    yield from self._busy_repair(machine, slot_index, part)
 
     # ------------------------------------------------------------------
     # ResourcePool dispatching & home-zone parking
@@ -1516,14 +1595,21 @@ class SimulationEngine:
         self,
         pool: ResourcePool,
         pickup_pos: tuple[float, float],
-        part: Part,
+        part: Part | None, *, staffed=False, skill=None,
     ) -> Generator[Any, Any, tuple[MobileResource, tuple[simpy.Resource, simpy.resources.resource.Request]]]:
         """Dynamically select and acquire an idle resource from ``pool``."""
         while True:
-            idle = [
-                res for res in pool.resources
-                if self._simpy_res_for(res).count < self._simpy_res_for(res).capacity
-            ]
+            candidates = pool.resources
+            if staffed:
+                candidates = [w for w in candidates if w.has_skill(skill)]
+                shifts = {w: w.shift_schedule or self.plant.shift_schedule for w in candidates}
+                closed = [w for w, c in shifts.items() if c and not c.is_on_shift(self.env.now)]
+                candidates = [w for w in candidates if w not in closed]
+            idle = [res for res in candidates if not self._simpy_res_for(res).count]
+            if staffed and closed and not idle:
+                delay = min(shifts[w].next_on_shift(self.env.now) for w in closed) - self.env.now
+                yield self._resource_freed | self.env.timeout(delay)
+                continue
             if idle:
                 rule = pool.dispatch_rule
                 if callable(getattr(rule, "select_action", None)):
@@ -1540,7 +1626,7 @@ class SimulationEngine:
                         pool=pool.name,
                         chosen=chosen.name,
                         valid=[r.name for r in idle],
-                        part_id=part.part_id,
+                        part_id=part.part_id if part else None,
                     )
                 elif rule == "nearest_idle":
                     chosen = min(
@@ -1568,7 +1654,7 @@ class SimulationEngine:
                 return chosen, (sim_res, req)
             yield self._resource_freed
 
-    def _schedule_home_return(self, mobile: MobileResource) -> None:
+    def _schedule_home_return(self, mobile: MobileResource, driver: Worker | None = None) -> None:
         if mobile.home_position is None or mobile.return_to_home_after is None:
             return
         if self.env.now >= self.duration:
@@ -1577,31 +1663,41 @@ class SimulationEngine:
             return
         token = self._activity_tokens.get(mobile, 0) + 1
         self._activity_tokens[mobile] = token
-        self.env.process(self._home_return_proc(mobile, token))
+        self.env.process(self._home_return_proc(mobile, token, driver))
 
     def _home_return_proc(
-        self, mobile: MobileResource, token: int
+        self, mobile: MobileResource, token: int, driver: Worker | None
     ) -> Generator[Any, Any, None]:
         assert mobile.return_to_home_after is not None and mobile.home_position is not None
         if mobile.return_to_home_after > 0:
             yield self.env.timeout(mobile.return_to_home_after)
         if self._activity_tokens.get(mobile) != token or self.env.now >= self.duration:
             return
-        sim_res = self._simpy_res_for(mobile)
-        if sim_res.count >= sim_res.capacity:
+        resources = [self._simpy_res_for(mobile)]
+        if driver:
+            schedule = driver.shift_schedule or self.plant.shift_schedule
+            if schedule and not schedule.is_on_shift(self.env.now):
+                return
+            resources.append(self.worker_resources[driver])
+        # Parking is optional. Skip it if another job already has either resource.
+        if any(res.count >= res.capacity for res in resources):
             return
-        req = sim_res.request()
-        yield req
+        acquired = yield from self._acquire_resources(resources)
         try:
             if self._activity_tokens.get(mobile) != token:
                 return
             if isinstance(mobile, Worker):
                 yield from self._move_worker_raw(mobile, mobile.home_position, loaded=False)
             else:
-                yield from self._move_transporter_raw(mobile, mobile.home_position, loaded=False)
+                start = self.env.now
+                if driver:
+                    yield from self._move_worker_raw(driver, self.positions[mobile], loaded=False)
+                yield from self._move_transporter(mobile, mobile.home_position, loaded=False, driver=driver)
+                self.metrics.transporters[mobile.name].reserved_time += self.env.now - start
+                if driver:
+                    self._schedule_home_return(driver)
         finally:
-            sim_res.release(req)
-            self._notify_resource_freed()
+            self._release_resources(acquired)
 
     # ------------------------------------------------------------------
     # Material handling & movement
@@ -1627,16 +1723,10 @@ class SimulationEngine:
         if connection.pool is not None:
             yield from self._transport_from_pool(part, origin, destination, connection.pool, connection.worker)
             return
-        if isinstance(connection.transporter, AGV):
-            if connection.transporter.capacity > 1:
-                yield from self._transport_agv_batched(part, origin, destination, connection.transporter)
-            else:
-                yield from self._transport_agv(part, origin, destination, connection.transporter)
-        elif isinstance(connection.transporter, Forklift):
-            assert connection.worker is not None
-            yield from self._transport_forklift(
-                part, origin, destination, connection.worker, connection.transporter
-            )
+        if connection.transporter is not None:
+            vehicle = connection.transporter
+            driver = vehicle._driver_for(connection.worker)
+            yield from self._dispatch_trip(origin, destination, part, vehicle, driver)
         elif connection.worker is not None:
             yield from self._transport_manual(part, origin, destination, connection.worker)
         else:
@@ -1650,6 +1740,14 @@ class SimulationEngine:
         pool: ResourcePool,
         fallback_worker: Worker | None,
     ) -> Generator[Any, Any, None]:
+        # Collect compatible loads before selecting an idle member. Mixed pools
+        # dispatch one job at a time because the eventual capacity is unknown.
+        template = pool.resources[0]
+        if (isinstance(template, (AGV, Forklift)) and template.capacity > 1
+                and all(type(v) is type(template) and v.capacity == template.capacity
+                        and v.dwell_time == template.dwell_time for v in pool.resources)):
+            yield from self._dispatch_trip(origin, destination, part, template, fallback_worker, pool)
+            return
         requested = self.env.now
         chosen, req_pair = yield from self._acquire_from_pool(pool, origin.center, part)
         queue_wait = self.env.now - requested
@@ -1670,93 +1768,149 @@ class SimulationEngine:
             self._record_material_move(part, origin, destination, distance, travel_time, chosen.name)
             self._release_resources([req_pair])
             self._schedule_home_return(chosen)
-        elif isinstance(chosen, AGV):
+        else:
+            driver = chosen._driver_for(fallback_worker)
+            if driver:
+                # Acquire both atomically, so waiting for a driver never holds a vehicle.
+                self._release_resources([req_pair])
+                req_pair = None
             if queue_wait:
-                self._add_wait(part, "agv", queue_wait, chosen.name)
-            reserved_start = self.env.now
-            approach_start = self.env.now
-            yield from self._move_transporter(chosen, origin.center, loaded=False, part=part)
-            approach = self.env.now - approach_start
-            if approach:
-                self._add_wait(part, "agv_approach", approach, chosen.name)
+                self._add_wait(part, "pool", queue_wait, chosen.name)
+            job = (part, destination, self.env.event(), self.env.now)
+            yield from self._trip(origin, chosen, driver, [job], req_pair)
+
+    def _dispatch_trip(self, origin, destination, part, vehicle, driver, pool=None):
+        """Collect at pickup, then release parts independently at each stop."""
+        done = self.env.event()
+        job = (part, destination, done, self.env.now)
+        if vehicle.capacity == 1:
+            yield from self._trip(origin, vehicle, driver, [job])
+            return
+        key = (origin, None if vehicle.multi_stop else destination, pool or vehicle, driver)
+        batch = self._pending_batches.setdefault(key, [])
+        batch.append(job)
+        if len(batch) == vehicle.capacity:
+            del self._pending_batches[key]
+        if len(batch) == 1:
+            # One collection window per load. Coalesce simultaneous arrivals even at zero dwell.
+            yield self.env.timeout(0)
+            if len(batch) < vehicle.capacity and vehicle.dwell_time:
+                yield self.env.timeout(vehicle.dwell_time)
+            if self._pending_batches.get(key) is batch:
+                del self._pending_batches[key]
+            reservation = None
+            if pool:
+                vehicle, reservation = yield from self._acquire_from_pool(pool, origin.center, part)
+                driver = vehicle._driver_for(driver)
+                if driver:
+                    self._release_resources([reservation])
+                    reservation = None
+            self.env.process(self._trip(origin, vehicle, driver, batch, reservation))
+        yield done
+
+    def _acquire_staffed(self, worker, resources):
+        """Start a task on shift, taking all required resources together."""
+        schedule = (worker.shift_schedule or self.plant.shift_schedule) if worker else None
+        while True:
+            if schedule and not schedule.is_on_shift(self.env.now):
+                yield self.env.timeout(schedule.next_on_shift(self.env.now) - self.env.now)
+            acquired = yield from self._acquire_resources(resources)
+            if not schedule or schedule.is_on_shift(self.env.now):
+                return acquired
+            self._release_resources(acquired)
+
+    def _call_worker(self, worker, position):
+        self._activity_tokens[worker] = self._activity_tokens.get(worker, 0) + 1
+        acquired = yield from self._acquire_staffed(worker, [self.worker_resources[worker]])
+        yield from self._move_worker_raw(worker, position, loaded=False)
+        return acquired
+
+    def _work_for(self, crew, seconds):
+        """Count actual operating intervals, excluding pauses and resource waits."""
+        for worker in crew:
+            self._labor_started[worker] = self.env.now
+        try:
+            yield self.env.timeout(seconds)
+        finally:
+            for worker in crew:
+                start = self._labor_started.pop(worker)
+                self._labor(worker, self.env.now - start)
+
+    def _labor(self, worker, seconds):
+        seconds = min(seconds, max(0, self.env.now - self.warm_up))
+        stats = self.metrics.workers[worker.name]
+        stats.operating_time += seconds
+        stats.active_time += seconds
+
+    def _handle_load(self, vehicle, driver, count, loading):
+        helper = vehicle.loading_worker if loading else vehicle.unloading_worker
+        if helper:
+            acquired = yield from self._call_worker(helper, self.positions[vehicle])
+        seconds = count * (vehicle.load_time if loading else vehicle.unload_time)
+        rule = self.extensions.get(("handling", vehicle))
+        if rule:
+            seconds = rule(base=seconds, count=count, loading=int(loading), now=self.env.now)
+        if seconds:
+            self.metrics.log(self.env.now, "load" if loading else "unload",
+                             resource=vehicle.name, duration=seconds,
+                             operator=driver.name if driver else None,
+                             handler=helper.name if helper else None)
+            crew = [w for w in (driver, helper) if w]
+            yield from self._work_for(crew, seconds)
+            if not isinstance(vehicle, VerticalLift):
+                self.metrics.transporters[vehicle.name].handling_time += seconds
+        if helper:
+            self._release_resources(acquired)
+            self._schedule_home_return(helper)
+
+    def _trip(self, origin, vehicle, driver, batch, reservation=None):
+        resources = [self.transporter_resources[vehicle]]
+        if driver:
+            resources.append(self.worker_resources[driver])
+        for item in (vehicle, driver):
+            if item:
+                self._activity_tokens[item] = self._activity_tokens.get(item, 0) + 1
+        acquired = [reservation] if reservation else (yield from self._acquire_staffed(driver, resources))
+        reserved = self.env.now
+        leader = batch[0][0]
+        for part, _, _, requested in batch:
+            self._add_wait(part, "forklift_resource" if driver else "agv",
+                           reserved - requested, vehicle.name)
+        if driver:
+            yield from self._move_worker(driver, self.positions[vehicle], loaded=False, part=leader)
+
+        def move(end, loaded, part):
+            return self._move_transporter(vehicle, end, loaded=loaded, part=part, driver=driver)
+
+        yield from move(origin.center, False, leader)
+        stops = {}
+        for part, destination, done, _ in batch:
+            self._add_wait(part, "forklift_approach" if driver else "agv_approach",
+                           self.env.now - reserved, vehicle.name)
             if isinstance(origin, Buffer):
                 self._leave_buffer(part, origin)
-            start = self.env.now
-            distance = self.plant.distance(origin, destination)
-            yield from self._move_transporter(chosen, destination.center, loaded=True, part=part)
-            travel_time = self.env.now - start
-            self.metrics.transporters[chosen.name].reserved_time += self.env.now - reserved_start
-            self._record_material_move(part, origin, destination, distance, travel_time, chosen.name)
-            self._release_resources([req_pair])
-            self._schedule_home_return(chosen)
-        else:
-            # Forklift from pool requires a worker
-            self._release_resources([req_pair])
-            assert isinstance(chosen, Forklift) and fallback_worker is not None
-            yield from self._transport_forklift(part, origin, destination, fallback_worker, chosen)
-
-    def _transport_agv_batched(
-        self,
-        part: Part,
-        origin: PhysicalComponent,
-        destination: PhysicalComponent,
-        agv: AGV,
-    ) -> Generator[Any, Any, None]:
-        """Batch up to ``agv.capacity`` waiting Parts on the same ``(origin, destination)`` leg."""
-        key = (origin, destination, agv)
-        done_event = self.env.event()
-        queue = self._pending_batches.setdefault(key, [])
-        queue.append((part, done_event))
-        if key not in self._active_batch_leaders:
-            self._active_batch_leaders.add(key)
-            self.env.process(self._run_agv_batch_leader(key))
-        yield done_event
-
-    def _run_agv_batch_leader(
-        self, key: tuple[PhysicalComponent, PhysicalComponent, AGV | Forklift]
-    ) -> Generator[Any, Any, None]:
-        origin, destination, agv = key
-        assert isinstance(agv, AGV)
-        try:
-            while self._pending_batches.get(key):
-                if agv.dwell_time > 0 and len(self._pending_batches[key]) < agv.capacity:
-                    yield self.env.timeout(agv.dwell_time)
-                batch = self._pending_batches[key][: agv.capacity]
-                del self._pending_batches[key][: len(batch)]
-                leader_part = batch[0][0]
-                resource = self.transporter_resources[agv]
-                requested = self.env.now
-                self._activity_tokens[agv] = self._activity_tokens.get(agv, 0) + 1
-                acquired = yield from self._acquire_resources([resource])
-                queue_wait = self.env.now - requested
-                if queue_wait:
-                    for p, _ in batch:
-                        self._add_wait(p, "agv", queue_wait, agv.name)
-                reserved_start = self.env.now
-                approach_start = self.env.now
-                yield from self._move_transporter(agv, origin.center, loaded=False, part=leader_part)
-                approach = self.env.now - approach_start
-                if approach:
-                    for p, _ in batch:
-                        self._add_wait(p, "agv_approach", approach, agv.name)
-                if isinstance(origin, Buffer):
-                    for p, _ in batch:
-                        self._leave_buffer(p, origin)
-                start = self.env.now
-                distance = self.plant.distance(origin, destination)
-                yield from self._move_transporter(
-                    agv, destination.center, loaded=True, part=leader_part
-                )
-                travel_time = self.env.now - start
-                self.metrics.transporters[agv.name].reserved_time += self.env.now - reserved_start
-                for p, ev in batch:
-                    self._record_material_move(p, origin, destination, distance, travel_time, agv.name)
-                    if not ev.triggered:
-                        ev.succeed()
-                self._release_resources(acquired)
-                self._schedule_home_return(agv)
-        finally:
-            self._active_batch_leaders.discard(key)
+            stops.setdefault(destination, []).append((part, done))
+        stats = self.metrics.transporters[vehicle.name]
+        stats.trips += 1
+        start = self.env.now
+        yield from self._handle_load(vehicle, driver, len(batch), True)
+        distance = 0
+        legs = []
+        for destination, deliveries in stops.items():
+            distance += yield from move(destination.center, True, deliveries[0][0])
+            if self.record_traces:
+                segment = stats.path[-1]
+                legs.append((segment["start"], segment["end"], segment["waypoints"]))
+            yield from self._handle_load(vehicle, driver, len(deliveries), False)
+            for part, done in deliveries:
+                self._record_material_move(part, origin, destination, distance,
+                                           self.env.now - start, vehicle.name, tuple(legs))
+                done.succeed()
+        stats.reserved_time += self.env.now - reserved
+        self._release_resources(acquired)
+        self._schedule_home_return(vehicle, driver)
+        if driver:
+            self._schedule_home_return(driver)
 
     def _transport_manual(
         self,
@@ -1786,79 +1940,6 @@ class SimulationEngine:
         self._release_resources(acquired)
         self._schedule_home_return(worker)
 
-    def _transport_agv(
-        self,
-        part: Part,
-        origin: PhysicalComponent,
-        destination: PhysicalComponent,
-        agv: AGV,
-    ) -> Generator[Any, Any, None]:
-        resource = self.transporter_resources[agv]
-        requested = self.env.now
-        self._activity_tokens[agv] = self._activity_tokens.get(agv, 0) + 1
-        acquired = yield from self._acquire_resources([resource])
-        queue_wait = self.env.now - requested
-        if queue_wait:
-            self._add_wait(part, "agv", queue_wait, agv.name)
-        reserved_start = self.env.now
-        approach_start = self.env.now
-        yield from self._move_transporter(agv, origin.center, loaded=False, part=part)
-        approach = self.env.now - approach_start
-        if approach:
-            self._add_wait(part, "agv_approach", approach, agv.name)
-        if isinstance(origin, Buffer):
-            self._leave_buffer(part, origin)
-        start = self.env.now
-        distance = self.plant.distance(origin, destination)
-        yield from self._move_transporter(agv, destination.center, loaded=True, part=part)
-        travel_time = self.env.now - start
-        self.metrics.transporters[agv.name].reserved_time += self.env.now - reserved_start
-        self._record_material_move(part, origin, destination, distance, travel_time, agv.name)
-        self._release_resources(acquired)
-        self._schedule_home_return(agv)
-
-    def _transport_forklift(
-        self,
-        part: Part,
-        origin: PhysicalComponent,
-        destination: PhysicalComponent,
-        worker: Worker,
-        forklift: Forklift,
-    ) -> Generator[Any, Any, None]:
-        requested = self.env.now
-        self._activity_tokens[worker] = self._activity_tokens.get(worker, 0) + 1
-        self._activity_tokens[forklift] = self._activity_tokens.get(forklift, 0) + 1
-        acquired = yield from self._acquire_resources(
-            [self.worker_resources[worker], self.transporter_resources[forklift]]
-        )
-        queue_wait = self.env.now - requested
-        if queue_wait:
-            self._add_wait(part, "forklift_resource", queue_wait, forklift.name)
-        reserved_start = self.env.now
-        approach_start = self.env.now
-        yield from self._move_worker(
-            worker, self.positions[forklift], loaded=False, part=part
-        )
-        yield from self._move_forklift_with_worker(
-            forklift, worker, origin.center, loaded=False, part=part
-        )
-        approach = self.env.now - approach_start
-        if approach:
-            self._add_wait(part, "forklift_approach", approach, forklift.name)
-        if isinstance(origin, Buffer):
-            self._leave_buffer(part, origin)
-        start = self.env.now
-        distance = self.plant.distance(origin, destination)
-        yield from self._move_forklift_with_worker(
-            forklift, worker, destination.center, loaded=True, part=part
-        )
-        travel_time = self.env.now - start
-        self.metrics.transporters[forklift.name].reserved_time += self.env.now - reserved_start
-        self._record_material_move(part, origin, destination, distance, travel_time, forklift.name)
-        self._release_resources(acquired)
-        self._schedule_home_return(worker)
-        self._schedule_home_return(forklift)
-
     def _move_worker_raw(
         self,
         worker: Worker,
@@ -1885,50 +1966,16 @@ class SimulationEngine:
             yield self.env.timeout(duration)
         self.positions[worker] = destination
         stats = self.metrics.workers[worker.name]
+        if duration:
+            observed = min(duration, max(0, self.env.now - self.warm_up))
+            distance *= observed / duration
+            duration = observed
         if loaded:
             stats.loaded_distance += distance
         else:
             stats.empty_distance += distance
         stats.travel_time += duration
         stats.active_time += duration
-
-    def _move_transporter_raw(
-        self,
-        transporter: AGV | Forklift,
-        destination: tuple[float, float],
-        *,
-        loaded: bool,
-        detour: bool = False,
-    ) -> Generator[Any, Any, None]:
-        origin = self.positions[transporter]
-        waypoints, distance = self.plant.path(origin, destination)
-        if not detour:
-            yield from self.fleet.prepare(self, transporter, destination, distance)
-        yield from self.fleet.enter(transporter, waypoints, distance)
-        duration = distance / transporter.speed
-        stats = self.metrics.transporters[transporter.name]
-        if self.record_traces:
-            stats.path.append(
-                {
-                    "start": float(self.env.now),
-                    "end": float(self.env.now + duration),
-                    "from_position": origin,
-                    "to_position": destination,
-                    "waypoints": waypoints,
-                    "loaded": loaded,
-                    "part_id": None,
-                }
-            )
-        if duration:
-            yield self.env.timeout(duration)
-        self.fleet.leave(transporter)
-        self.positions[transporter] = destination
-        if loaded:
-            stats.loaded_distance += distance
-        else:
-            stats.empty_distance += distance
-        stats.travel_time += duration
-        stats.active_motion_time += duration
 
     def _move_worker(
         self,
@@ -1969,6 +2016,10 @@ class SimulationEngine:
             yield self.env.timeout(duration)
         self.positions[worker] = destination
         stats = self.metrics.workers[worker.name]
+        if duration:
+            observed = min(duration, max(0, self.env.now - self.warm_up))
+            distance *= observed / duration
+            duration = observed
         if loaded:
             stats.loaded_distance += distance
         else:
@@ -1982,13 +2033,20 @@ class SimulationEngine:
         destination: tuple[float, float],
         *,
         loaded: bool,
-        part: Part,
-    ) -> Generator[Any, Any, None]:
+        part: Part | None = None,
+        driver: Worker | None = None,
+        detour: bool = False,
+    ) -> Generator[Any, Any, float]:
+        if transporter.operating_mode == "manual" and driver is None:
+            raise SimulationError(f"{transporter.name} cannot move without a driver.")
         origin = self.positions[transporter]
-        waypoints, distance = self.plant.path(origin, destination)
-        yield from self.fleet.prepare(self, transporter, destination, distance)
+        waypoints, distance = transporter.path(self.plant, origin, destination, self.fleet.blocked)
+        if not detour:
+            yield from self.fleet.prepare(self, transporter, destination, distance, driver)
         yield from self.fleet.enter(transporter, waypoints, distance)
-        duration = distance / transporter.speed
+        duration = transporter.travel_seconds(distance, loaded)
+        if not 0 <= duration < float("inf"):
+            raise SimulationError(f"Invalid travel duration for {transporter.name}.")
         stats = self.metrics.transporters[transporter.name]
         if self.record_traces:
             stats.path.append(
@@ -1999,14 +2057,15 @@ class SimulationEngine:
                     "to_position": destination,
                     "waypoints": waypoints,
                     "loaded": loaded,
-                    "part_id": part.part_id,
+                    "part_id": part.part_id if part else None,
                 }
             )
         self.metrics.log(
             self.env.now,
             "transporter_loaded_move_start" if loaded else "transporter_empty_move_start",
-            part_id=part.part_id,
-            product=part.product.name,
+            part_id=part.part_id if part else None,
+            product=part.product.name if part else None,
+            driver=driver.name if driver else None,
             resource=transporter.name,
             from_position=origin,
             to_position=destination,
@@ -2023,45 +2082,20 @@ class SimulationEngine:
             stats.empty_distance += distance
         stats.travel_time += duration
         stats.active_motion_time += duration
-
-    def _move_forklift_with_worker(
-        self,
-        forklift: Forklift,
-        worker: Worker,
-        destination: tuple[float, float],
-        *,
-        loaded: bool,
-        part: Part,
-    ) -> Generator[Any, Any, None]:
-        origin = self.positions[forklift]
-        waypoints, distance = self.plant.path(origin, destination)
-        start = self.env.now
-        yield from self._move_transporter(
-            forklift, destination, loaded=loaded, part=part
-        )
-        duration = distance / forklift.speed
-        start = self.env.now - duration
-        self.positions[worker] = destination
-        stats = self.metrics.workers[worker.name]
-        if loaded:
-            stats.loaded_distance += distance
-        else:
-            stats.empty_distance += distance
-        stats.travel_time += duration
-        stats.active_time += duration
-        if self.record_traces:
-            stats.path.append(
-                {
-                    "start": float(start),
-                    "end": float(self.env.now),
-                    "from_position": origin,
-                    "to_position": destination,
-                    "waypoints": waypoints,
-                    "loaded": loaded,
-                    "part_id": part.part_id,
-                    "combined_with": forklift.name,
-                }
-            )
+        if driver:
+            self.positions[driver] = destination
+            labor = self.metrics.workers[driver.name]
+            observed = min(duration, max(0, self.env.now - self.warm_up))
+            observed_distance = distance * observed / duration if duration else 0
+            if loaded:
+                labor.loaded_distance += observed_distance
+            else:
+                labor.empty_distance += observed_distance
+            labor.travel_time += observed
+            labor.active_time += observed
+            if self.record_traces:
+                labor.path.append(dict(stats.path[-1], combined_with=transporter.name))
+        return distance
 
     def _record_material_move(
         self,
@@ -2071,6 +2105,7 @@ class SimulationEngine:
         distance: float,
         duration: float,
         resource: str,
+        legs: tuple = (),
     ) -> None:
         part.travel_distance += distance
         part.transport_time += duration
@@ -2079,6 +2114,7 @@ class SimulationEngine:
                 self.env.now,
                 "transport_end",
                 resource=resource,
+                legs=legs,
                 from_location=origin.name,
                 to_location=destination.name,
                 duration=duration,
@@ -2132,6 +2168,11 @@ class SimulationEngine:
         if self.record_traces:
             part.record(self.env.now, "completed", resource=sink.name)
         self.completed.append(part)
+        if self.production and "_unit" in part.attributes:
+            name = part.attributes["order"]
+            self.production.shipped[name] += 1
+            if self.production.shipped[name] == self.production.orders[name].quantity:
+                self.production.signal("fulfilled", name)
         self.metrics.wip.update(
             self.env.now, max(0, self.metrics.wip.value - 1), record_timeline=self.record_traces
         )
@@ -2149,6 +2190,8 @@ class SimulationEngine:
         )
 
     def _scrap(self, part: Part) -> None:
+        if self.production:
+            self.production.reject(part.attributes.get("_unit"))
         self._return_cards(part)
         part.scrapped_time = float(self.env.now)
         if self.record_traces:

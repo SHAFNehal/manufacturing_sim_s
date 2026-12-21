@@ -6,11 +6,14 @@ import copy
 import json
 import math
 import warnings
+from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 from typing import Any, Iterable
 
 from .components import (
     AGV,
+    CREW_ROLES,
+    Staffing,
     Buffer,
     Combiner,
     Conveyor,
@@ -32,6 +35,7 @@ from .exceptions import (
     RoutingError,
     SkillError,
 )
+from .handling import VerticalLift
 from .operations import Operations
 from .policies import KanbanLoop, ShiftSchedule
 from .routing import Connection, RouteDecision
@@ -55,6 +59,7 @@ class Plant:
         shift_schedule: ShiftSchedule | None = None,
         conwip_limit: int | None = None,
         operations: Operations | None = None,
+        production_plan=None,
     ) -> None:
         self.name = str(name)
         self.width = float(width)
@@ -64,6 +69,7 @@ class Plant:
         self.output_dir = Path(output_dir)
         self.shift_schedule = shift_schedule
         self.operations = operations or Operations()
+        self.production_plan = production_plan
         self.conwip_limit = conwip_limit
         self.components: list[PhysicalComponent] = []
         self.products: list[Product] = []
@@ -104,6 +110,11 @@ class Plant:
             elif isinstance(obj, PhysicalComponent):
                 if obj not in self.components:
                     self.components.append(obj)
+                    if isinstance(obj, Staffing):
+                        for role in CREW_ROLES:
+                            worker = getattr(obj, role)
+                            if isinstance(worker, Worker):
+                                self.add(worker)
                     self._invalidate_nav_graph()
             else:
                 raise PlantConfigurationError(
@@ -342,6 +353,44 @@ class Plant:
             None,
         )
 
+    def _check_staffing(self, equipment, fallback, registered, dependencies):
+        mode = equipment.operating_mode
+        name = equipment.name
+        if mode not in equipment.allowed_modes:
+            raise PlantConfigurationError(f"{name} supports operating modes {equipment.allowed_modes}.")
+        if mode != "manual" and (equipment.operator is not None or equipment.operator_skill is not None):
+            raise ResourceAssignmentError(f"{name} needs manual mode for a full-time operator.")
+        if mode == "manual" and fallback and equipment.operator and fallback is not equipment.operator:
+            raise ResourceAssignmentError(f"{name} has conflicting operator assignments.")
+        operator = equipment._driver_for(fallback)
+        if mode == "manual":
+            if not isinstance(operator, Worker) or operator not in registered:
+                raise ResourceAssignmentError(f"{name} requires an assigned Worker as operator.")
+            skill = equipment.operator_skill or equipment.default_skill
+            # Existing staffed vehicles accepted the general transport qualification.
+            legacy = isinstance(equipment, Forklift) and equipment.operator_skill is None
+            if not operator.has_skill(skill) and not (legacy and operator.has_skill("transport")):
+                alternative = " or transport" if legacy else ""
+                raise SkillError(f"{operator.name} needs {skill}{alternative} for {name}.")
+        helpers = (equipment.loading_worker, equipment.unloading_worker)
+        if mode == "semi_automatic" and not any(helpers):
+            raise ResourceAssignmentError(f"{name} needs a loading_worker or unloading_worker.")
+        if mode == "automatic" and any(helpers):
+            raise ResourceAssignmentError(f"Use semi_automatic mode to assign handlers on {name}.")
+        for helper, seconds in zip(helpers, (equipment.load_time, equipment.unload_time)):
+            if not 0 <= seconds < math.inf:
+                raise PlantConfigurationError(f"Invalid handling duration for {name}.")
+            if helper is None:
+                continue
+            if not isinstance(helper, Worker) or helper not in registered or helper is operator:
+                raise ResourceAssignmentError(f"{name} requires a separate registered handling worker.")
+            if operator:
+                dependencies.add(operator, helper)
+            if not helper.has_skill(equipment.handling_skill):
+                raise SkillError(f"{helper.name} needs {equipment.handling_skill} for {name}.")
+            if not seconds:
+                raise PlantConfigurationError(f"Specify positive handling time for {helper.name} on {name}.")
+
     def validate(self) -> str:
         """Validate layout, routes, assignments, and skills; return a summary."""
         if not self.components:
@@ -352,11 +401,32 @@ class Plant:
             raise PlantConfigurationError("Component names must be unique within a Plant.")
         if not self.products:
             raise PlantConfigurationError("Plant has no Products. Add a Product with plant.add(product).")
+        for product in self.products:
+            for key in product.attributes:
+                if key in ("stock_lot", "stock_location") or str(key).startswith("_"):
+                    raise PlantConfigurationError(f"{key} is reserved for simulation state.")
         product_names = [product.name for product in self.products]
         if len(product_names) != len(set(product_names)):
             raise PlantConfigurationError("Product names must be unique within a Plant.")
         self.operations.validate(self)
+        if self.production_plan is not None or any(getattr(s, "arrival_plan", None) for s in self.components):
+            from .planning import ProductionPlan
+            (self.production_plan or ProductionPlan()).validate(self)
         component_set = set(self.components)
+        dependencies = TopologicalSorter()
+        for belt in self.components:
+            if isinstance(belt, VerticalLift):
+                self._check_staffing(belt, None, component_set, dependencies)
+                if belt.failure_profile and belt.failure_profile.repair_worker in (
+                    belt.operator, belt.loading_worker, belt.unloading_worker
+                ) and belt.failure_profile.repair_worker is not None:
+                    raise ResourceAssignmentError(f"{belt.name} needs a separate repair worker.")
+            if isinstance(belt, Conveyor) and belt.failure_profile:
+                profile = belt.failure_profile
+                worker = profile.repair_worker
+                if worker is not None and (not isinstance(worker, Worker) or worker not in component_set
+                                           or not worker.has_skill(profile.required_skill)):
+                    raise ResourceAssignmentError(f"{belt.name} needs one registered qualified repair worker.")
         required_edges: set[tuple[PhysicalComponent, PhysicalComponent]] = set()
         for product in self.products:
             physical = [item for item in product.route if isinstance(item, PhysicalComponent)]
@@ -364,7 +434,9 @@ class Plant:
                 raise RoutingError(
                     f"Product {product.name} route must begin at a Source, Combiner, or Separator."
                 )
-            if not any(isinstance(item, (Sink, Combiner)) for item in physical):
+            if not any(isinstance(item, (Sink, Combiner)) for item in physical) and not (
+                    isinstance(physical[-1], Separator) and isinstance(physical[-1].outputs, list)):
+
                 raise RoutingError(
                     f"Product {product.name} route must lead to a Sink or Combiner."
                 )
@@ -374,6 +446,8 @@ class Plant:
                     f"Product {product.name} uses components not added to Plant: {', '.join(missing)}."
                 )
             for machine in (item for item in physical if isinstance(item, Machine)):
+                if isinstance(machine, Separator) and machine is physical[0]:
+                    continue
                 if isinstance(machine, Combiner):
                     out_name = (
                         machine.output_product.name
@@ -389,6 +463,12 @@ class Plant:
                     )
             required_edges.update(self._possible_edges(product))
         configured_products = set(product_names)
+        for station in (c for c in self.components if isinstance(c, Separator)):
+            if isinstance(station.outputs, list):
+                valid = {p.name for p in self.products if p.route[0] is station}
+                if any(getattr(out, "name", out) not in valid for out in station.outputs):
+                    raise RoutingError(f"Each output route must start at {station.name}.")
+
         for source in (item for item in self.components if isinstance(item, Source)):
             references: list[Any] = []
             if source.products is not None:
@@ -413,6 +493,8 @@ class Plant:
                     f"Source {source.name} references Products not added to Plant: "
                     f"{', '.join(missing_products)}."
                 )
+        if self.production_plan:
+            required_edges.update(self.production_plan.transfer_edges)
         for origin, destination in required_edges:
             if origin is destination:
                 continue
@@ -422,6 +504,14 @@ class Plant:
                     f"RoutingError: Product flow requires {origin.name} -> {destination.name}, "
                     "but no connection exists. Use plant.connect(...) with a Worker or AGV."
                 )
+            vehicles = connection.pool.resources if connection.pool else [connection.transporter]
+            equipment = [v for v in vehicles if isinstance(v, Staffing)]
+            if connection.transporter and connection.pool:
+                raise ResourceAssignmentError(f"{connection.name} must use one carrier or pool.")
+            if equipment and connection.direct:
+                raise ResourceAssignmentError(f"{connection.name} cannot combine equipment with direct=True.")
+            for vehicle in equipment:
+                self._check_staffing(vehicle, connection.worker, component_set, dependencies)
             if connection.direct:
                 continue
             if (
@@ -433,40 +523,59 @@ class Plant:
                     f"Connection {connection.name} requires movement but has no Worker, "
                     "autonomous transporter, ResourcePool, or direct=True."
                 )
-            if isinstance(connection.transporter, Forklift) and connection.worker is None and connection.pool is None:
-                raise ResourceAssignmentError(
-                    f"Connection {connection.name} uses Forklift {connection.transporter.name}, "
-                    "which requires an assigned Worker."
-                )
-            if isinstance(connection.transporter, AGV) and connection.worker is not None:
+            for vehicle in vehicles:
+                if isinstance(vehicle, (AGV, Forklift)):
+                    vehicle.validate_stop(connection.origin.center)
+                    vehicle.validate_stop(connection.destination.center)
+                    if vehicle.home_position:
+                        vehicle.validate_stop(vehicle.home_position)
+            if equipment and not any(v.operating_mode == "manual" for v in equipment) and connection.worker is not None:
                 warnings.warn(
-                    f"{connection.transporter.name} is autonomous; assigned Worker "
+                    f"{connection.name} is autonomous; assigned Worker "
                     f"{connection.worker.name} will not be used.", stacklevel=2
                 )
-            if connection.worker and not connection.worker.has_skill("transport"):
+            if not equipment and connection.worker and not connection.worker.has_skill("transport"):
                 raise SkillError(
                     f"SkillError: Worker {connection.worker.name} is assigned to {connection.name} "
                     "but lacks the 'transport' skill. Add it or assign another Worker."
                 )
         for machine in (item for item in self.components if isinstance(item, Machine)):
-            for worker in machine.workers:
-                if worker not in component_set:
-                    raise ResourceAssignmentError(
-                        f"Machine {machine.name} uses Worker {worker.name}, but that Worker was not "
-                        "added to the Plant. Use plant.add(worker)."
-                    )
-                skill = machine.required_skill
-                if skill and not worker.has_skill(skill):
-                    raise SkillError(
-                        f"SkillError: Worker {worker.name} cannot operate {machine.name}; "
-                        f"add skill {skill!r} or assign another Worker."
-                    )
+            def crew(assignment, skill, role):
+                if assignment is None:
+                    return []
+                pool = isinstance(assignment, ResourcePool)
+                people = assignment.resources if pool else (
+                    [assignment] if isinstance(assignment, Worker) else list(assignment))
+                if not people or any(not isinstance(w, Worker) or w not in component_set for w in people):
+                    raise ResourceAssignmentError(f"{machine.name} has invalid Workers for {role} or a Worker not added to the Plant.")
+                if len(set(people)) != len(people):
+                    raise ResourceAssignmentError(f"Duplicate {role} on {machine.name}.")
+                eligible = [w for w in people if w.has_skill(skill)]
+                if not eligible or (not pool and len(eligible) < len(people)):
+                    raise SkillError(f"{machine.name} needs {role} with skill {skill!r}.")
+                return eligible
+
+            from .equipment import validate_equipment
+            validate_equipment(machine, self, crew)
+            operators = crew(machine.worker, machine.required_skill, "operators")
+            crew(machine.setup_worker, None, "setup")
+            profile = machine.failure_profile
+            if profile:
+                technicians = crew(profile.repair_worker, profile.required_skill, "repair")
+                for operator in operators:
+                    for tech in technicians:
+                        dependencies.add(operator, tech)
             incoming = any(destination is machine for _, destination in required_edges)
             if not incoming:
                 warnings.warn(
                     f"{machine.name} has no incoming Product route and will never receive material.",
                     stacklevel=2,
                 )
+        try:
+            dependencies.prepare()
+        except CycleError as exc:
+            names = " → ".join(worker.name for worker in exc.args[1])
+            raise ResourceAssignmentError(f"Operators could wait on one another during handling or repair: {names}.") from exc
         return (
             "Plant validation passed.\n\n"
             f"{len(self.components)} components\n"
